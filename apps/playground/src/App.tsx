@@ -22,24 +22,26 @@ function downloadBlob(blob: Blob, filename: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-function downloadPngFromSvg(svgMarkup: string, filename: string, size = 512) {
-  const blob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' })
-  const url = URL.createObjectURL(blob)
-  const img = new Image()
-  img.onload = () => {
+async function downloadPngFromSvg(svgMarkup: string, filename: string, size = 512) {
+  const url = URL.createObjectURL(new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' }))
+  try {
+    const img = new Image()
+    await new Promise<void>((resolve, reject) => {
+      img.onload = () => resolve()
+      img.onerror = () => reject(new Error('SVG image could not be loaded'))
+      img.src = url
+    })
     const canvas = document.createElement('canvas')
-    canvas.width = size
-    canvas.height = size
+    canvas.width = canvas.height = size
     const ctx = canvas.getContext('2d')
-    if (ctx) {
-      ctx.drawImage(img, 0, 0, size, size)
-      canvas.toBlob(png => {
-        if (png) downloadBlob(png, filename)
-      }, 'image/png')
-    }
+    if (!ctx) throw new Error('Canvas unavailable')
+    ctx.drawImage(img, 0, 0, size, size)
+    const png = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/png'))
+    if (!png) throw new Error('PNG encoding failed')
+    downloadBlob(png, filename)
+  } finally {
     URL.revokeObjectURL(url)
   }
-  img.src = url
 }
 
 export function App() {
@@ -57,6 +59,7 @@ export function App() {
   const [exploded, setExploded] = useState(false)
   const [lightAngle, setLightAngle] = useState<number | null>(null)
   const [codeTab, setCodeTab] = useState<'react' | 'html' | 'ssr'>('react')
+  const [pngError, setPngError] = useState('')
   const [copiedMsg, setCopiedMsg] = useState('')
 
   // Shy Login Buddy demo refs
@@ -187,10 +190,18 @@ export function App() {
             <button
               type="button"
               className="bs-btn"
-              onClick={() => downloadPngFromSvg(svg, `${name || 'botling'}.png`)}
+              onClick={async () => {
+                setPngError('')
+                try {
+                  await downloadPngFromSvg(svg, `${name || 'botling'}.png`)
+                } catch {
+                  setPngError('PNG export failed. Try again or download the SVG.')
+                }
+              }}
             >
               <Download size={13} /> PNG
             </button>
+            {pngError && <span role="alert">{pngError}</span>}
             <button
               type="button"
               className="bs-btn"
