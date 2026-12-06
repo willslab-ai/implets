@@ -10,7 +10,7 @@ import {
   renderBotlingSvg
 } from '@botlings/core'
 
-const CROWD_SEEDS = CUTE_BOTLING_NAMES.slice(0, 24)
+const GALLERY_SEEDS = CUTE_BOTLING_NAMES.slice(0, 24)
 const DEFAULT_PLAYGROUND_DNA =
   'v1:pebble:clay:es=round,t=bow-hair,tc=espresso,g=cat,gc=rose,n=pearls,f=earrings,c=8b5cf6'
 
@@ -79,9 +79,9 @@ export function App() {
     return { nodes, kb }
   }, [canonicalDna])
 
-  const crowd = useMemo(
+  const gallery = useMemo(
     () =>
-      CROWD_SEEDS.map((name, i) => ({
+      GALLERY_SEEDS.map((name, i) => ({
         name,
         dna: encodeBotlingDna(botlingFromSeed(name)),
         delayMs: ((i % 8) + Math.floor(i / 8)) * 38
@@ -119,56 +119,16 @@ export function App() {
       <header className="pg-nav">
         <div className="pg-brand">
           <Botling dna={canonicalDna} size={36} mood="idle" />
-          <span className="pg-brand-title">Botlings</span>
+          <span className="pg-brand-title">Botlings Studio</span>
           <span className="pg-badge">v0.1 · pure SVG · 0 WebGL</span>
         </div>
         <nav className="pg-nav-links">
-          <a href="#crowd">Crowd Waves</a>
+          <a href="#use-cases">Use Cases</a>
+          <a href="#gallery">Gallery</a>
           <a href="#moods">Moods</a>
-          <a href="#embed">30s Embed</a>
-          <a href="https://willslab.ai">
-            WillsLab.ai
-          </a>
+          <a href="#embed">Embed</a>
         </nav>
       </header>
-
-      <div className="pg-toolbar">
-        <div className="pg-toggles">
-          <button
-            type="button"
-            className={`pg-chip-btn${exploded ? ' active' : ''}`}
-            onClick={() => setExploded(v => !v)}
-          >
-            <Layers size={14} />
-            {exploded ? 'Collapse SVG Layers' : 'Show me the SVG (Explode)'}
-          </button>
-          <button
-            type="button"
-            className={`pg-chip-btn${lightAngle !== null ? ' active' : ''}`}
-            onClick={() => setLightAngle(prev => (prev === null ? -135 : null))}
-          >
-            <Sun size={14} />
-            {lightAngle !== null ? 'Reset 3D Light' : '3D Light Source'}
-          </button>
-          {lightAngle !== null && (
-            <label className="pg-light-pad">
-              <span>Angle</span>
-              <input
-                type="range"
-                min={-180}
-                max={180}
-                value={lightAngle}
-                onChange={e => setLightAngle(Number(e.target.value))}
-              />
-              <span>{lightAngle}°</span>
-            </label>
-          )}
-        </div>
-        <span className="pg-stat">
-          {svgMetrics.nodes} SVG nodes · {svgMetrics.kb} kB raw SVG
-          {copiedMsg ? ` · ${copiedMsg}` : ''}
-        </span>
-      </div>
 
       <BotlingStudio
         value={canonicalDna}
@@ -214,16 +174,156 @@ export function App() {
         )}
       />
 
-      <section id="crowd" className="pg-section">
+      <div className="pg-inspector">
+        <div className="pg-toggles">
+          <button
+            type="button"
+            className={`pg-chip-btn${exploded ? ' active' : ''}`}
+            onClick={() => setExploded(v => !v)}
+          >
+            <Layers size={14} />
+            {exploded ? 'Collapse SVG Layers' : 'Show me the SVG (Explode)'}
+          </button>
+          <button
+            type="button"
+            className={`pg-chip-btn${lightAngle !== null ? ' active' : ''}`}
+            onClick={() => setLightAngle(prev => (prev === null ? -135 : null))}
+          >
+            <Sun size={14} />
+            {lightAngle !== null ? 'Reset 3D Light' : '3D Light Source'}
+          </button>
+          {lightAngle !== null && (
+            <label className="pg-light-pad">
+              <span>Angle</span>
+              <input
+                type="range"
+                min={-180}
+                max={180}
+                value={lightAngle}
+                onChange={e => setLightAngle(Number(e.target.value))}
+              />
+              <span>{lightAngle}°</span>
+            </label>
+          )}
+        </div>
+        <span className="pg-stat">
+          {svgMetrics.nodes} SVG nodes · {svgMetrics.kb} kB raw SVG
+          {copiedMsg ? ` · ${copiedMsg}` : ''}
+        </span>
+      </div>
+
+      <section id="use-cases" className="pg-section">
         <div className="pg-sec-head">
-          <h2 className="pg-sec-title">Crowd Reacting in Waves</h2>
-          <p className="pg-sec-sub">
-            Move your cursor or tap anywhere across the flock — each Botling tracks with a
-            distance-delayed wave ripple. Tap any Botling to load it into the Studio above.
-          </p>
+          <div>
+            <h2 className="pg-sec-title">Where Your Botling Can Live</h2>
+            <p className="pg-sec-sub">
+              Everything you tweak above updates these mockups live — embed interactively in your own
+              site or software, or export SVG/PNG anywhere images are supported.
+            </p>
+          </div>
+        </div>
+        <div className="pg-use-grid">
+          <div className="pg-use-card">
+            <div className="pg-use-mock pg-mock-web">
+              <Botling dna={canonicalDna} size={46} mood="happy" />
+              <div className="pg-mock-copy">
+                <span className="pg-mock-pill">LIVE WIDGET</span>
+                <strong>Welcome back!</strong>
+                <span>Need help getting started?</span>
+              </div>
+            </div>
+            <div className="pg-use-meta">
+              <div className="pg-use-head">
+                <h3>Websites &amp; Web Apps</h3>
+                <span className="pg-use-tag">React · HTML</span>
+              </div>
+              <p>
+                Drop an eye-tracking mascot into a portfolio, onboarding card, empty state, or help
+                button with one tag.
+              </p>
+            </div>
+          </div>
+
+          <div className="pg-use-card">
+            <div className="pg-use-mock pg-mock-chat">
+              <Botling dna={canonicalDna} size={46} mood="think" />
+              <div className="pg-mock-copy">
+                <span className="pg-mock-pill pg-pill-pulse">THINKING…</span>
+                <strong>Custom AI &amp; Open-Source UIs</strong>
+                <span>Checking 12 files for edge cases</span>
+              </div>
+            </div>
+            <div className="pg-use-meta">
+              <div className="pg-use-head">
+                <h3>Custom Apps &amp; Agents</h3>
+                <span className="pg-use-tag">Mood Prop</span>
+              </div>
+              <p>
+                For software you build or open-source UIs (not locked closed apps) — swap moods for
+                thinking, working, or done.
+              </p>
+            </div>
+          </div>
+
+          <div className="pg-use-card">
+            <div className="pg-use-mock pg-mock-doc">
+              <Botling dna={canonicalDna} size={46} mood="idle" />
+              <div className="pg-mock-copy">
+                <span className="pg-mock-pill">README.md</span>
+                <strong>my-cool-project</strong>
+                <span>{svgMetrics.kb} kB vector · crisp at any zoom</span>
+              </div>
+            </div>
+            <div className="pg-use-meta">
+              <div className="pg-use-head">
+                <h3>GitHub, Docs &amp; Slides</h3>
+                <span className="pg-use-tag">SVG Export</span>
+              </div>
+              <p>
+                Download the standalone SVG to paste into GitHub READMEs, documentation headers,
+                Figma, or slide decks.
+              </p>
+            </div>
+          </div>
+
+          <div className="pg-use-card">
+            <div className="pg-use-mock pg-mock-profile">
+              <div className="pg-mock-avatar">
+                <Botling dna={canonicalDna} size={44} mood="idle" />
+                <span className="pg-online-dot" aria-hidden="true" />
+              </div>
+              <div className="pg-mock-copy">
+                <span className="pg-mock-pill">512×512 PNG</span>
+                <strong>@your-handle</strong>
+                <span>Discord · Slack · X · GitHub</span>
+              </div>
+            </div>
+            <div className="pg-use-meta">
+              <div className="pg-use-head">
+                <h3>Profile &amp; Bot Avatars</h3>
+                <span className="pg-use-tag">PNG Export</span>
+              </div>
+              <p>
+                Use the transparent PNG anywhere that only takes a static image — chat profiles,
+                Slack bots, or custom GPT icons.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="gallery" className="pg-section">
+        <div className="pg-sec-head">
+          <div>
+            <h2 className="pg-sec-title">Botling Gallery</h2>
+            <p className="pg-sec-sub">
+              Example characters generated from seed names — move your cursor or tap around to see
+              them look your way. Tap any Botling to load it into the Studio above.
+            </p>
+          </div>
         </div>
         <div className="pg-crowd-grid">
-          {crowd.map(item => (
+          {gallery.map(item => (
             <button
               key={item.name}
               type="button"
@@ -243,10 +343,13 @@ export function App() {
       <div className="pg-two-col">
         <section id="moods" className="pg-section">
           <div className="pg-sec-head">
-            <h2 className="pg-sec-title">Live Moods &amp; Reactions</h2>
-            <p className="pg-sec-sub">
-              Switch moods with one prop to show when an AI agent is idle, thinking, working, or celebrating.
-            </p>
+            <div>
+              <h2 className="pg-sec-title">Live Moods &amp; Reactions</h2>
+              <p className="pg-sec-sub">
+                Switch states with a single prop when your app or assistant is idle, thinking,
+                working, or celebrating.
+              </p>
+            </div>
           </div>
           <div className="pg-shy-card">
             <Botling
@@ -292,7 +395,12 @@ export function App() {
 
         <section id="embed" className="pg-section">
           <div className="pg-sec-head">
-            <h2 className="pg-sec-title">Drop Into Any Agent UI in 30 Seconds</h2>
+            <div>
+              <h2 className="pg-sec-title">Add to Any Website or App</h2>
+              <p className="pg-sec-sub">
+                Paste one snippet into React, plain HTML, or server-rendered SVG.
+              </p>
+            </div>
             <div className="pg-toggles">
               {(['react', 'html', 'ssr'] as const).map(t => (
                 <button
