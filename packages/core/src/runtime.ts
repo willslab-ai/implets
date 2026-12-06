@@ -224,13 +224,10 @@ let listenersBound = false
 let docHidden = false
 let wakeUntilMs = 0
 
-function prefersReducedMotion(): boolean {
-  return typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
-}
-
 function unbindGlobalListeners() {
   if (!listenersBound || typeof window === 'undefined') return
   window.removeEventListener('pointermove', onPointerMove)
+  window.removeEventListener('pointerdown', onPointerMove)
   document.removeEventListener('visibilitychange', onVisibilityChange)
   listenersBound = false
   pointerActive = false
@@ -336,13 +333,10 @@ function stepAll(now: number) {
 
 export function mountBotlingSvg(svg: SVGSVGElement, opts: MountBotlingOptions = {}): () => void {
   if (typeof window === 'undefined') return () => {}
-  if (prefersReducedMotion()) {
-    applyBotlingPose(svg, { ax: 0, ay: 0, blink: 1, shy: opts.getShy?.() ?? false }, 0)
-    return () => {}
-  }
   if (!listenersBound) {
     docHidden = typeof document !== 'undefined' ? document.hidden : false
     window.addEventListener('pointermove', onPointerMove, { passive: true })
+    window.addEventListener('pointerdown', onPointerMove, { passive: true })
     document.addEventListener('visibilitychange', onVisibilityChange)
     listenersBound = true
   }

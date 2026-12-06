@@ -1,7 +1,8 @@
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Download, Layers, Link2, Sun } from 'lucide-react'
 import { Botling, BotlingStudio } from '@botlings/react'
 import {
+  type BotlingMood,
   CUTE_BOTLING_NAMES,
   botlingFromSeed,
   encodeBotlingDna,
@@ -62,11 +63,8 @@ export function App() {
   const [pngError, setPngError] = useState('')
   const [copiedMsg, setCopiedMsg] = useState('')
 
-  // Shy Login Buddy demo refs
-  const emailRef = useRef<HTMLInputElement | null>(null)
-  const submitRef = useRef<HTMLButtonElement | null>(null)
-  const [buddyTarget, setBuddyTarget] = useState<'email' | 'submit' | null>(null)
-  const [buddyShy, setBuddyShy] = useState(false)
+  const [demoMood, setDemoMood] = useState<BotlingMood>('idle')
+  const [demoShy, setDemoShy] = useState(false)
 
   const lightCoords = useMemo(() => {
     if (lightAngle === null) return { x: undefined, y: undefined }
@@ -126,9 +124,9 @@ export function App() {
         </div>
         <nav className="pg-nav-links">
           <a href="#crowd">Crowd Waves</a>
-          <a href="#lookat">lookAt() Demo</a>
+          <a href="#moods">Moods</a>
           <a href="#embed">30s Embed</a>
-          <a href="https://willslab.ai" target="_blank" rel="noreferrer">
+          <a href="https://willslab.ai">
             WillsLab.ai
           </a>
         </nav>
@@ -220,8 +218,8 @@ export function App() {
         <div className="pg-sec-head">
           <h2 className="pg-sec-title">Crowd Reacting in Waves</h2>
           <p className="pg-sec-sub">
-            Move your cursor across the flock — each Botling tracks with a distance-delayed wave ripple. Click any
-            Botling to edit it above.
+            Move your cursor or tap anywhere across the flock — each Botling tracks with a
+            distance-delayed wave ripple. Tap any Botling to load it into the Studio above.
           </p>
         </div>
         <div className="pg-crowd-grid">
@@ -243,53 +241,51 @@ export function App() {
       </section>
 
       <div className="pg-two-col">
-        <section id="lookat" className="pg-section">
+        <section id="moods" className="pg-section">
           <div className="pg-sec-head">
-            <h2 className="pg-sec-title">lookAt(element) + Shy Login Buddy</h2>
-            <p className="pg-sec-sub">Focus Email to be watched; focus Password and your Botling politely looks away.</p>
+            <h2 className="pg-sec-title">Live Moods &amp; Reactions</h2>
+            <p className="pg-sec-sub">
+              Switch moods with one prop to show when an AI agent is idle, thinking, working, or celebrating.
+            </p>
           </div>
           <div className="pg-shy-card">
             <Botling
               dna={canonicalDna}
-              size={104}
-              shy={buddyShy}
+              size={112}
+              mood={demoMood}
+              shy={demoShy}
               sleepOnTabBlur
-              lookAt={buddyTarget === 'email' ? emailRef : buddyTarget === 'submit' ? submitRef : null}
             />
-            <div className="pg-shy-form">
-              <input
-                ref={emailRef}
-                className="pg-input"
-                type="email"
-                placeholder="agent@willslab.ai"
-                onFocus={() => {
-                  setBuddyShy(false)
-                  setBuddyTarget('email')
-                }}
-                onBlur={() => setBuddyTarget(null)}
-              />
-              <input
-                className="pg-input"
-                type="password"
-                placeholder="Super secret API key…"
-                onFocus={() => {
-                  setBuddyTarget(null)
-                  setBuddyShy(true)
-                }}
-                onBlur={() => setBuddyShy(false)}
-              />
-              <button
-                ref={submitRef}
-                type="button"
-                className="pg-chip-btn active"
-                onMouseEnter={() => {
-                  setBuddyShy(false)
-                  setBuddyTarget('submit')
-                }}
-                onMouseLeave={() => setBuddyTarget(null)}
-              >
-                Approve Tool Call
-              </button>
+            <div className="pg-toggles" style={{ flexWrap: 'wrap' }}>
+              {(
+                [
+                  { id: 'idle', label: 'Idle', shy: false },
+                  { id: 'happy', label: 'Happy', shy: false },
+                  { id: 'think', label: 'Thinking', shy: false },
+                  { id: 'work', label: 'Working', shy: false },
+                  { id: 'sleepy', label: 'Sleepy', shy: false },
+                  { id: 'shy', label: 'Shy', shy: true }
+                ] as const
+              ).map(item => {
+                const active = item.shy ? demoShy : !demoShy && demoMood === item.id
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={`pg-chip-btn${active ? ' active' : ''}`}
+                    onClick={() => {
+                      if (item.shy) {
+                        setDemoShy(true)
+                      } else {
+                        setDemoShy(false)
+                        setDemoMood(item.id)
+                      }
+                    }}
+                  >
+                    {item.label}
+                  </button>
+                )
+              })}
             </div>
           </div>
         </section>
