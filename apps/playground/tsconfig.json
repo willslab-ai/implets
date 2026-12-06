@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "jsx": "react-jsx",
+    "noEmit": true,
+    "rootDir": "src"
+  },
+  "references": [
+    { "path": "../../packages/core" },
+    { "path": "../../packages/react" }
+  ],
+  "include": ["src"]
+}

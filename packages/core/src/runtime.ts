@@ -1,0 +1,365 @@
+import { blinkOpenness, computeLookAtAim, idleAmbientAim, idleMicroEmotion, stepPointerGaze } from './gaze.js'
+import {
+  botlingEyeScale,
+  clamp,
+  happyArcPath,
+  pointsToSvgPath,
+  projectBotlingEye,
+  projectBotlingRing,
+  sampleBotlingRing,
+  smoothstep,
+  starEyePath,
+  variantMetrics
+} from './geometry.js'
+import {
+  BOTLING_EYE_SHAPE_ASPECT,
+  BOTLING_MOODS,
+  BOTLING_VARIANTS,
+  type BotlingEyeShape,
+  type BotlingMood,
+  type BotlingVariant
+} from './types.js'
+
+const VARIANT_SET = new Set<string>(BOTLING_VARIANTS)
+const MOOD_SET = new Set<string>(BOTLING_MOODS)
+
+export interface BotlingPoseState {
+  ax: number
+  ay: number
+  blink: number
+  shy?: boolean
+  asleep?: boolean
+}
+
+export interface MountBotlingOptions {
+  /** Override gaze target (element or viewport point). */
+  getLookTarget?: () => { x: number; y: number } | null
+  /** Close eyes & look away (e.g., shy password-field buddy). */
+  getShy?: () => boolean
+  /** Sleep automatically when document is hidden, then startle awake on return. */
+  sleepOnTabBlur?: boolean
+  /** Optional wave propagation delay in ms (for Crowd Reacting in Waves). */
+  waveDelayMs?: number
+  /** Disable pointer tracking. */
+  interactive?: boolean
+}
+
+export function applyBotlingPose(svg: SVGSVGElement, st: BotlingPoseState, t: number): void {
+  const rawV = svg.dataset.v
+  const v: BotlingVariant = rawV && VARIANT_SET.has(rawV) ? (rawV as BotlingVariant) : 'pebble'
+  const rawEs = Number(svg.dataset.es)
+  const es = Number.isFinite(rawEs) && rawEs > 0 ? rawEs : 1.48
+  const rawEsh = svg.dataset.esh as BotlingEyeShape | undefined
+  const esh: BotlingEyeShape = rawEsh && rawEsh in BOTLING_EYE_SHAPE_ASPECT ? rawEsh : 'pill'
+  const rawMood = svg.dataset.mood
+  const mood: BotlingMood = rawMood && MOOD_SET.has(rawMood) ? (rawMood as BotlingMood) : 'idle'
+  const rawPhase = Number(svg.dataset.phase)
+  const phase = Number.isFinite(rawPhase) ? rawPhase : 0.4
+  const m = variantMetrics(v)
+  const esc = botlingEyeScale(es)
+  const ea = BOTLING_EYE_SHAPE_ASPECT[esh] ?? BOTLING_EYE_SHAPE_ASPECT.pill
+
+  let activeMood: string = mood
+  let moodStr = 1
+  if (st.asleep) {
+    activeMood = 'sleepy'
+    moodStr = 1
+  } else if (mood === 'none') {
+    activeMood = 'none'
+    moodStr = 0
+  } else if (mood === 'idle') {
+    const micro = idleMicroEmotion(t, phase)
+    if (micro) {
+      activeMood = micro.kind
+      moodStr = micro.strength
+    }
+  }
+
+  const ax = st.shy ? -0.78 : st.ax
+  const ay = st.shy ? -0.32 : st.ay
+  const blink = st.shy ? 0.1 : st.asleep ? 0.12 : st.blink
+
+  const alertJitter = activeMood === 'alert' ? Math.sin(t * 13.5) * 0.45 : 0
+  const curiousRoll = activeMood === 'curious' ? 7.2 * moodStr : 0
+  const sleepyDrop = activeMood === 'sleepy' ? 0.8 * moodStr : 0
+  const bob = Math.sin(t * 1.9 + phase) * 0.48 + sleepyDrop
+  const turn = clamp(ax * 14, -14, 14)
+  const tilt = clamp(ay * 11, -11, 11)
+  const roll = clamp(ax * -3.2 + curiousRoll + (st.shy ? -6 : 0), -9.5, 9.5)
+
+  const path = pointsToSvgPath(projectBotlingRing(sampleBotlingRing(v), turn, tilt, roll))
+  const bEl = svg.querySelector('[data-b]')
+  if (bEl) bEl.setAttribute('d', path)
+  const cpEl = svg.querySelector('[data-clip]')
+  if (cpEl) cpEl.setAttribute('d', path)
+  const rmEl = svg.querySelector('[data-rm]')
+  if (rmEl) rmEl.setAttribute('d', path)
+
+  const hEl = svg.querySelector('[data-h]')
+  if (hEl) hEl.setAttribute('transform', `translate(${(ax * 1.2 + alertJitter).toFixed(2)} ${(ay * 0.9 + bob).toFixed(2)})`)
+  const fEl = svg.querySelector('[data-face]')
+  if (fEl) fEl.setAttribute('transform', `translate(${(ax * 1.45).toFixed(2)} ${(ay * 1.05).toFixed(2)})`)
+  const spEl = svg.querySelector('[data-sp]')
+  if (spEl) {
+    const baseSpx = Number(svg.dataset.spx)
+    const baseSpy = Number(svg.dataset.spy)
+    const spx = ((Number.isFinite(baseSpx) ? baseSpx : 17.1) - ax * 1.9).toFixed(2)
+    const spy = ((Number.isFinite(baseSpy) ? baseSpy : 13.8) - ay * 1.4).toFixed(2)
+    spEl.setAttribute('cx', spx)
+    spEl.setAttribute('cy', spy)
+    spEl.setAttribute('transform', `rotate(-16 ${spx} ${spy})`)
+  }
+  const shEl = svg.querySelector('[data-sh]')
+  if (shEl) shEl.setAttribute('rx', (13 - bob * 0.45).toFixed(2))
+
+  const useHappyArcs = !st.shy && !st.asleep && (esh === 'happy' || (activeMood === 'happy' && moodStr > 0.42))
+  const winkRight = !st.shy && !st.asleep && activeMood === 'wink' && moodStr > 0.38
+  const useStars = !st.shy && !st.asleep && esh === 'star' && !useHappyArcs
+  const sleepySq = activeMood === 'sleepy' ? 1 - 0.44 * moodStr : 1
+  const alertScale = activeMood === 'alert' ? 1.15 : 1
+  const curiousScale = activeMood === 'curious' ? 1 + 0.12 * moodStr : 1
+
+  const elPos = projectBotlingEye(-1, v, ax, ay, es)
+  const erPos = projectBotlingEye(1, v, ax, ay, es)
+  const baseW = m.eyeW * esc.w * ea.w * alertScale
+  const baseH = m.eyeH * esc.h * ea.h * alertScale
+  const lw = baseW * elPos.sx
+  const rw = baseW * erPos.sx * curiousScale
+  const lh = Math.max(0.75, baseH * elPos.sy * blink * sleepySq)
+  const rh = Math.max(0.75, baseH * erPos.sy * blink * sleepySq * curiousScale)
+
+  const setR = (sel: string, cx: number, cy: number, w: number, h: number, op: number) => {
+    const r = svg.querySelector(sel)
+    if (!r) return
+    r.setAttribute('x', (cx - w / 2).toFixed(2))
+    r.setAttribute('y', (cy - h / 2).toFixed(2))
+    r.setAttribute('width', w.toFixed(2))
+    r.setAttribute('height', h.toFixed(2))
+    r.setAttribute('rx', (Math.min(w, h) * ea.rxRatio).toFixed(2))
+    r.setAttribute('opacity', String(op))
+  }
+
+  const eyeOpL = useHappyArcs || useStars ? 0 : 1
+  const eyeOpR = useHappyArcs || useStars || winkRight ? 0 : 1
+  const eyeG = svg.querySelector('[data-eye]')
+  if (eyeG) eyeG.setAttribute('opacity', useHappyArcs || useStars ? '0' : '1')
+
+  setR('[data-rl]', elPos.cx, elPos.cy + 0.35, lw, lh, eyeOpL)
+  setR('[data-rr]', erPos.cx, erPos.cy + 0.35, rw, rh, eyeOpR)
+  setR('[data-el]', elPos.cx, elPos.cy, lw, lh, eyeOpL)
+  setR('[data-er]', erPos.cx, erPos.cy, rw, rh, eyeOpR)
+
+  const hlOpL = eyeOpL && blink > 0.45 ? 1 : 0
+  const hlOpR = eyeOpR && blink > 0.45 ? 1 : 0
+  const setH = (sel: string, cx: number, cy: number, w: number, h: number, op: number) => {
+    const c = svg.querySelector(sel)
+    if (!c) return
+    c.setAttribute('cx', (cx - w * 0.2).toFixed(2))
+    c.setAttribute('cy', (cy - h * 0.24).toFixed(2))
+    c.setAttribute('opacity', String(op))
+  }
+  setH('[data-hl]', elPos.cx, elPos.cy, lw, lh, hlOpL)
+  setH('[data-hr]', erPos.cx, erPos.cy, rw, rh, hlOpR)
+
+  const isAnime = esh === 'anime'
+  const h2l = svg.querySelector('[data-hl2]')
+  const h2r = svg.querySelector('[data-hr2]')
+  if (h2l) {
+    h2l.setAttribute('cx', (elPos.cx + lw * 0.22).toFixed(2))
+    h2l.setAttribute('cy', (elPos.cy + lh * 0.2).toFixed(2))
+    h2l.setAttribute('opacity', isAnime && hlOpL ? '0.82' : '0')
+  }
+  if (h2r) {
+    h2r.setAttribute('cx', (erPos.cx + rw * 0.22).toFixed(2))
+    h2r.setAttribute('cy', (erPos.cy + rh * 0.2).toFixed(2))
+    h2r.setAttribute('opacity', isAnime && hlOpR ? '0.82' : '0')
+  }
+
+  const arcL = svg.querySelector('[data-arcl]')
+  const arcR = svg.querySelector('[data-arcr]')
+  if (arcL) {
+    arcL.setAttribute('d', happyArcPath(elPos.cx, elPos.cy, lw, baseH * elPos.sy))
+    arcL.setAttribute('opacity', useHappyArcs ? '1' : '0')
+  }
+  if (arcR) {
+    arcR.setAttribute('d', happyArcPath(erPos.cx, erPos.cy, rw, baseH * erPos.sy))
+    arcR.setAttribute('opacity', useHappyArcs || winkRight ? '1' : '0')
+  }
+
+  const starG = svg.querySelector('[data-star]')
+  if (starG) {
+    starG.setAttribute('opacity', useStars ? '1' : '0')
+    if (useStars) {
+      svg.querySelector('[data-starl]')?.setAttribute('d', starEyePath(elPos.cx, elPos.cy, lw * 0.66, Math.max(1.2, lh * 0.62)))
+      svg.querySelector('[data-starr]')?.setAttribute('d', starEyePath(erPos.cx, erPos.cy, rw * 0.66, Math.max(1.2, rh * 0.62)))
+    }
+  }
+
+  const busy = mood === 'think' || mood === 'work'
+  const spd = mood === 'work' ? 5.6 : 3.6
+  svg.querySelectorAll('[data-dot]').forEach((d, i) => {
+    d.setAttribute('opacity', busy ? (0.26 + 0.74 * (0.5 + 0.5 * Math.sin(t * spd - i * 1.1))).toFixed(2) : '0')
+  })
+}
+
+interface PointerSample {
+  t: number
+  x: number
+  y: number
+}
+
+interface MountedEntry {
+  svg: SVGSVGElement
+  state: BotlingPoseState
+  opts: MountBotlingOptions
+}
+
+const entries = new Set<MountedEntry>()
+const pointerTrail: PointerSample[] = []
+let pointerActive = false
+let pointerLastMove = 0
+let rafId = 0
+let lastTickMs = 0
+let listenersBound = false
+let docHidden = false
+let wakeUntilMs = 0
+
+function prefersReducedMotion(): boolean {
+  return typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+}
+
+function unbindGlobalListeners() {
+  if (!listenersBound || typeof window === 'undefined') return
+  window.removeEventListener('pointermove', onPointerMove)
+  document.removeEventListener('visibilitychange', onVisibilityChange)
+  listenersBound = false
+  pointerActive = false
+  pointerTrail.length = 0
+}
+
+function onPointerMove(e: PointerEvent) {
+  const now = performance.now()
+  pointerActive = true
+  pointerLastMove = now
+  pointerTrail.push({ t: now, x: e.clientX, y: e.clientY })
+  while (pointerTrail.length > 48 && now - pointerTrail[0].t > 1200) {
+    pointerTrail.shift()
+  }
+}
+
+function onVisibilityChange() {
+  const wasHidden = docHidden
+  docHidden = document.hidden
+  if (wasHidden && !docHidden) {
+    // Keep a brief drowsy wake-up window visible on the first frames after tab return
+    wakeUntilMs = performance.now() + 550
+  }
+}
+
+function samplePointerAt(targetTime: number): { x: number; y: number } | null {
+  if (!pointerTrail.length) return null
+  for (let i = pointerTrail.length - 1; i >= 0; i--) {
+    if (pointerTrail[i].t <= targetTime) return pointerTrail[i]
+  }
+  return pointerTrail[0]
+}
+
+function stepAll(now: number) {
+  const dtMs = lastTickMs ? Math.min(60, Math.max(1, now - lastTickMs)) : 16
+  lastTickMs = now
+  const t = now / 1000
+  const blend = pointerActive ? 1 - smoothstep((now - pointerLastMove - 2400) / 1600) : 0
+
+  for (const entry of entries) {
+    const { svg, state, opts } = entry
+    if (!svg.isConnected) {
+      entries.delete(entry)
+      continue
+    }
+    const mood = (svg.dataset.mood as BotlingMood) || 'idle'
+    const phase = Number(svg.dataset.phase) || 0.4
+    const rect = svg.getBoundingClientRect()
+    const ambient = idleAmbientAim(t, phase)
+    let tx = ambient.x
+    let ty = ambient.y
+
+    const explicitTarget = opts.getLookTarget?.() ?? null
+    if (explicitTarget && rect.width > 0) {
+      const aim = computeLookAtAim(
+        { cx: rect.left + rect.width / 2, cy: rect.top + rect.height / 2, radius: rect.width / 2 },
+        explicitTarget
+      )
+      tx = aim.x
+      ty = aim.y
+    } else if (mood === 'think') {
+      tx = Math.sin(t * 1.25 + phase) * 0.34
+      ty = -0.32 + Math.sin(t * 0.8) * 0.08
+    } else if (mood === 'work') {
+      tx = Math.sin(t * 2.4 + phase) * 0.36
+      ty = 0.14 + Math.sin(t * 1.6) * 0.08
+    } else if (mood === 'sleepy') {
+      tx = Math.sin(t * 0.35 + phase) * 0.12
+      ty = 0.22
+    } else if (opts.interactive !== false && blend > 0.01 && rect.width > 0) {
+      const sample = samplePointerAt(now - (opts.waveDelayMs ?? 0))
+      if (sample) {
+        const stepped = stepPointerGaze({
+          dx: sample.x - (rect.left + rect.width / 2),
+          dy: sample.y - (rect.top + rect.height / 2),
+          radius: rect.width / 2,
+          prevX: state.ax,
+          prevY: state.ay,
+          dtMs,
+          gain: blend
+        })
+        tx = ambient.x * (1 - blend) + stepped.tx
+        ty = ambient.y * (1 - blend) + stepped.ty
+      }
+    }
+
+    const k = 1 - Math.exp(-dtMs / 85)
+    state.ax += (tx - state.ax) * k
+    state.ay += (ty - state.ay) * k
+    state.blink = blinkOpenness(t, phase)
+    state.shy = opts.getShy?.() ?? false
+    state.asleep = Boolean(opts.sleepOnTabBlur && (docHidden || now < wakeUntilMs))
+    applyBotlingPose(svg, state, t)
+  }
+
+  if (entries.size > 0) {
+    rafId = requestAnimationFrame(stepAll)
+  } else {
+    rafId = 0
+    unbindGlobalListeners()
+  }
+}
+
+export function mountBotlingSvg(svg: SVGSVGElement, opts: MountBotlingOptions = {}): () => void {
+  if (typeof window === 'undefined') return () => {}
+  if (prefersReducedMotion()) {
+    applyBotlingPose(svg, { ax: 0, ay: 0, blink: 1, shy: opts.getShy?.() ?? false }, 0)
+    return () => {}
+  }
+  if (!listenersBound) {
+    docHidden = typeof document !== 'undefined' ? document.hidden : false
+    window.addEventListener('pointermove', onPointerMove, { passive: true })
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    listenersBound = true
+  }
+  const entry: MountedEntry = { svg, state: { ax: 0, ay: 0, blink: 1 }, opts }
+  entries.add(entry)
+  if (!rafId) {
+    lastTickMs = performance.now()
+    rafId = requestAnimationFrame(stepAll)
+  }
+  return () => {
+    entries.delete(entry)
+    if (entries.size === 0) {
+      if (rafId) {
+        cancelAnimationFrame(rafId)
+        rafId = 0
+      }
+      unbindGlobalListeners()
+    }
+  }
+}

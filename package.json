@@ -1,0 +1,38 @@
+{
+  "name": "botlings-workspace",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Universal, framework-agnostic 3D SVG bot avatar library, Look Builder, Web Component, and interactive playground.",
+  "license": "MIT",
+  "author": "Will Cunningham (WillsLab)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/willslab-ai/botlings.git"
+  },
+  "homepage": "https://botlings.willslab.ai",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm --workspace @botlings/playground run dev",
+    "build": "npm run build:packages && npm --workspace @botlings/playground run build",
+    "build:packages": "npm --workspace @botlings/core run build && npm --workspace @botlings/web-component run build && npm --workspace @botlings/react run build",
+    "test": "vitest run",
+    "typecheck": "tsc -b packages/core packages/web-component packages/react apps/playground",
+    "check:size": "node scripts/check-size.mjs"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.10",
+    "@vitejs/plugin-react": "^4.3.4",
+    "esbuild": "^0.25.0",
+    "jsdom": "^26.0.0",
+    "lucide-react": "^0.475.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.0",
+    "vitest": "^3.0.8"
+  }
+}

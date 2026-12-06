@@ -1,0 +1,96 @@
+import { StrictMode, act } from 'react'
+import { createRoot, hydrateRoot } from 'react-dom/client'
+import { renderToString } from 'react-dom/server'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { Botling, BotlingStudio } from './index.js'
+
+;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+
+afterEach(() => {
+  document.body.innerHTML = ''
+  vi.restoreAllMocks()
+})
+
+describe('@botlings/react', () => {
+  it('hydrates SSR <Botling /> without SVG ID mismatch', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const element = <Botling dna="v1:pebble:clay:t=bow-hair,c=8b5cf6" animated={false} size={64} />
+    const html = renderToString(element)
+    const container = document.createElement('div')
+    container.innerHTML = html
+    document.body.appendChild(container)
+
+    let root: ReturnType<typeof hydrateRoot> | null = null
+    await act(async () => {
+      root = hydrateRoot(container, element)
+    })
+
+    expect(errorSpy).not.toHaveBeenCalled()
+    await act(async () => {
+      root?.unmount()
+    })
+  })
+
+  it('fires onChange once per Randomize click under StrictMode without render-phase warnings', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const onChange = vi.fn()
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+
+    const root = createRoot(container)
+    await act(async () => {
+      root.render(
+        <StrictMode>
+          <BotlingStudio onChange={onChange} />
+        </StrictMode>
+      )
+    })
+
+    const randomizeBtn = container.querySelector('button[title="Randomize unlocked slots"]') as HTMLButtonElement
+    expect(randomizeBtn).not.toBeNull()
+
+    await act(async () => {
+      randomizeBtn.click()
+    })
+
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(errorSpy).not.toHaveBeenCalled()
+
+    await act(async () => {
+      root.unmount()
+    })
+  })
+
+  it('does not hijack Ctrl+Z when focus is inside a host textarea', async () => {
+    const onChange = vi.fn()
+    const host = document.createElement('div')
+    const textarea = document.createElement('textarea')
+    const studioHost = document.createElement('div')
+    host.append(textarea, studioHost)
+    document.body.appendChild(host)
+
+    const root = createRoot(studioHost)
+    await act(async () => {
+      root.render(<BotlingStudio onChange={onChange} />)
+    })
+
+    const randomizeBtn = studioHost.querySelector('button[title="Randomize unlocked slots"]') as HTMLButtonElement
+    await act(async () => {
+      randomizeBtn.click()
+    })
+    expect(onChange).toHaveBeenCalledTimes(1)
+
+    textarea.focus()
+    const event = new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, cancelable: true, bubbles: true })
+    await act(async () => {
+      window.dispatchEvent(event)
+    })
+
+    expect(event.defaultPrevented).toBe(false)
+    expect(onChange).toHaveBeenCalledTimes(1)
+
+    await act(async () => {
+      root.unmount()
+    })
+  })
+})
