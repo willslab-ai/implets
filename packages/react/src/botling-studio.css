@@ -814,3 +814,7 @@
 .bs-dna-input:focus {
   border-color: var(--bs-ring);
 }
+.bs-footer-slot {
+  padding-top: 10px;
+  border-top: 1px solid var(--bs-border);
+}

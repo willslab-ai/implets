@@ -42,6 +42,8 @@ export interface MountBotlingOptions {
   waveDelayMs?: number
   /** Disable pointer tracking. */
   interactive?: boolean
+  /** Optional mutable pose object preserved across SVG re-mounts (prevents gaze/blink reset). */
+  poseState?: BotlingPoseState
 }
 
 export function applyBotlingPose(svg: SVGSVGElement, st: BotlingPoseState, t: number): void {
@@ -340,8 +342,11 @@ export function mountBotlingSvg(svg: SVGSVGElement, opts: MountBotlingOptions = 
     document.addEventListener('visibilitychange', onVisibilityChange)
     listenersBound = true
   }
-  const entry: MountedEntry = { svg, state: { ax: 0, ay: 0, blink: 1 }, opts }
+  const state: BotlingPoseState = opts.poseState ?? { ax: 0, ay: 0, blink: 1 }
+  state.shy = opts.getShy?.() ?? false
+  const entry: MountedEntry = { svg, state, opts }
   entries.add(entry)
+  applyBotlingPose(svg, state, performance.now() / 1000)
   if (!rafId) {
     lastTickMs = performance.now()
     rafId = requestAnimationFrame(stepAll)

@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, type CSSProperties, type RefObject } from 'react'
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, type CSSProperties, type RefObject } from 'react'
 import {
   botPhaseOffset,
   encodeBotlingDna,
@@ -6,8 +6,11 @@ import {
   renderBotlingSvg,
   resolveBotlingInput,
   type BotlingConfig,
-  type BotlingMood
+  type BotlingMood,
+  type BotlingPoseState
 } from '@botlings/core'
+
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect
 
 export interface BotlingProps {
   /** Botling DNA string (`v1:...`) — takes precedence over `seed`. */
@@ -59,6 +62,7 @@ export function Botling({
   title
 }: BotlingProps) {
   const hostRef = useRef<HTMLSpanElement | null>(null)
+  const poseRef = useRef<BotlingPoseState>({ ax: 0, ay: 0, blink: 1 })
   const reactId = useId()
   const idPrefix = useMemo(() => `br${reactId.replace(/[^A-Za-z0-9_-]/g, '')}`, [reactId])
   const lookAtRef = useRef(lookAt)
@@ -71,7 +75,11 @@ export function Botling({
     const resolved = resolveBotlingInput(input)
     return encodeBotlingDna(resolved)
   }, [input])
-  const phase = useMemo(() => botPhaseOffset(typeof input === 'string' ? input : canonicalKey), [input, canonicalKey])
+  const initialPhaseRef = useRef<number | null>(null)
+  if (initialPhaseRef.current === null) {
+    initialPhaseRef.current = botPhaseOffset(typeof input === 'string' ? input : canonicalKey)
+  }
+  const phase = initialPhaseRef.current
 
   const svgMarkup = useMemo(
     () =>
@@ -88,7 +96,7 @@ export function Botling({
     [canonicalKey, size, mood, animated, phase, lightX, lightY, idPrefix, title]
   )
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const host = hostRef.current
     if (!host) return
     const svg = host.querySelector('svg[data-bot]') as SVGSVGElement | null
@@ -97,6 +105,7 @@ export function Botling({
     return mountBotlingSvg(svg, {
       waveDelayMs,
       sleepOnTabBlur,
+      poseState: poseRef.current,
       getShy: () => shyRef.current,
       getLookTarget: () => {
         const cur = lookAtRef.current

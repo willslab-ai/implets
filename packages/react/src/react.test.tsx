@@ -93,4 +93,33 @@ describe('@botlings/react', () => {
       root.unmount()
     })
   })
+
+  it('does not preview option tiles on hover until clicked', async () => {
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    const root = createRoot(container)
+    await act(async () => {
+      root.render(<BotlingStudio defaultValue="v1:pebble:clay:c=8b5cf6" />)
+    })
+
+    const stageSvg = () => container.querySelector('.bs-stage svg[data-bot]') as SVGSVGElement
+    expect(stageSvg().dataset.v).toBe('pebble')
+
+    const tiles = [...container.querySelectorAll('.bs-editor .bs-tile')] as HTMLButtonElement[]
+    const otherTile = tiles.find(b => !b.classList.contains('active'))!
+    await act(async () => {
+      otherTile.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }))
+      otherTile.dispatchEvent(new MouseEvent('mouseenter', { bubbles: false }))
+    })
+    expect(stageSvg().dataset.v).toBe('pebble')
+
+    await act(async () => {
+      otherTile.click()
+    })
+    expect(stageSvg().dataset.v).not.toBe('pebble')
+
+    await act(async () => {
+      root.unmount()
+    })
+  })
 })

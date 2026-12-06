@@ -172,45 +172,46 @@ export function App() {
             </button>
           </>
         )}
+        footerSlot={
+          <div className="pg-inspector-inline">
+            <div className="pg-toggles">
+              <button
+                type="button"
+                className={`pg-chip-btn${exploded ? ' active' : ''}`}
+                onClick={() => setExploded(v => !v)}
+              >
+                <Layers size={14} />
+                {exploded ? 'Collapse SVG Layers' : 'Show me the SVG (Explode)'}
+              </button>
+              <button
+                type="button"
+                className={`pg-chip-btn${lightAngle !== null ? ' active' : ''}`}
+                onClick={() => setLightAngle(prev => (prev === null ? -135 : null))}
+              >
+                <Sun size={14} />
+                {lightAngle !== null ? 'Reset 3D Light' : '3D Light Source'}
+              </button>
+              {lightAngle !== null && (
+                <label className="pg-light-pad">
+                  <span>Angle</span>
+                  <input
+                    type="range"
+                    min={-180}
+                    max={180}
+                    value={lightAngle}
+                    onChange={e => setLightAngle(Number(e.target.value))}
+                  />
+                  <span>{lightAngle}°</span>
+                </label>
+              )}
+            </div>
+            <span className="pg-stat">
+              {svgMetrics.nodes} SVG nodes · {svgMetrics.kb} kB raw SVG
+              {copiedMsg ? ` · ${copiedMsg}` : ''}
+            </span>
+          </div>
+        }
       />
-
-      <div className="pg-inspector">
-        <div className="pg-toggles">
-          <button
-            type="button"
-            className={`pg-chip-btn${exploded ? ' active' : ''}`}
-            onClick={() => setExploded(v => !v)}
-          >
-            <Layers size={14} />
-            {exploded ? 'Collapse SVG Layers' : 'Show me the SVG (Explode)'}
-          </button>
-          <button
-            type="button"
-            className={`pg-chip-btn${lightAngle !== null ? ' active' : ''}`}
-            onClick={() => setLightAngle(prev => (prev === null ? -135 : null))}
-          >
-            <Sun size={14} />
-            {lightAngle !== null ? 'Reset 3D Light' : '3D Light Source'}
-          </button>
-          {lightAngle !== null && (
-            <label className="pg-light-pad">
-              <span>Angle</span>
-              <input
-                type="range"
-                min={-180}
-                max={180}
-                value={lightAngle}
-                onChange={e => setLightAngle(Number(e.target.value))}
-              />
-              <span>{lightAngle}°</span>
-            </label>
-          )}
-        </div>
-        <span className="pg-stat">
-          {svgMetrics.nodes} SVG nodes · {svgMetrics.kb} kB raw SVG
-          {copiedMsg ? ` · ${copiedMsg}` : ''}
-        </span>
-      </div>
 
       <section id="use-cases" className="pg-section">
         <div className="pg-sec-head">

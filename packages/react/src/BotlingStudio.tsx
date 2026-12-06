@@ -81,6 +81,8 @@ export interface BotlingStudioProps {
   onNameChange?: (name: string) => void
   /** Optional custom actions rendered in the bottom DNA bar (e.g. Download PNG, Share Link). */
   extraExportActions?: (ctx: { dna: string; config: BotlingConfig; name: string; svg: string }) => ReactNode
+  /** Optional footer row rendered inside the main studio card directly below the DNA bar. */
+  footerSlot?: ReactNode
   /** Optional stage extras (e.g. Exploded SVG toggle or Draggable Light in playground). */
   exploded?: boolean
   lightX?: number
@@ -177,6 +179,7 @@ export function BotlingStudio({
   onChange,
   onNameChange,
   extraExportActions,
+  footerSlot,
   exploded = false,
   lightX,
   lightY,
@@ -214,8 +217,6 @@ export function BotlingStudio({
     face: false,
     neck: false
   })
-  const [hoverPatch, setHoverPatch] = useState<Partial<BotlingConfig> | null>(null)
-  const [hoverLabel, setHoverLabel] = useState('')
   const [openMenu, setOpenMenu] = useState(false)
   const [openColorSlot, setOpenColorSlot] = useState<ColorSlot | null>(null)
   const [undoStack, setUndoStack] = useState<BotlingConfig[]>([])
@@ -251,10 +252,6 @@ export function BotlingStudio({
   }, [value])
 
   const dna = useMemo(() => encodeBotlingDna(config), [config])
-  const previewConfig = useMemo<BotlingConfig>(
-    () => (hoverPatch ? { ...config, ...hoverPatch } : config),
-    [config, hoverPatch]
-  )
 
   const flashToast = useCallback((msg: string) => {
     setToast(msg)
@@ -355,8 +352,6 @@ export function BotlingStudio({
         ...(restored ? { [colorKey]: restored.color, [scaleKey]: restored.scale } : {})
       }
     })
-    setHoverPatch(null)
-    setHoverLabel('')
   }
 
   const randomize = () => {
@@ -585,7 +580,7 @@ export function BotlingStudio({
   const packFlairs = getPackItemsForSlot('flair')
 
   const effectiveMood: BotlingMood =
-    studioMood !== 'idle' ? studioMood : previewConfig.feeling === 'auto' ? 'idle' : previewConfig.feeling
+    studioMood !== 'idle' ? studioMood : config.feeling === 'auto' ? 'idle' : config.feeling
 
   const staticExportSvg = useMemo(
     () => renderBotlingSvg(config, { size: 256, animated: false, idPrefix: `${studioUid}-exp` }),
@@ -691,8 +686,6 @@ export function BotlingStudio({
               </div>
             </div>
 
-            {hoverLabel && <div className="bs-preview-badge">Preview: {hoverLabel}</div>}
-
             <div className="bs-tr">
               <button
                 type="button"
@@ -751,7 +744,7 @@ export function BotlingStudio({
 
             <div style={{ marginTop: 10 }}>
               <Botling
-                config={previewConfig}
+                config={config}
                 size={168}
                 mood={effectiveMood}
                 exploded={exploded}
@@ -762,7 +755,7 @@ export function BotlingStudio({
 
             <div className="bs-bl">
               <div className="bs-roster-inset" title="Actual avatar size (34px)">
-                <Botling config={previewConfig} size={34} animated={false} mood={effectiveMood} />
+                <Botling config={config} size={34} animated={false} mood={effectiveMood} />
                 <span>34px</span>
               </div>
             </div>
@@ -811,7 +804,7 @@ export function BotlingStudio({
         </div>
 
         {/* Right Inspector */}
-        <div className="bs-editor" onMouseLeave={() => { setHoverPatch(null); setHoverLabel('') }}>
+        <div className="bs-editor">
           {tab === 'body' && (
             <>
               <div className="bs-slot-hdr">
@@ -826,10 +819,6 @@ export function BotlingStudio({
                     key={v}
                     type="button"
                     className={`bs-tile${config.variant === v ? ' active' : ''}`}
-                    onMouseEnter={() => {
-                      setHoverPatch({ variant: v })
-                      setHoverLabel(BOTLING_VARIANT_LABELS[v])
-                    }}
                     onClick={() => {
                       if (config.variant === v) return
                       pushUndo()
@@ -891,10 +880,6 @@ export function BotlingStudio({
                     key={sh}
                     type="button"
                     className={`bs-tile${config.eyeShape === sh ? ' active' : ''}`}
-                    onMouseEnter={() => {
-                      setHoverPatch({ eyeShape: sh })
-                      setHoverLabel(`${BOTLING_EYE_SHAPE_LABELS[sh]} eyes`)
-                    }}
                     onClick={() => {
                       if (config.eyeShape === sh) return
                       pushUndo()
@@ -922,10 +907,6 @@ export function BotlingStudio({
                     type="button"
                     className={`bs-pill${config.feeling === opt.id ? ' active' : ''}`}
                     style={{ padding: '5px 10px' }}
-                    onMouseEnter={() => {
-                      setHoverPatch({ feeling: opt.id })
-                      setHoverLabel(opt.label)
-                    }}
                     onClick={() => {
                       if (config.feeling === opt.id) return
                       pushUndo()
@@ -988,10 +969,6 @@ export function BotlingStudio({
                     key={item.id || 'none'}
                     type="button"
                     className={`bs-tile${config.topper === item.id ? ' active' : ''}`}
-                    onMouseEnter={() => {
-                      setHoverPatch({ topper: item.id })
-                      setHoverLabel(item.label)
-                    }}
                     onClick={() => selectSlotItem('topper', item.id)}
                   >
                     {item.id ? (
@@ -1029,10 +1006,6 @@ export function BotlingStudio({
                     key={item.id || 'none'}
                     type="button"
                     className={`bs-tile${config.glasses === item.id ? ' active' : ''}`}
-                    onMouseEnter={() => {
-                      setHoverPatch({ glasses: item.id })
-                      setHoverLabel(item.label)
-                    }}
                     onClick={() => selectSlotItem('glasses', item.id)}
                   >
                     {item.id ? (
@@ -1068,10 +1041,6 @@ export function BotlingStudio({
                     key={item.id || 'none'}
                     type="button"
                     className={`bs-tile${config.flair === item.id ? ' active' : ''}`}
-                    onMouseEnter={() => {
-                      setHoverPatch({ flair: item.id })
-                      setHoverLabel(item.label)
-                    }}
                     onClick={() => selectSlotItem('flair', item.id)}
                   >
                     {item.id ? (
@@ -1109,10 +1078,6 @@ export function BotlingStudio({
                     key={item.id || 'none'}
                     type="button"
                     className={`bs-tile${config.neck === item.id ? ' active' : ''}`}
-                    onMouseEnter={() => {
-                      setHoverPatch({ neck: item.id })
-                      setHoverLabel(item.label)
-                    }}
                     onClick={() => selectSlotItem('neck', item.id)}
                   >
                     {item.id ? (
@@ -1179,6 +1144,8 @@ export function BotlingStudio({
           </span>
         )}
       </div>
+
+      {footerSlot && <div className="bs-footer-slot">{footerSlot}</div>}
     </div>
   )
 }
