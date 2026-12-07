@@ -7,6 +7,7 @@ import {
   happyArcPath,
   pointsToSvgPath,
   projectBotlingEye,
+  projectBotlingRing,
   sampleBotlingRing,
   starEyePath,
   variantMetrics
@@ -26,6 +27,11 @@ import {
 function linearPaint(id: string, uid: string, lit: string, mid: string, shade: string,
   x1 = 14, y1 = 8, x2 = 86, y2 = 92, middle = 54): string {
   return `<linearGradient id="${id}-${uid}" x1="${x1}%" y1="${y1}%" x2="${x2}%" y2="${y2}%"><stop offset="0%" stop-color="${lit}"/><stop offset="${middle}%" stop-color="${mid}"/><stop offset="100%" stop-color="${shade}"/></linearGradient>`
+}
+
+function radialPaint(id: string, uid: string, lit: string, mid: string, shade: string,
+  cx = 36, cy = 24, r = 76): string {
+  return `<radialGradient id="${id}-${uid}" cx="${cx}%" cy="${cy}%" r="${r}%"><stop offset="0%" stop-color="${lit}"/><stop offset="52%" stop-color="${mid}"/><stop offset="100%" stop-color="${shade}"/></radialGradient>`
 }
 
 // Object-relative paint stays inside the original hair contours, including scaled sideburns.
@@ -63,10 +69,9 @@ function sanitizeViewBox(raw: string | undefined, fallback = DEFAULT_VIEWBOX): s
   return fallback
 }
 
+const ESC: Record<string, string> = { '&': '&amp;', '"': '&quot;', "'": '&#39;', '<': '&lt;', '>': '&gt;' }
 function escapeAttr(raw: string): string {
-  return raw.replace(/[&"'<>]/g, ch =>
-    ch === '&' ? '&amp;' : ch === '"' ? '&quot;' : ch === "'" ? '&#39;' : ch === '<' ? '&lt;' : '&gt;'
-  )
+  return raw.replace(/[&"'<>]/g, ch => ESC[ch])
 }
 
 export interface RenderBotlingSvgOptions {
@@ -103,7 +108,24 @@ export function renderBotlingSvg(
   const lx = typeof opts.lightX === 'number' && Number.isFinite(opts.lightX) ? clamp(opts.lightX, -1, 1) : -0.35
   const ly = typeof opts.lightY === 'number' && Number.isFinite(opts.lightY) ? clamp(opts.lightY, -1, 1) : -0.45
 
-  const fallbackUidKey = `${encodeBotlingDna(cfg)}|${viewBox}|${lx.toFixed(2)}|${ly.toFixed(2)}|${mutedBody ? 1 : 0}|${isReadme ? 1 : 0}`
+  const moodAttr: BotlingMood =
+    typeof opts.mood === 'string' && MOOD_SET.has(opts.mood)
+      ? (opts.mood as BotlingMood)
+      : cfg.feeling === 'auto'
+        ? 'idle'
+        : cfg.feeling
+  const applyMood = !mutedBody && !hideEyes
+  const useHappyArcs = cfg.eyeShape === 'happy' || (applyMood && moodAttr === 'happy')
+  const winkRight = applyMood && moodAttr === 'wink'
+  const useStars = cfg.eyeShape === 'star' && !useHappyArcs
+  const isAnime = cfg.eyeShape === 'anime'
+  const sleepySq = applyMood && moodAttr === 'sleepy' ? 0.56 : 1
+  const sleepyDrop = applyMood && moodAttr === 'sleepy' ? 0.8 : 0
+  const alertScale = applyMood && moodAttr === 'alert' ? 1.15 : 1
+  const curiousScale = applyMood && moodAttr === 'curious' ? 1.12 : 1
+  const curiousRoll = applyMood && moodAttr === 'curious' ? 7.2 : 0
+
+  const fallbackUidKey = `${encodeBotlingDna(cfg)}|${viewBox}|${lx.toFixed(2)}|${ly.toFixed(2)}|${mutedBody ? 1 : 0}|${isReadme ? 1 : 0}${curiousRoll ? '|c' : ''}`
   const uid = sanitizeIdPrefix(opts.idPrefix, fallbackUidKey)
 
   const p = buildBotlingPalette(cfg.color, cfg.finish)
@@ -111,12 +133,16 @@ export function renderBotlingSvg(
   const m = variantMetrics(cfg.variant)
   const es = botlingEyeScale(cfg.eyeSize)
   const ea = BOTLING_EYE_SHAPE_ASPECT[cfg.eyeShape] ?? BOTLING_EYE_SHAPE_ASPECT.pill
-  const path = pointsToSvgPath(sampleBotlingRing(cfg.variant))
+  const ring = sampleBotlingRing(cfg.variant)
+  const path = pointsToSvgPath(curiousRoll ? projectBotlingRing(ring, 0, 0, curiousRoll) : ring)
   const eL = projectBotlingEye(-1, cfg.variant, 0, 0, cfg.eyeSize)
   const eR = projectBotlingEye(1, cfg.variant, 0, 0, cfg.eyeSize)
-  const w = m.eyeW * es.w * ea.w
-  const h = m.eyeH * es.h * ea.h
-  const rx = Math.min(w, h) * ea.rxRatio
+  const baseW = m.eyeW * es.w * ea.w * alertScale
+  const baseH = m.eyeH * es.h * ea.h * alertScale
+  const lw = baseW
+  const rw = baseW * curiousScale
+  const lh = Math.max(0.75, baseH * sleepySq)
+  const rh = Math.max(0.75, baseH * sleepySq * curiousScale)
   const parts = renderAccessoryParts(cfg, uid, p, acc)
 
   const hasHairW = cfg.topperWisdom && isHairTopper(cfg.topper)
@@ -124,15 +150,6 @@ export function renderBotlingSvg(
   const wisdom = (hasHairW ? wisdomPaint(uid, true, true) : '') +
     (hasFlairW ? wisdomPaint(uid, false, !hasHairW) : '')
 
-  const isHappy = cfg.eyeShape === 'happy'
-  const isStar = cfg.eyeShape === 'star'
-  const isAnime = cfg.eyeShape === 'anime'
-  const moodAttr: BotlingMood =
-    typeof opts.mood === 'string' && MOOD_SET.has(opts.mood)
-      ? (opts.mood as BotlingMood)
-      : cfg.feeling === 'auto'
-        ? 'idle'
-        : cfg.feeling
   const phase = typeof opts.phase === 'number' && Number.isFinite(opts.phase) ? opts.phase : 0.4
 
   const gradCx = (50 + lx * 32).toFixed(1)
@@ -155,18 +172,22 @@ export function renderBotlingSvg(
     : ''
 
   const bodyMarkup = mutedBody
-    ? `<path d="${path}" fill="rgba(148,155,176,0.16)" stroke="rgba(148,155,176,0.34)" stroke-width="0.9"/>`
-    : `<g data-layer="body"><path data-b="1" d="${path}" fill="url(#bf-${uid})" stroke="${p.edgeStroke}" stroke-width="0.65"/><g clip-path="url(#cp-${uid})" pointer-events="none"><ellipse data-sp="1" cx="${specCx}" cy="${specCy}" rx="10.2" ry="6.2" fill="url(#bs-${uid})" transform="rotate(-16 ${specCx} ${specCy})"/><path data-rm="1" d="${path}" fill="none" stroke="url(#br-${uid})" stroke-width="2.1"/></g></g>`
+    ? `<path d="${path}" fill="rgba(148,155,176,0.16)" stroke="rgba(148,155,176,0.34)" stroke-width=".9"/>`
+    : `<g data-layer="body"><path data-b="1" d="${path}" fill="url(#bf-${uid})" stroke="${p.edgeStroke}" stroke-width=".65"/><g clip-path="url(#cp-${uid})" pointer-events="none"><ellipse data-sp="1" cx="${specCx}" cy="${specCy}" rx="10.2" ry="6.2" fill="url(#bs-${uid})" transform="rotate(-16 ${specCx} ${specCy})"/><path data-rm="1" d="${path}" fill="none" stroke="url(#br-${uid})" stroke-width="2.1"/></g></g>`
 
-  function eye(side: 'l' | 'r', pos: typeof eL) {
-    return `<rect data-r${side}="1" x="${(pos.cx - w / 2).toFixed(2)}" y="${(pos.cy - h / 2 + 0.4).toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" rx="${rx.toFixed(2)}" fill="${p.eyeRecess}"/><rect data-e${side}="1" x="${(pos.cx - w / 2).toFixed(2)}" y="${(pos.cy - h / 2).toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" rx="${rx.toFixed(2)}" fill="${p.eyeFill}"/><circle data-h${side}="1" cx="${(pos.cx - w * 0.2).toFixed(2)}" cy="${(pos.cy - h * 0.24).toFixed(2)}" r="${Math.max(0.65, w * (isAnime ? 0.24 : 0.18)).toFixed(2)}" fill="${p.eyeSheen}"/><circle data-h${side}2="1" cx="${(pos.cx + w * 0.22).toFixed(2)}" cy="${(pos.cy + h * 0.2).toFixed(2)}" r="${Math.max(0.42, w * 0.12).toFixed(2)}" fill="${p.eyeSheen}" opacity="${isAnime ? 0.82 : 0}"/>`
+  function eye(side: 'l' | 'r', pos: typeof eL, ew: number, eh: number, hidden = false) {
+    const erx = Math.min(ew, eh) * ea.rxRatio
+    const op = hidden ? ' opacity="0"' : ''
+    return `<rect data-r${side}="1" x="${(pos.cx - ew / 2).toFixed(2)}" y="${(pos.cy - eh / 2 + 0.4).toFixed(2)}" width="${ew.toFixed(2)}" height="${eh.toFixed(2)}" rx="${erx.toFixed(2)}" fill="${p.eyeRecess}"${op}/><rect data-e${side}="1" x="${(pos.cx - ew / 2).toFixed(2)}" y="${(pos.cy - eh / 2).toFixed(2)}" width="${ew.toFixed(2)}" height="${eh.toFixed(2)}" rx="${erx.toFixed(2)}" fill="${p.eyeFill}"${op}/><circle data-h${side}="1" cx="${(pos.cx - ew * 0.2).toFixed(2)}" cy="${(pos.cy - eh * 0.24).toFixed(2)}" r="${Math.max(0.65, ew * (isAnime ? 0.24 : 0.18)).toFixed(2)}" fill="${p.eyeSheen}"${op}/><circle data-h${side}2="1" cx="${(pos.cx + ew * 0.22).toFixed(2)}" cy="${(pos.cy + eh * 0.2).toFixed(2)}" r="${Math.max(0.42, ew * 0.12).toFixed(2)}" fill="${p.eyeSheen}" opacity="${!hidden && isAnime ? 0.82 : 0}"/>`
   }
 
   const eyesMarkup = hideEyes
     ? ''
-    : `<g data-layer="eyes"${isReadme ? ` class="be-${uid}"` : ''}><g data-eye="1" opacity="${isHappy || isStar ? 0 : 1}">${eye('l', eL)}${eye('r', eR)}</g><g data-arc="1" fill="none" stroke="${p.eyeFill}" stroke-linecap="round" stroke-width="${Math.max(1.5, w * 0.34).toFixed(2)}"><path data-arcl="1" d="${happyArcPath(eL.cx, eL.cy, w, h)}" opacity="${isHappy ? 1 : 0}"/><path data-arcr="1" d="${happyArcPath(eR.cx, eR.cy, w, h)}" opacity="${isHappy ? 1 : 0}"/></g><g data-star="1" fill="${p.eyeFill}" opacity="${isStar ? 1 : 0}"><path data-starl="1" d="${starEyePath(eL.cx, eL.cy, w * 0.66, h * 0.62)}"/><path data-starr="1" d="${starEyePath(eR.cx, eR.cy, w * 0.66, h * 0.62)}"/></g></g>`
+    : `<g data-layer="eyes"${isReadme ? ` class="be-${uid}"` : ''}><g data-eye="1" opacity="${useHappyArcs || useStars ? 0 : 1}">${eye('l', eL, lw, lh)}${eye('r', eR, rw, rh, winkRight)}</g><g data-arc="1" fill="none" stroke="${p.eyeFill}" stroke-linecap="round" stroke-width="${Math.max(1.5, baseW * 0.34).toFixed(2)}"><path data-arcl="1" d="${happyArcPath(eL.cx, eL.cy, lw, baseH)}" opacity="${useHappyArcs ? 1 : 0}"/><path data-arcr="1" d="${happyArcPath(eR.cx, eR.cy, rw, baseH)}" opacity="${useHappyArcs || winkRight ? 1 : 0}"/></g><g data-star="1" fill="${p.eyeFill}" opacity="${useStars ? 1 : 0}"><path data-starl="1" d="${starEyePath(eL.cx, eL.cy, lw * 0.66, lh * 0.62)}"/><path data-starr="1" d="${starEyePath(eR.cx, eR.cy, rw * 0.66, rh * 0.62)}"${winkRight ? ' opacity="0"' : ''}/></g></g>`
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="${viewBox}" ${a11yAttrs}${dataAttrs ? ` ${dataAttrs}` : ''}>${readmeStyle}<defs><radialGradient id="bf-${uid}" cx="${gradCx}%" cy="${gradCy}%" fx="${gradFx}%" fy="${gradFy}%" r="74%"><stop offset="0%" stop-color="${p.highlight}"/><stop offset="24%" stop-color="${p.lit}"/><stop offset="62%" stop-color="${p.mid}"/><stop offset="89%" stop-color="${p.shadow}"/><stop offset="100%" stop-color="${p.deepShadow}"/></radialGradient><radialGradient id="bs-${uid}" cx="34%" cy="23%" r="48%"><stop offset="0%" stop-color="#fff" stop-opacity="${p.specularOpacity}"/><stop offset="46%" stop-color="#fff" stop-opacity="${(p.specularOpacity * 0.24).toFixed(3)}"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="br-${uid}" x1="16%" y1="10%" x2="84%" y2="94%"><stop offset="0%" stop-color="#fff" stop-opacity="0.34"/><stop offset="48%" stop-color="#fff" stop-opacity="0"/><stop offset="100%" stop-color="${p.rim}" stop-opacity="${p.rimOpacity}"/></linearGradient><radialGradient id="hr-${uid}" cx="36%" cy="24%" r="76%"><stop offset="0%" stop-color="${acc.hairLit}"/><stop offset="52%" stop-color="${acc.hairMid}"/><stop offset="100%" stop-color="${acc.hairShadow}"/></radialGradient>${linearPaint('ht', uid, acc.hatLit, acc.hatMid, acc.hatShadow)}${linearPaint('gl', uid, acc.glassesLit, acc.glassesMid, acc.glassesShadow)}${linearPaint('nk', uid, acc.neckLit, acc.neckMid, acc.neckShadow)}<radialGradient id="fl-${uid}" cx="36%" cy="24%" r="76%"><stop offset="0%" stop-color="${acc.flairLit}"/><stop offset="52%" stop-color="${acc.flairMid}"/><stop offset="100%" stop-color="${acc.flairShadow}"/></radialGradient>${linearPaint('gd', uid, '#fef08a', '#f59e0b', '#b45309', 15, 5, 85, 95, 55)}<radialGradient id="pr-${uid}" cx="32%" cy="28%" r="72%"><stop offset="0%" stop-color="#ffffff"/><stop offset="52%" stop-color="#f1f5f9"/><stop offset="100%" stop-color="#cbd5e1"/></radialGradient>${linearPaint('lt', uid, '#c98448', '#8b4f24', '#522b10', 15, 5, 85, 95, 55)}${linearPaint('ln', uid, '#334155', '#141821', '#090c12', 0, 0, 100, 100, 52)}${wisdom}<clipPath id="cp-${uid}"><path data-clip="1" d="${path}"/></clipPath></defs>${mutedBody ? '' : `<ellipse data-layer="shadow" data-sh="1" cx="22" cy="40.6" rx="13" ry="2.2" fill="${p.groundShadow}"/>`}<g data-h="1"${isReadme ? ` class="bf-${uid}"` : ''}><g data-layer="back">${parts.back}</g>${bodyMarkup}<g data-face="1"><g data-layer="flair">${parts.flair}</g>${eyesMarkup}<g data-layer="glasses">${parts.glasses}</g></g><g data-layer="topper">${parts.topper}</g><g data-layer="neck">${parts.neck}</g></g>${animated ? `<g data-dots="1"><circle data-dot="0" cx="18.4" cy="43.8" r="1.15" fill="${cfg.color}" opacity="0"/><circle data-dot="1" cx="22" cy="43.8" r="1.15" fill="${cfg.color}" opacity="0"/><circle data-dot="2" cx="25.6" cy="43.8" r="1.15" fill="${cfg.color}" opacity="0"/></g>` : ''}</svg>`
+  const headTransform = sleepyDrop ? ` transform="translate(0 ${sleepyDrop.toFixed(2)})"` : ''
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="${viewBox}" ${a11yAttrs}${dataAttrs ? ` ${dataAttrs}` : ''}>${readmeStyle}<defs><radialGradient id="bf-${uid}" cx="${gradCx}%" cy="${gradCy}%" fx="${gradFx}%" fy="${gradFy}%" r="74%"><stop offset="0%" stop-color="${p.highlight}"/><stop offset="24%" stop-color="${p.lit}"/><stop offset="62%" stop-color="${p.mid}"/><stop offset="89%" stop-color="${p.shadow}"/><stop offset="100%" stop-color="${p.deepShadow}"/></radialGradient><radialGradient id="bs-${uid}" cx="34%" cy="23%" r="48%"><stop offset="0%" stop-color="#fff" stop-opacity="${p.specularOpacity}"/><stop offset="46%" stop-color="#fff" stop-opacity="${(p.specularOpacity * 0.24).toFixed(3)}"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="br-${uid}" x1="16%" y1="10%" x2="84%" y2="94%"><stop offset="0%" stop-color="#fff" stop-opacity=".34"/><stop offset="48%" stop-color="#fff" stop-opacity="0"/><stop offset="100%" stop-color="${p.rim}" stop-opacity="${p.rimOpacity}"/></linearGradient>${radialPaint('hr', uid, acc.hairLit, acc.hairMid, acc.hairShadow)}${linearPaint('ht', uid, acc.hatLit, acc.hatMid, acc.hatShadow)}${linearPaint('gl', uid, acc.glassesLit, acc.glassesMid, acc.glassesShadow)}${linearPaint('nk', uid, acc.neckLit, acc.neckMid, acc.neckShadow)}${radialPaint('fl', uid, acc.flairLit, acc.flairMid, acc.flairShadow)}${linearPaint('gd', uid, '#fef08a', '#f59e0b', '#b45309', 15, 5, 85, 95, 55)}${radialPaint('pr', uid, '#fff', '#f1f5f9', '#cbd5e1', 32, 28, 72)}${linearPaint('lt', uid, '#c98448', '#8b4f24', '#522b10', 15, 5, 85, 95, 55)}${linearPaint('ln', uid, '#334155', '#141821', '#090c12', 0, 0, 100, 100, 52)}${wisdom}<clipPath id="cp-${uid}"><path data-clip="1" d="${path}"/></clipPath></defs>${mutedBody ? '' : `<ellipse data-layer="shadow" data-sh="1" cx="22" cy="40.6" rx="13" ry="2.2" fill="${p.groundShadow}"/>`}<g data-h="1"${isReadme ? ` class="bf-${uid}"` : ''}${headTransform}><g data-layer="back">${parts.back}</g>${bodyMarkup}<g data-face="1"><g data-layer="flair">${parts.flair}</g>${eyesMarkup}<g data-layer="glasses">${parts.glasses}</g></g><g data-layer="topper">${parts.topper}</g><g data-layer="neck">${parts.neck}</g></g>${animated ? `<g data-dots="1" fill="${cfg.color}">${[18.4, 22, 25.6].map((cx, i) => `<circle data-dot="${i}" cx="${cx}" cy="43.8" r="1.15" opacity="0"/>`).join('')}</g>` : ''}</svg>`
 }
 
 export function renderEyeGlyphSvg(shape: BotlingEyeShape): string {
@@ -174,16 +195,37 @@ export function renderEyeGlyphSvg(shape: BotlingEyeShape): string {
   const w = 4.6 * ea.w
   const h = 7.4 * ea.h
   const rx = Math.min(w, h) * ea.rxRatio
+  const xs = [11, 25]
   let inner = ''
   if (shape === 'happy') {
-    inner = `<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.1"><path d="${happyArcPath(11, 14.5, w * 1.05, h * 0.95)}"/><path d="${happyArcPath(25, 14.5, w * 1.05, h * 0.95)}"/></g>`
+    inner = `<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.1">${xs.map(x => `<path d="${happyArcPath(x, 14.5, w * 1.05, h * 0.95)}"/>`).join('')}</g>`
   } else if (shape === 'star') {
-    inner = `<g fill="currentColor"><path d="${starEyePath(11, 14, w * 0.65, h * 0.62)}"/><path d="${starEyePath(25, 14, w * 0.65, h * 0.62)}"/></g>`
+    inner = `<g fill="currentColor">${xs.map(x => `<path d="${starEyePath(x, 14, w * 0.65, h * 0.62)}"/>`).join('')}</g>`
   } else {
     const isAnime = shape === 'anime'
-    inner = `<g fill="currentColor"><rect x="${(11 - w / 2).toFixed(2)}" y="${(14 - h / 2).toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" rx="${rx.toFixed(2)}"/><rect x="${(25 - w / 2).toFixed(2)}" y="${(14 - h / 2).toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" rx="${rx.toFixed(2)}"/><circle cx="${(11 - w * 0.2).toFixed(2)}" cy="${(14 - h * 0.24).toFixed(2)}" r="${(w * (isAnime ? 0.23 : 0.17)).toFixed(2)}" fill="var(--popover, #181b24)" opacity="0.88"/><circle cx="${(25 - w * 0.2).toFixed(2)}" cy="${(14 - h * 0.24).toFixed(2)}" r="${(w * (isAnime ? 0.23 : 0.17)).toFixed(2)}" fill="var(--popover, #181b24)" opacity="0.88"/>${isAnime ? `<circle cx="${(11 + w * 0.22).toFixed(2)}" cy="${(14 + h * 0.22).toFixed(2)}" r="${(w * 0.12).toFixed(2)}" fill="var(--popover, #181b24)" opacity="0.78"/><circle cx="${(25 + w * 0.22).toFixed(2)}" cy="${(14 + h * 0.22).toFixed(2)}" r="${(w * 0.12).toFixed(2)}" fill="var(--popover, #181b24)" opacity="0.78"/>` : ''}</g>`
+    inner = `<g fill="currentColor">${xs.map(x => `<rect x="${(x - w / 2).toFixed(2)}" y="${(14 - h / 2).toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" rx="${rx.toFixed(2)}"/><circle cx="${(x - w * 0.2).toFixed(2)}" cy="${(14 - h * 0.24).toFixed(2)}" r="${(w * (isAnime ? 0.23 : 0.17)).toFixed(2)}" fill="var(--popover, #181b24)" opacity=".88"/>${isAnime ? `<circle cx="${(x + w * 0.22).toFixed(2)}" cy="${(14 + h * 0.22).toFixed(2)}" r="${(w * 0.12).toFixed(2)}" fill="var(--popover, #181b24)" opacity=".78"/>` : ''}`).join('')}</g>`
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" width="34" height="26" viewBox="0 0 36 28">${inner}</svg>`
+}
+
+const THUMB_VB: Record<string, string> = {
+  bob: '-3 -10 50 48',
+  pigtails: '-3 -10 50 48',
+  ponytail: '-3 -10 50 48',
+  'bow-hair': '-3 -10 50 48',
+  headphones: '-2 -6 48 44',
+  sparkle: '14 -2 32 28',
+  'long-beard': '2 16 40 32',
+  sideburns: '-2 10 48 30',
+  earrings: '-2 10 48 30',
+  beard: '4 16 36 27',
+  goatee: '4 16 36 27'
+}
+const SLOT_VB: Record<BotlingSlot, string> = {
+  topper: '2 -13 40 32',
+  glasses: '5 8 34 24',
+  neck: '2 22 40 30',
+  flair: '4 14 36 26'
 }
 
 export function renderAccessoryThumbSvg(
@@ -214,27 +256,9 @@ export function renderAccessoryThumbSvg(
   })
 
   const packItem = resolvePackItem(slot, itemId)
-  let viewBox = '0 0 44 44'
-  if (packItem?.thumbViewBox) {
-    viewBox = sanitizeViewBox(packItem.thumbViewBox, '0 0 44 44')
-  } else if (slot === 'topper') {
-    viewBox = itemId === 'bob' || itemId === 'pigtails' || itemId === 'ponytail' || itemId === 'bow-hair' ? '-3 -10 50 48' : '2 -13 40 32'
-  } else if (slot === 'glasses') {
-    viewBox = '5 8 34 24'
-  } else if (slot === 'neck') {
-    viewBox = itemId === 'headphones' ? '-2 -6 48 44' : '2 22 40 30'
-  } else if (slot === 'flair') {
-    viewBox =
-      itemId === 'sparkle'
-        ? '14 -2 32 28'
-        : itemId === 'long-beard'
-          ? '2 16 40 32'
-          : itemId === 'sideburns' || itemId === 'earrings'
-            ? '-2 10 48 30'
-            : itemId === 'beard' || itemId === 'goatee'
-              ? '4 16 36 27'
-              : '4 14 36 26'
-  }
+  const viewBox = packItem?.thumbViewBox
+    ? sanitizeViewBox(packItem.thumbViewBox, '0 0 44 44')
+    : (THUMB_VB[itemId] ?? SLOT_VB[slot] ?? '0 0 44 44')
 
   return renderBotlingSvg(base, {
     size,

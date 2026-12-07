@@ -29,7 +29,8 @@
   transform: translate(-5px, 11px);
 }
 
-.botling-studio {
+.botling-studio,
+.bs-dna-bar {
   --bs-card: var(--card, rgba(14, 20, 32, 0.94));
   --bs-popover: var(--popover, #151b28);
   --bs-secondary: var(--secondary, rgba(148, 163, 184, 0.12));
@@ -40,6 +41,13 @@
   --bs-primary: var(--primary, #2563eb);
   --bs-code-bg: var(--code-background, rgba(8, 11, 18, 0.65));
 
+  color: var(--bs-fg);
+  font-family: var(--font-sans, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
+  font-size: 13px;
+  line-height: 1.35;
+  box-sizing: border-box;
+}
+.botling-studio {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -48,19 +56,14 @@
   border: 1px solid var(--bs-border);
   border-radius: 14px;
   padding: 14px;
-  color: var(--bs-fg);
-  font-family: var(--font-sans, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
-  font-size: 13px;
-  line-height: 1.35;
+}
+:where(.botling-studio, .bs-dna-bar) *,
+:where(.botling-studio, .bs-dna-bar) *::before,
+:where(.botling-studio, .bs-dna-bar) *::after {
   box-sizing: border-box;
 }
-.botling-studio *,
-.botling-studio *::before,
-.botling-studio *::after {
-  box-sizing: border-box;
-}
-.botling-studio button,
-.botling-studio input {
+:where(.botling-studio, .bs-dna-bar) button,
+:where(.botling-studio, .bs-dna-bar) input {
   font: inherit;
   color: inherit;
 }
@@ -347,11 +350,6 @@
   color: #161822;
 }
 
-.bs-audition {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 4px;
-}
 .bs-pill {
   border: 1px solid var(--bs-border);
   background: var(--bs-secondary);

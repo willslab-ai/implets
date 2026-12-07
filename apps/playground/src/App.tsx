@@ -1,17 +1,25 @@
 import { useMemo, useState } from 'react'
 import { Download, Layers, Link2, Sun } from 'lucide-react'
-import { Botling, BotlingStudio } from '@botlings/react'
+import { Botling, BotlingDnaBar, BotlingStudio } from '@botlings/react'
 import {
+  CUTE_BOTLING_NAMES,
   type BotlingMood,
   botlingFromSeed,
   encodeBotlingDna,
   parseBotlingDna,
+  randomBotlingConfig,
   renderBotlingSvg
 } from '@botlings/core'
 
 import { AdoptionWall, HandleLookup, LoginBuddy, normalizeHandle } from './Demos'
-const DEFAULT_PLAYGROUND_DNA =
-  'v1:pebble:clay:es=round,t=bow-hair,tc=espresso,g=cat,gc=rose,n=pearls,f=earrings,c=8b5cf6'
+
+function randomCuteName(): string {
+  const idx = Math.max(
+    0,
+    Math.min(CUTE_BOTLING_NAMES.length - 1, Math.floor(Math.random() * CUTE_BOTLING_NAMES.length))
+  )
+  return CUTE_BOTLING_NAMES[idx] ?? 'Poppy'
+}
 
 function downloadBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob)
@@ -45,24 +53,31 @@ async function downloadPngFromSvg(svgMarkup: string, filename: string, size = 51
 }
 
 export function App() {
-  const [initialHandle] = useState(() => normalizeHandle(new URLSearchParams(location.search).get('u') ?? ''))
-  const initialDna = useMemo(() => {
+  const [initialState] = useState(() => {
     const params = new URLSearchParams(window.location.search)
+    const handle = normalizeHandle(params.get('u') ?? '')
     const parsed = parseBotlingDna(params.get('dna'))
-    if (parsed) return encodeBotlingDna(parsed)
-    return initialHandle ? encodeBotlingDna(botlingFromSeed(initialHandle)) : DEFAULT_PLAYGROUND_DNA
-  }, [initialHandle])
+    if (parsed) {
+      return { handle, dna: encodeBotlingDna(parsed), name: randomCuteName() }
+    }
+    if (handle) {
+      return { handle, dna: encodeBotlingDna(botlingFromSeed(handle)), name: handle }
+    }
+    return { handle: '', dna: encodeBotlingDna(randomBotlingConfig()), name: randomCuteName() }
+  })
 
-  const [dna, setDna] = useState(initialDna)
+  const [dna, setDna] = useState(initialState.dna)
+  const [botlingName, setBotlingName] = useState(initialState.name)
   const canonicalDna = useMemo(() => {
     const parsed = parseBotlingDna(dna)
-    return parsed ? encodeBotlingDna(parsed) : DEFAULT_PLAYGROUND_DNA
-  }, [dna])
+    return parsed ? encodeBotlingDna(parsed) : initialState.dna
+  }, [dna, initialState.dna])
   const [exploded, setExploded] = useState(false)
   const [lightAngle, setLightAngle] = useState<number | null>(null)
   const [codeTab, setCodeTab] = useState<'react' | 'html' | 'ssr'>('react')
   const [pngError, setPngError] = useState('')
   const [copiedMsg, setCopiedMsg] = useState('')
+  const [shareMsg, setShareMsg] = useState('')
 
   const [demoMood, setDemoMood] = useState<BotlingMood>('idle')
   const [demoShy, setDemoShy] = useState(false)
@@ -80,18 +95,19 @@ export function App() {
     return { nodes, kb }
   }, [canonicalDna])
 
-  const flash = (msg: string) => {
-    setCopiedMsg(msg)
-    window.setTimeout(() => setCopiedMsg(prev => (prev === msg ? '' : prev)), 1800)
+  const flash = (msg: string, target: 'copy' | 'share' = 'copy') => {
+    const setter = target === 'share' ? setShareMsg : setCopiedMsg
+    setter(msg)
+    window.setTimeout(() => setter(prev => (prev === msg ? '' : prev)), 1800)
   }
 
-  const copyWithFeedback = async (text: string, okMsg: string) => {
+  const copyWithFeedback = async (text: string, okMsg: string, target: 'copy' | 'share' = 'copy') => {
     try {
       if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable')
       await navigator.clipboard.writeText(text)
-      flash(okMsg)
+      flash(okMsg, target)
     } catch {
-      flash('Copy failed')
+      flash('Copy failed', target)
     }
   }
 
@@ -124,46 +140,13 @@ export function App() {
       <section id="builder" aria-label="Botling builder">
       <BotlingStudio
         value={canonicalDna}
+        name={botlingName}
         onChange={nextDna => setDna(nextDna)}
+        onNameChange={setBotlingName}
+        showDnaBar={false}
         exploded={exploded}
         lightX={lightCoords.x}
         lightY={lightCoords.y}
-        extraExportActions={({ dna: curDna, name, svg }) => (
-          <>
-            <button
-              type="button"
-              className="bs-btn"
-              onClick={() => downloadBlob(new Blob([svg], { type: 'image/svg+xml' }), `${name || 'botling'}.svg`)}
-            >
-              <Download size={13} /> SVG
-            </button>
-            <button
-              type="button"
-              className="bs-btn"
-              onClick={async () => {
-                setPngError('')
-                try {
-                  await downloadPngFromSvg(svg, `${name || 'botling'}.png`)
-                } catch {
-                  setPngError('PNG export failed. Try again or download the SVG.')
-                }
-              }}
-            >
-              <Download size={13} /> PNG
-            </button>
-            {pngError && <span role="alert">{pngError}</span>}
-            <button
-              type="button"
-              className="bs-btn"
-              onClick={() => {
-                const url = `${window.location.origin}${window.location.pathname}?dna=${encodeURIComponent(curDna)}`
-                void copyWithFeedback(url, 'Copied share link!')
-              }}
-            >
-              <Link2 size={13} /> Share
-            </button>
-          </>
-        )}
         footerSlot={
           <div className="pg-inspector-inline">
             <div className="pg-toggles">
@@ -304,16 +287,61 @@ export function App() {
             </div>
           </div>
         </div>
+        <BotlingDnaBar
+          dna={canonicalDna}
+          name={botlingName}
+          onDnaChange={nextDna => setDna(nextDna)}
+          toast={shareMsg}
+          extraExportActions={({ dna: curDna, name, svg }) => (
+            <>
+              <button
+                type="button"
+                className="bs-btn"
+                onClick={() => downloadBlob(new Blob([svg], { type: 'image/svg+xml' }), `${name || 'botling'}.svg`)}
+              >
+                <Download size={13} /> SVG
+              </button>
+              <button
+                type="button"
+                className="bs-btn"
+                onClick={async () => {
+                  setPngError('')
+                  try {
+                    await downloadPngFromSvg(svg, `${name || 'botling'}.png`)
+                  } catch {
+                    setPngError('PNG export failed. Try again or download the SVG.')
+                  }
+                }}
+              >
+                <Download size={13} /> PNG
+              </button>
+              {pngError && <span role="alert">{pngError}</span>}
+              <button
+                type="button"
+                className="bs-btn"
+                onClick={() => {
+                  const url = `${window.location.origin}${window.location.pathname}?dna=${encodeURIComponent(curDna)}`
+                  void copyWithFeedback(url, 'Copied share link!', 'share')
+                }}
+              >
+                <Link2 size={13} /> Share
+              </button>
+            </>
+          )}
+        />
       </section>
 
       <div className="pg-two-col">
-        <HandleLookup initialHandle={initialHandle} onEdit={next => {
+        <HandleLookup initialHandle={initialState.handle} onEdit={next => {
           setDna(next)
           document.getElementById('builder')?.scrollIntoView({ behavior: 'smooth' })
         }} />
         <LoginBuddy dna={canonicalDna} />
       </div>
-      <AdoptionWall onAdopt={setDna} />
+      <AdoptionWall onAdopt={(nextDna, nextName) => {
+        setDna(nextDna)
+        setBotlingName(nextName)
+      }} />
 
       <div className="pg-two-col">
         <section id="moods" className="pg-section">
@@ -341,6 +369,7 @@ export function App() {
                   { id: 'happy', label: 'Happy', shy: false },
                   { id: 'think', label: 'Thinking', shy: false },
                   { id: 'work', label: 'Working', shy: false },
+                  { id: 'alert', label: 'Alert', shy: false },
                   { id: 'sleepy', label: 'Sleepy', shy: false },
                   { id: 'shy', label: 'Shy', shy: true }
                 ] as const

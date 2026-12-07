@@ -42,20 +42,27 @@ export function botlingEyeScale(eyeSize: number = BOTLING_EYE_SIZE_DEFAULT): { w
   return { w: s, h: 1 + (s - 1) * 0.94, sep: 1 + (s - 1) * 0.24 }
 }
 
-export const VARIANT_METRICS: Record<BotlingVariant, VariantMetrics> = {
-  pebble: { eyeSep: 4.9, eyeY: 19.6, eyeW: 3.3, eyeH: 5.5, faceRx: 12.2, faceRy: 11.4, crownY: 5.4, crownScale: 1.0, chinY: 36.2, sideRx: 16.8, earY: 20.4 },
-  orb: { eyeSep: 5.0, eyeY: 19.8, eyeW: 3.3, eyeH: 5.6, faceRx: 12.6, faceRy: 12.4, crownY: 4.8, crownScale: 1.0, chinY: 36.8, sideRx: 16.8, earY: 20.6 },
-  squircle: { eyeSep: 5.2, eyeY: 19.8, eyeW: 3.3, eyeH: 5.5, faceRx: 13.0, faceRy: 12.6, crownY: 4.8, crownScale: 1.1, chinY: 36.8, sideRx: 16.9, earY: 20.5 },
-  pill: { eyeSep: 5.6, eyeY: 20.6, eyeW: 3.2, eyeH: 5.1, faceRx: 13.6, faceRy: 9.8, crownY: 8.6, crownScale: 1.12, chinY: 33.4, sideRx: 17.6, earY: 21.0 },
-  cloud: { eyeSep: 4.8, eyeY: 22.8, eyeW: 3.1, eyeH: 4.9, faceRx: 12.2, faceRy: 9.2, crownY: 10.6, crownScale: 0.94, chinY: 32.6, sideRx: 16.0, earY: 23.0 },
-  clover: { eyeSep: 4.6, eyeY: 20.4, eyeW: 3.2, eyeH: 5.2, faceRx: 11.4, faceRy: 11.2, crownY: 5.6, crownScale: 0.88, chinY: 36.4, sideRx: 16.6, earY: 21.0 },
-  star: { eyeSep: 4.4, eyeY: 20.6, eyeW: 3.1, eyeH: 5.0, faceRx: 10.8, faceRy: 10.6, crownY: 6.4, crownScale: 0.84, chinY: 34.4, sideRx: 15.6, earY: 21.0 },
-  gem: { eyeSep: 4.6, eyeY: 20.6, eyeW: 3.1, eyeH: 5.0, faceRx: 11.2, faceRy: 11.2, crownY: 6.6, crownScale: 0.86, chinY: 36.0, sideRx: 16.2, earY: 21.0 },
-  drop: { eyeSep: 4.4, eyeY: 23.6, eyeW: 3.1, eyeH: 5.0, faceRx: 10.8, faceRy: 10.2, crownY: 9.2, crownScale: 0.8, chinY: 37.2, sideRx: 14.8, earY: 24.8 },
-  hex: { eyeSep: 4.9, eyeY: 20.2, eyeW: 3.2, eyeH: 5.3, faceRx: 12.0, faceRy: 11.8, crownY: 5.6, crownScale: 0.96, chinY: 36.4, sideRx: 16.0, earY: 20.8 },
-  dome: { eyeSep: 4.8, eyeY: 21.4, eyeW: 3.2, eyeH: 5.3, faceRx: 11.8, faceRy: 11.4, crownY: 6.2, crownScale: 0.96, chinY: 35.8, sideRx: 15.6, earY: 22.0 },
-  wedge: { eyeSep: 4.4, eyeY: 23.4, eyeW: 3.0, eyeH: 4.8, faceRx: 10.4, faceRy: 9.6, crownY: 9.0, crownScale: 0.82, chinY: 35.0, sideRx: 15.2, earY: 24.4 }
+const RAW_METRICS: Record<BotlingVariant, readonly [number, number, number, number, number, number, number, number, number, number, number]> = {
+  pebble: [4.9, 19.6, 3.3, 5.5, 12.2, 11.4, 5.4, 1.0, 36.2, 16.8, 20.4],
+  orb: [5.0, 19.8, 3.3, 5.6, 12.6, 12.4, 4.8, 1.0, 36.8, 16.8, 20.6],
+  squircle: [5.2, 19.8, 3.3, 5.5, 13.0, 12.6, 4.8, 1.1, 36.8, 16.9, 20.5],
+  pill: [5.6, 20.6, 3.2, 5.1, 13.6, 9.8, 8.6, 1.12, 33.4, 17.6, 21.0],
+  cloud: [4.8, 22.8, 3.1, 4.9, 12.2, 9.2, 10.6, 0.94, 32.6, 16.0, 23.0],
+  clover: [4.6, 20.4, 3.2, 5.2, 11.4, 11.2, 5.6, 0.88, 36.4, 16.6, 21.0],
+  star: [4.4, 20.6, 3.1, 5.0, 10.8, 10.6, 6.4, 0.84, 34.4, 15.6, 21.0],
+  gem: [4.6, 20.6, 3.1, 5.0, 11.2, 11.2, 6.6, 0.86, 36.0, 16.2, 21.0],
+  drop: [4.4, 23.6, 3.1, 5.0, 10.8, 10.2, 9.2, 0.8, 37.2, 14.8, 24.8],
+  hex: [4.9, 20.2, 3.2, 5.3, 12.0, 11.8, 5.6, 0.96, 36.4, 16.0, 20.8],
+  dome: [4.8, 21.4, 3.2, 5.3, 11.8, 11.4, 6.2, 0.96, 35.8, 15.6, 22.0],
+  wedge: [4.4, 23.4, 3.0, 4.8, 10.4, 9.6, 9.0, 0.82, 35.0, 15.2, 24.4]
 }
+
+export const VARIANT_METRICS = Object.fromEntries(
+  Object.entries(RAW_METRICS).map(([k, [eyeSep, eyeY, eyeW, eyeH, faceRx, faceRy, crownY, crownScale, chinY, sideRx, earY]]) => [
+    k,
+    { eyeSep, eyeY, eyeW, eyeH, faceRx, faceRy, crownY, crownScale, chinY, sideRx, earY }
+  ])
+) as Record<BotlingVariant, VariantMetrics>
 
 export function variantMetrics(variant: BotlingVariant): VariantMetrics {
   return VARIANT_METRICS[variant]
@@ -135,27 +142,21 @@ export function sampleBotlingRing(variant: BotlingVariant, steps = 60): FacePoin
           ry = 16.1 * (1 - 0.03 * Math.cos(2 * a) + 0.025 * Math.sin(a))
           break
         }
-        case 'squircle': {
-          const d = Math.pow(Math.abs(c) ** 4.4 + Math.abs(s) ** 4.4, 1 / 4.4) || 1
-          rx = ry = 16.8 / d
+        case 'squircle':
+          rx = ry = 16.8 / ((Math.abs(c) ** 4.4 + Math.abs(s) ** 4.4) ** (1 / 4.4) || 1)
           break
-        }
-        case 'pill': {
-          const d = Math.pow(Math.abs(c) ** 7.5 + Math.abs(s / 0.72) ** 7.5, 1 / 7.5) || 1
-          rx = ry = 17.8 / d
+        case 'pill':
+          rx = ry = 17.8 / ((Math.abs(c) ** 7.5 + Math.abs(s / 0.72) ** 7.5) ** (1 / 7.5) || 1)
           break
-        }
         case 'clover':
           rx = ry = 14.8 + 2.75 * Math.cos(4 * a)
           break
         case 'star':
           rx = ry = 14.3 + 3.35 * Math.cos(5 * a)
           break
-        case 'gem': {
-          const d = Math.pow(Math.abs(c) ** 1.68 + Math.abs(s) ** 1.68, 1 / 1.68) || 1
-          rx = ry = 16.6 / d
+        case 'gem':
+          rx = ry = 16.6 / ((Math.abs(c) ** 1.68 + Math.abs(s) ** 1.68) ** (1 / 1.68) || 1)
           break
-        }
         case 'hex': {
           const seg = Math.PI / 3
           const hex = Math.cos(seg / 2) / Math.cos(a - seg * Math.round(a / seg))
@@ -180,13 +181,14 @@ export function sampleBotlingRing(variant: BotlingVariant, steps = 60): FacePoin
 }
 
 export function projectBotlingRing(pts: FacePoint[], turn: number, tilt: number, roll: number): FacePoint[] {
-  const r = (roll * Math.PI) / 180
+  const deg = Math.PI / 180
+  const r = roll * deg
   const cr = Math.cos(r)
   const sr = Math.sin(r)
-  const sx = 0.86 + 0.14 * Math.abs(Math.cos((turn * Math.PI) / 180))
-  const sy = 0.9 + 0.1 * Math.abs(Math.cos((tilt * Math.PI) / 180))
-  const shiftX = Math.sin((turn * Math.PI) / 180) * 0.9
-  const shiftY = Math.sin((tilt * Math.PI) / 180) * 0.7
+  const sx = 0.86 + 0.14 * Math.abs(Math.cos(turn * deg))
+  const sy = 0.9 + 0.1 * Math.abs(Math.cos(tilt * deg))
+  const shiftX = Math.sin(turn * deg) * 0.9
+  const shiftY = Math.sin(tilt * deg) * 0.7
 
   return pts.map(([x, y]) => {
     const dx = x - BOTLING_CX

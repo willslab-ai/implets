@@ -2,7 +2,7 @@ import { StrictMode, act } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Botling, BotlingStudio } from './index.js'
+import { Botling, BotlingDnaBar, BotlingStudio } from './index.js'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -143,5 +143,118 @@ describe('@botlings/react', () => {
     await act(async () => {
       root.unmount()
     })
+  })
+
+  it('omits the viewport mood audition bar and duplicate Happy feeling pill while supporting legacy em=happy', async () => {
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    const root = createRoot(container)
+
+    await act(async () => {
+      root.render(<BotlingStudio defaultValue="v1:pebble:clay:em=happy,c=8b5cf6" />)
+    })
+
+    expect(container.querySelector('.bs-audition')).toBeNull()
+
+    const eyesTab = [...container.querySelectorAll('.bs-rail-btn')].find(b => b.textContent?.trim() === 'Eyes') as HTMLButtonElement
+    await act(async () => {
+      eyesTab.click()
+    })
+
+    const pills = [...container.querySelectorAll('.bs-pills .bs-pill')].map(b => b.textContent?.trim())
+    expect(pills).toEqual(['Lively', 'Calm', 'Wink', 'Curious', 'Sleepy'])
+    expect(container.textContent).toContain('Calm smiling eyes')
+
+    await act(async () => {
+      root.unmount()
+    })
+  })
+
+  it('syncs controlled name prop into the viewport name input', async () => {
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    const root = createRoot(container)
+    const onNameChange = vi.fn()
+
+    await act(async () => {
+      root.render(<BotlingStudio name="Poppy" onNameChange={onNameChange} />)
+    })
+
+    const input = container.querySelector('.bs-name-input') as HTMLInputElement
+    expect(input.value).toBe('Poppy')
+
+    await act(async () => {
+      root.render(<BotlingStudio name="Mochi" onNameChange={onNameChange} />)
+    })
+    expect(input.value).toBe('Mochi')
+
+    const dice = container.querySelector('.bs-name-dice') as HTMLButtonElement
+    await act(async () => {
+      dice.click()
+    })
+    expect(onNameChange).toHaveBeenCalledTimes(1)
+    expect(onNameChange.mock.calls[0]?.[0]).not.toBe('Mochi')
+
+    await act(async () => {
+      root.unmount()
+    })
+  })
+
+  it('supports showDnaBar={false} and standalone <BotlingDnaBar /> paste-to-load and copy actions', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    vi.stubGlobal('navigator', { clipboard: { writeText } })
+
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    const root = createRoot(container)
+    const onDnaChange = vi.fn()
+    const initialDna = 'v1:pebble:clay:c=8b5cf6'
+    const pastedDna = 'v1:orb:gloss:em=wink,c=3b82f6'
+
+    await act(async () => {
+      root.render(
+        <>
+          <BotlingStudio defaultValue={initialDna} showDnaBar={false} />
+          <BotlingDnaBar dna={initialDna} name="Mochi" onDnaChange={onDnaChange} />
+        </>
+      )
+    })
+
+    expect(container.querySelector('.botling-studio .bs-dna-bar')).toBeNull()
+    const standaloneBar = container.querySelector('.bs-dna-bar')!
+    expect(standaloneBar).not.toBeNull()
+
+    const copyDnaBtn = [...standaloneBar.querySelectorAll('button')].find(b => b.textContent?.trim() === 'Copy DNA') as HTMLButtonElement
+    const copySvgBtn = [...standaloneBar.querySelectorAll('button')].find(b => b.textContent?.trim() === 'Copy SVG') as HTMLButtonElement
+    await act(async () => {
+      copyDnaBtn.click()
+    })
+    expect(writeText).toHaveBeenCalledWith(initialDna)
+
+    await act(async () => {
+      copySvgBtn.click()
+    })
+    expect(writeText.mock.calls[1]?.[0]).toContain('<svg ')
+
+    const dnaInput = standaloneBar.querySelector('.bs-dna-input') as HTMLInputElement
+    const nativeSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!
+    await act(async () => {
+      dnaInput.focus()
+    })
+    await act(async () => {
+      nativeSetter.call(dnaInput, pastedDna)
+      dnaInput.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    await act(async () => {
+      dnaInput.blur()
+    })
+
+    expect(onDnaChange).toHaveBeenCalledTimes(1)
+    expect(onDnaChange.mock.calls[0]?.[0]).toBe(pastedDna)
+
+    await act(async () => {
+      root.unmount()
+    })
+    vi.unstubAllGlobals()
   })
 })

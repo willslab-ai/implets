@@ -94,19 +94,13 @@ export function applyBotlingPose(svg: SVGSVGElement, st: BotlingPoseState, t: nu
   const tilt = clamp(ay * 11, -11, 11)
   const roll = clamp(ax * -3.2 + curiousRoll - 6 * shyMix, -9.5, 9.5)
 
+  const q = (sel: string) => svg.querySelector(sel)
   const path = pointsToSvgPath(projectBotlingRing(sampleBotlingRing(v), turn, tilt, roll))
-  const bEl = svg.querySelector('[data-b]')
-  if (bEl) bEl.setAttribute('d', path)
-  const cpEl = svg.querySelector('[data-clip]')
-  if (cpEl) cpEl.setAttribute('d', path)
-  const rmEl = svg.querySelector('[data-rm]')
-  if (rmEl) rmEl.setAttribute('d', path)
+  for (const sel of ['[data-b]', '[data-clip]', '[data-rm]']) q(sel)?.setAttribute('d', path)
 
-  const hEl = svg.querySelector('[data-h]')
-  if (hEl) hEl.setAttribute('transform', `translate(${(ax * 1.2 + alertJitter).toFixed(2)} ${(ay * 0.9 + bob).toFixed(2)})`)
-  const fEl = svg.querySelector('[data-face]')
-  if (fEl) fEl.setAttribute('transform', `translate(${(ax * 1.45).toFixed(2)} ${(ay * 1.05).toFixed(2)})`)
-  const spEl = svg.querySelector('[data-sp]')
+  q('[data-h]')?.setAttribute('transform', `translate(${(ax * 1.2 + alertJitter).toFixed(2)} ${(ay * 0.9 + bob).toFixed(2)})`)
+  q('[data-face]')?.setAttribute('transform', `translate(${(ax * 1.45).toFixed(2)} ${(ay * 1.05).toFixed(2)})`)
+  const spEl = q('[data-sp]')
   if (spEl) {
     const baseSpx = Number(svg.dataset.spx)
     const baseSpy = Number(svg.dataset.spy)
@@ -116,8 +110,7 @@ export function applyBotlingPose(svg: SVGSVGElement, st: BotlingPoseState, t: nu
     spEl.setAttribute('cy', spy)
     spEl.setAttribute('transform', `rotate(-16 ${spx} ${spy})`)
   }
-  const shEl = svg.querySelector('[data-sh]')
-  if (shEl) shEl.setAttribute('rx', (13 - bob * 0.45).toFixed(2))
+  q('[data-sh]')?.setAttribute('rx', (13 - bob * 0.45).toFixed(2))
 
   const isShy = shyMix > 0.35
   const useHappyArcs = !isShy && !st.asleep && (esh === 'happy' || (activeMood === 'happy' && moodStr > 0.42))
@@ -137,7 +130,7 @@ export function applyBotlingPose(svg: SVGSVGElement, st: BotlingPoseState, t: nu
   const rh = Math.max(0.75, baseH * erPos.sy * blink * sleepySq * curiousScale)
 
   const setR = (sel: string, cx: number, cy: number, w: number, h: number, op: number) => {
-    const r = svg.querySelector(sel)
+    const r = q(sel)
     if (!r) return
     r.setAttribute('x', (cx - w / 2).toFixed(2))
     r.setAttribute('y', (cy - h / 2).toFixed(2))
@@ -148,8 +141,8 @@ export function applyBotlingPose(svg: SVGSVGElement, st: BotlingPoseState, t: nu
   }
 
   const hideEyes = useHappyArcs || useStars
-  svg.querySelector('[data-eye]')?.setAttribute('opacity', hideEyes ? '0' : '1')
-  svg.querySelector('[data-star]')?.setAttribute('opacity', useStars ? '1' : '0')
+  q('[data-eye]')?.setAttribute('opacity', hideEyes ? '0' : '1')
+  q('[data-star]')?.setAttribute('opacity', useStars ? '1' : '0')
 
   function updateEye(side: 'l' | 'r', pos: typeof elPos, w: number, h: number) {
     const wink = side === 'r' && winkRight
@@ -157,19 +150,19 @@ export function applyBotlingPose(svg: SVGSVGElement, st: BotlingPoseState, t: nu
     setR(`[data-r${side}]`, pos.cx, pos.cy + 0.35, w, h, visible)
     setR(`[data-e${side}]`, pos.cx, pos.cy, w, h, visible)
     const shine = visible && blink > 0.45
-    const highlight = svg.querySelector(`[data-h${side}]`)
+    const highlight = q(`[data-h${side}]`)
     highlight?.setAttribute('cx', (pos.cx - w * 0.2).toFixed(2))
     highlight?.setAttribute('cy', (pos.cy - h * 0.24).toFixed(2))
     highlight?.setAttribute('opacity', shine ? '1' : '0')
-    const second = svg.querySelector(`[data-h${side}2]`)
+    const second = q(`[data-h${side}2]`)
     second?.setAttribute('cx', (pos.cx + w * 0.22).toFixed(2))
     second?.setAttribute('cy', (pos.cy + h * 0.2).toFixed(2))
     second?.setAttribute('opacity', esh === 'anime' && shine ? '0.82' : '0')
-    const arc = svg.querySelector(`[data-arc${side}]`)
+    const arc = q(`[data-arc${side}]`)
     arc?.setAttribute('d', happyArcPath(pos.cx, pos.cy, w, baseH * pos.sy))
     arc?.setAttribute('opacity', useHappyArcs || wink ? '1' : '0')
     if (useStars) {
-      svg.querySelector(`[data-star${side}]`)?.setAttribute('d', starEyePath(pos.cx, pos.cy, w * 0.66, Math.max(1.2, h * 0.62)))
+      q(`[data-star${side}]`)?.setAttribute('d', starEyePath(pos.cx, pos.cy, w * 0.66, Math.max(1.2, h * 0.62)))
     }
   }
   updateEye('l', elPos, lw, lh)

@@ -27,39 +27,23 @@ export interface ShadeRamp {
   stripe: string
 }
 
-export const BODY_PRESETS = [
-  { name: 'Violet', hex: '#8b5cf6' },
-  { name: 'Indigo', hex: '#6366f1' },
-  { name: 'Sky', hex: '#38bdf8' },
-  { name: 'Cyan', hex: '#06b6d4' },
-  { name: 'Teal', hex: '#14b8a6' },
-  { name: 'Emerald', hex: '#10b981' },
-  { name: 'Lime', hex: '#84cc16' },
-  { name: 'Amber', hex: '#f59e0b' },
-  { name: 'Orange', hex: '#f97316' },
-  { name: 'Coral', hex: '#fb7185' },
-  { name: 'Rose', hex: '#f43f5e' },
-  { name: 'Fuchsia', hex: '#d946ef' },
-  { name: 'Cobalt', hex: '#3b82f6' },
-  { name: 'Gold', hex: '#eab308' },
-  { name: 'Terracotta', hex: '#c26546' },
-  { name: 'Slate', hex: '#475569' },
-  { name: 'Obsidian', hex: '#1f2430' },
-  { name: 'Pearl', hex: '#e7ecf3' }
-] as const
+export const BODY_PRESETS: readonly { readonly name: string; readonly hex: string }[] = (
+  'Violet:8b5cf6 Indigo:6366f1 Sky:38bdf8 Cyan:06b6d4 Teal:14b8a6 Emerald:10b981 Lime:84cc16 Amber:f59e0b Orange:f97316 Coral:fb7185 Rose:f43f5e Fuchsia:d946ef Cobalt:3b82f6 Gold:eab308 Terracotta:c26546 Slate:475569 Obsidian:1f2430 Pearl:e7ecf3'
+    .split(' ')
+    .map(s => {
+      const [name, hex] = s.split(':')
+      return { name, hex: `#${hex}` }
+    })
+)
 
-export const ITEM_PRESETS = [
-  { id: 'raven', name: 'Raven', hex: '#1f2330' },
-  { id: 'espresso', name: 'Espresso', hex: '#543322' },
-  { id: 'auburn', name: 'Auburn', hex: '#b84621' },
-  { id: 'crimson', name: 'Crimson', hex: '#e11d48' },
-  { id: 'gold', name: 'Gold', hex: '#eab308' },
-  { id: 'emerald', name: 'Emerald', hex: '#10b981' },
-  { id: 'cyan', name: 'Cyan', hex: '#0ea5e9' },
-  { id: 'violet', name: 'Violet', hex: '#8b5cf6' },
-  { id: 'rose', name: 'Rose', hex: '#ec4899' },
-  { id: 'silver', name: 'Silver', hex: '#cbd5e1' }
-] as const
+export const ITEM_PRESETS: readonly { readonly id: string; readonly name: string; readonly hex: string }[] = (
+  'raven:1f2330 espresso:543322 auburn:b84621 crimson:e11d48 gold:eab308 emerald:10b981 cyan:0ea5e9 violet:8b5cf6 rose:ec4899 silver:cbd5e1'
+    .split(' ')
+    .map(s => {
+      const [id, hex] = s.split(':')
+      return { id, name: id[0].toUpperCase() + id.slice(1), hex: `#${hex}` }
+    })
+)
 
 const ITEM_HEX_BY_ID = new Map<string, string>(ITEM_PRESETS.map(p => [p.id, p.hex]))
 const ITEM_ID_BY_HEX = new Map<string, string>(ITEM_PRESETS.map(p => [p.hex.toLowerCase(), p.id]))
@@ -236,58 +220,55 @@ export function isHairTopper(topper: string): boolean {
   return (BOTLING_HAIR_TOPPERS as readonly string[]).includes(topper)
 }
 
-export function autoColorForSlot(slot: BotlingSlot, bodyColor: string, cfg: Pick<BotlingConfig, 'topper' | 'topperColor' | 'glasses' | 'neck' | 'flair'>): string {
-  const rgb = parseCssColor(bodyColor)
-  const { h, s } = rgbToHsl(rgb)
+function autoBase(bodyColor: string) {
+  const { h, s } = rgbToHsl(parseCssColor(bodyColor))
   const isDark = needsLightEyes(bodyColor)
-  const ah = s < 0.12 ? 350 : (h + 155) % 360
-  const autoAccent = rgbToHex(hslToRgb({ h: ah, s: 0.78, l: 0.5 }))
-  const autoHair = isDark ? '#e6c370' : '#3d271c'
+  return {
+    isDark,
+    autoAccent: rgbToHex(hslToRgb({ h: s < 0.12 ? 350 : (h + 155) % 360, s: 0.78, l: 0.5 })),
+    autoHair: isDark ? '#e6c370' : '#3d271c'
+  }
+}
 
+const AUTO_SLOT_HEX: Record<string, string> = {
+  crown: '#f59e0b',
+  halo: '#f59e0b',
+  cowboy: '#8b4f24',
+  tophat: '#232938',
+  wizard: '#3b2d75',
+  sprout: '#22c55e',
+  round: '#1e2432',
+  shades: '#0e1118',
+  visor: '#38bdf8',
+  monocle: '#f59e0b',
+  headphones: '#1f2430',
+  pearls: '#f4f6fa',
+  'star-necklace': '#f59e0b',
+  sparkle: '#fde047',
+  earrings: '#f59e0b',
+  blush: '#fb7185'
+}
+
+export function autoColorForSlot(slot: BotlingSlot, bodyColor: string, cfg: Pick<BotlingConfig, 'topper' | 'topperColor' | 'glasses' | 'neck' | 'flair'>): string {
+  const { isDark, autoAccent, autoHair } = autoBase(bodyColor)
+  const item = cfg[slot]
   if (slot === 'topper') {
-    if (isHairTopper(cfg.topper)) return autoHair
-    if (cfg.topper === 'crown' || cfg.topper === 'halo') return '#f59e0b'
-    if (cfg.topper === 'cowboy') return '#8b4f24'
-    if (cfg.topper === 'tophat') return '#232938'
-    if (cfg.topper === 'wizard') return '#3b2d75'
-    if (cfg.topper === 'sprout') return '#22c55e'
-    if (cfg.topper === 'cat-ears') return bodyColor
-    return autoAccent
-  }
-  if (slot === 'glasses') {
-    if (cfg.glasses === 'round') return '#1e2432'
-    if (cfg.glasses === 'shades') return '#0e1118'
-    if (cfg.glasses === 'visor') return '#38bdf8'
-    if (cfg.glasses === 'monocle') return '#f59e0b'
-    return autoAccent
-  }
-  if (slot === 'neck') {
-    if (cfg.neck === 'headphones') return '#1f2430'
-    if (cfg.neck === 'pearls') return '#f4f6fa'
-    if (cfg.neck === 'star-necklace') return '#f59e0b'
-    return autoAccent
+    if (isHairTopper(item)) return autoHair
+    if (item === 'cat-ears') return bodyColor
+    return AUTO_SLOT_HEX[item] ?? autoAccent
   }
   if (slot === 'flair') {
-    if (cfg.flair === 'sparkle') return '#fde047'
-    if (cfg.flair === 'earrings') return '#f59e0b'
-    if (cfg.flair === 'blush') return '#fb7185'
-    if (cfg.flair === 'freckles') return isDark ? '#f5d7af' : '#8a4424'
-    const hairMatch = isHairTopper(cfg.topper) ? itemColorHex(cfg.topperColor) : undefined
-    return hairMatch ?? autoHair
+    if (item === 'freckles') return isDark ? '#f5d7af' : '#8a4424'
+    return AUTO_SLOT_HEX[item] ?? (isHairTopper(cfg.topper) ? itemColorHex(cfg.topperColor) : undefined) ?? autoHair
   }
-  return autoAccent
+  return AUTO_SLOT_HEX[item] ?? autoAccent
 }
 
 export function buildAccessoryPalette(
   bodyColor: string,
   cfg: Pick<BotlingConfig, 'topper' | 'topperColor' | 'glassesColor' | 'neckColor' | 'flairColor'>
 ): BotlingAccessoryPalette {
-  const rgb = parseCssColor(bodyColor)
-  const { h, s } = rgbToHsl(rgb)
-  const isDark = needsLightEyes(bodyColor)
-  const ah = s < 0.12 ? 350 : (h + 155) % 360
-  const autoAccent = rgbToHex(hslToRgb({ h: ah, s: 0.78, l: 0.5 }))
-  const autoHair = isDark ? '#e6c370' : '#3d271c'
+  const { isDark, autoAccent, autoHair } = autoBase(bodyColor)
 
   const tc = itemColorHex(cfg.topperColor)
   const gc = itemColorHex(cfg.glassesColor)

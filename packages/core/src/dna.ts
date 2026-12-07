@@ -1,6 +1,6 @@
 import { hashSeed } from './gaze.js'
-import { nearestStepIndex } from './geometry.js'
-import { BODY_PRESETS, canonicalItemColor, normalizeHex } from './palette.js'
+import { clamp, nearestStepIndex } from './geometry.js'
+import { BODY_PRESETS, ITEM_PRESETS, canonicalItemColor, normalizeHex } from './palette.js'
 import { isPackToken } from './packs.js'
 import {
   BOTLING_EMOTION_MODES,
@@ -68,6 +68,9 @@ export function sanitizeBotlingConfig(input?: Partial<BotlingConfig> | null): Bo
       ? (raw.feeling as BotlingEmotionMode)
       : DEFAULT_BOTLING_CONFIG.feeling
 
+  const ic = (v: unknown) => (typeof v === 'string' ? canonicalItemColor(v) : 'auto')
+  const sc = (v: unknown) => snapStep(v, BOTLING_ITEM_SCALE_STEPS, BOTLING_ITEM_SCALE_DEFAULT)
+
   return {
     variant,
     finish,
@@ -77,22 +80,22 @@ export function sanitizeBotlingConfig(input?: Partial<BotlingConfig> | null): Bo
     feeling,
     topper: isAllowedSlotToken(raw.topper, TOPPER_SET) ? raw.topper : '',
     topperWisdom: raw.topperWisdom === true,
-    topperColor: typeof raw.topperColor === 'string' ? canonicalItemColor(raw.topperColor) : 'auto',
-    topperScale: snapStep(raw.topperScale, BOTLING_ITEM_SCALE_STEPS, BOTLING_ITEM_SCALE_DEFAULT),
+    topperColor: ic(raw.topperColor),
+    topperScale: sc(raw.topperScale),
     glasses: isAllowedSlotToken(raw.glasses, GLASSES_SET) ? raw.glasses : '',
-    glassesColor: typeof raw.glassesColor === 'string' ? canonicalItemColor(raw.glassesColor) : 'auto',
-    glassesScale: snapStep(raw.glassesScale, BOTLING_ITEM_SCALE_STEPS, BOTLING_ITEM_SCALE_DEFAULT),
+    glassesColor: ic(raw.glassesColor),
+    glassesScale: sc(raw.glassesScale),
     glassesTint:
       typeof raw.glassesTint === 'string' && GLASSES_TINT_SET.has(raw.glassesTint)
         ? (raw.glassesTint as BotlingGlassesTint)
         : 'auto',
     neck: isAllowedSlotToken(raw.neck, NECK_SET) ? raw.neck : '',
-    neckColor: typeof raw.neckColor === 'string' ? canonicalItemColor(raw.neckColor) : 'auto',
-    neckScale: snapStep(raw.neckScale, BOTLING_ITEM_SCALE_STEPS, BOTLING_ITEM_SCALE_DEFAULT),
+    neckColor: ic(raw.neckColor),
+    neckScale: sc(raw.neckScale),
     flair: normalizeFlairToken(raw.flair),
     flairWisdom: raw.flairWisdom === true,
-    flairColor: typeof raw.flairColor === 'string' ? canonicalItemColor(raw.flairColor) : 'auto',
-    flairScale: snapStep(raw.flairScale, BOTLING_ITEM_SCALE_STEPS, BOTLING_ITEM_SCALE_DEFAULT)
+    flairColor: ic(raw.flairColor),
+    flairScale: sc(raw.flairScale)
   }
 }
 
@@ -145,75 +148,35 @@ export function parseBotlingDna(raw: string | null | undefined): BotlingConfig |
 
   const rawOpts = segs[2] ?? ''
   if (rawOpts) {
+    const slotMap = {
+      t: ['topper', TOPPER_SET],
+      g: ['glasses', GLASSES_SET],
+      n: ['neck', NECK_SET],
+      f: ['flair', FLAIR_SET]
+    } as const
     for (const kv of rawOpts.split(',')) {
       const eq = kv.indexOf('=')
       if (eq <= 0) continue
       const k = kv.slice(0, eq)
       const val = kv.slice(eq + 1)
       if (!val) continue
-      switch (k) {
-        case 'e':
-          out.eyeSize = snapStep(val, BOTLING_EYE_SIZE_STEPS, out.eyeSize)
-          break
-        case 'es':
-          if (EYE_SHAPE_SET.has(val)) out.eyeShape = val as BotlingEyeShape
-          break
-        case 'em':
-          if (EMOTION_SET.has(val)) out.feeling = val as BotlingEmotionMode
-          break
-        case 'c': {
-          const hex = normalizeHex(val)
-          if (hex) out.color = hex
-          break
-        }
-        case 'hw':
-          out.topperWisdom = val === '1'
-          break
-        case 'fw':
-          out.flairWisdom = val === '1'
-          break
-        case 't':
-          if (isAllowedSlotToken(val, TOPPER_SET)) out.topper = val
-          break
-        case 'tc':
-          out.topperColor = canonicalItemColor(val)
-          break
-        case 'ts':
-          out.topperScale = snapStep(val, BOTLING_ITEM_SCALE_STEPS, out.topperScale)
-          break
-        case 'g':
-          if (isAllowedSlotToken(val, GLASSES_SET)) out.glasses = val
-          break
-        case 'gc':
-          out.glassesColor = canonicalItemColor(val)
-          break
-        case 'gs':
-          out.glassesScale = snapStep(val, BOTLING_ITEM_SCALE_STEPS, out.glassesScale)
-          break
-        case 'gt':
-          if (GLASSES_TINT_SET.has(val)) out.glassesTint = val as BotlingGlassesTint
-          break
-        case 'n':
-          if (isAllowedSlotToken(val, NECK_SET)) out.neck = val
-          break
-        case 'nc':
-          out.neckColor = canonicalItemColor(val)
-          break
-        case 'ns':
-          out.neckScale = snapStep(val, BOTLING_ITEM_SCALE_STEPS, out.neckScale)
-          break
-        case 'f': {
-          const flair = normalizeFlairToken(val)
-          if (flair) out.flair = flair
-          break
-        }
-        case 'fc':
-          out.flairColor = canonicalItemColor(val)
-          break
-        case 'fs':
-          out.flairScale = snapStep(val, BOTLING_ITEM_SCALE_STEPS, out.flairScale)
-          break
-      }
+      if (k in slotMap) {
+        const [slot, set] = slotMap[k as keyof typeof slotMap]
+        const tok = slot === 'flair' ? normalizeFlairToken(val) : isAllowedSlotToken(val, set) ? val : ''
+        if (tok) out[slot] = tok
+      } else if (k.length === 2 && k[0] in slotMap && (k[1] === 'c' || k[1] === 's')) {
+        const [slot] = slotMap[k[0] as keyof typeof slotMap]
+        if (k[1] === 'c') out[`${slot}Color`] = canonicalItemColor(val)
+        else out[`${slot}Scale`] = snapStep(val, BOTLING_ITEM_SCALE_STEPS, out[`${slot}Scale`])
+      } else if (k === 'e') out.eyeSize = snapStep(val, BOTLING_EYE_SIZE_STEPS, out.eyeSize)
+      else if (k === 'es' && EYE_SHAPE_SET.has(val)) out.eyeShape = val as BotlingEyeShape
+      else if (k === 'em' && EMOTION_SET.has(val)) out.feeling = val as BotlingEmotionMode
+      else if (k === 'c') {
+        const hex = normalizeHex(val)
+        if (hex) out.color = hex
+      } else if (k === 'hw') out.topperWisdom = val === '1'
+      else if (k === 'fw') out.flairWisdom = val === '1'
+      else if (k === 'gt' && GLASSES_TINT_SET.has(val)) out.glassesTint = val as BotlingGlassesTint
     }
   }
 
@@ -246,6 +209,36 @@ export function botlingFromSeed(seed: string): BotlingConfig {
     glasses,
     neck,
     flair
+  }
+}
+
+const RANDOM_FEELINGS: readonly BotlingEmotionMode[] = ['auto', 'none', 'wink', 'curious', 'sleepy']
+
+/** Generate a curated random Botling configuration using the given RNG. */
+export function randomBotlingConfig(rng: () => number = Math.random): BotlingConfig {
+  const pick = <T,>(arr: readonly T[]): T => arr[clamp(Math.floor(rng() * arr.length), 0, arr.length - 1)]
+  const topper = rng() < 0.85 ? pick(BOTLING_TOPPERS) : ''
+  const glasses = rng() < 0.55 ? pick(BOTLING_GLASSES) : ''
+  const flair = rng() < 0.55 ? pick(BOTLING_FLAIRS) : ''
+  const neck = rng() < 0.6 ? pick(BOTLING_NECKS) : ''
+  const col = (on: string, p: number) => (on && rng() >= p ? pick(ITEM_PRESETS).id : 'auto')
+  return {
+    ...DEFAULT_BOTLING_CONFIG,
+    variant: pick(BOTLING_VARIANTS),
+    finish: rng() < 0.35 ? 'gloss' : 'clay',
+    color: pick(BODY_PRESETS).hex,
+    eyeSize: pick(BOTLING_EYE_SIZE_STEPS.slice(1, 6)),
+    eyeShape: pick(BOTLING_EYE_SHAPES),
+    feeling: rng() < 0.65 ? 'auto' : pick(RANDOM_FEELINGS),
+    topper,
+    topperColor: col(topper, 0.45),
+    glasses,
+    glassesColor: col(glasses, 0.5),
+    glassesTint: glasses ? (rng() < 0.4 ? 'sun' : 'clear') : 'auto',
+    flair,
+    flairColor: col(flair, 0.5),
+    neck,
+    neckColor: col(neck, 0.45)
   }
 }
 

@@ -15,6 +15,7 @@ import {
   needsLightEyes,
   parseBotlingDna,
   projectBotlingEye,
+  randomBotlingConfig,
   registerPack,
   renderAccessoryThumbSvg,
   renderBotlingSvg,
@@ -118,6 +119,19 @@ describe('@botlings/core DNA codec', () => {
     const b = botlingFromSeed('octocat')
     expect(a).toEqual(b)
     expect(BOTLING_VARIANTS).toContain(a.variant)
+  })
+
+  it('generates valid randomized Botling configs that round-trip through DNA', () => {
+    let i = 0
+    const seq = [0.1, 0.2, 0.3, 0.4, 0.5, 0.7, 0.85, 0.9]
+    const rng = () => seq[i++ % seq.length]
+    for (let n = 0; n < 12; n++) {
+      const cfg = randomBotlingConfig(rng)
+      expect(cfg).toEqual(sanitizeBotlingConfig(cfg))
+      expect(cfg.feeling).not.toBe('happy')
+      const parsed = parseBotlingDna(encodeBotlingDna(cfg))
+      expect(parsed).toEqual(cfg)
+    }
   })
 })
 
@@ -296,5 +310,44 @@ describe('@botlings/core SVG renderer & pack registry', () => {
     expect(renderAccessoryThumbSvg('flair', 'sideburns')).toContain('<svg ')
     expect(renderAccessoryThumbSvg('neck', 'pearls')).toContain('<svg ')
     expect(renderEyeGlyphSvg('star')).toContain('<svg ')
+  })
+
+  it('renders static SVG feelings and moods accurately while keeping idle/none neutral', () => {
+    const parse = (svg: string) => {
+      const host = document.createElement('div')
+      host.innerHTML = svg
+      return host.querySelector('svg') as SVGSVGElement
+    }
+
+    const idleSvg = renderBotlingSvg({ variant: 'pebble', feeling: 'auto' }, { animated: false, idPrefix: 'st' })
+    const noneSvg = renderBotlingSvg({ variant: 'pebble', feeling: 'none' }, { animated: false, idPrefix: 'st' })
+    expect(idleSvg).toBe(noneSvg)
+    const idleDoc = parse(idleSvg)
+    const baseEyeH = Number(idleDoc.querySelector('[data-el]')?.getAttribute('height'))
+    const baseEyeW = Number(idleDoc.querySelector('[data-er]')?.getAttribute('width'))
+    const baseBodyD = idleDoc.querySelector('[data-b]')?.getAttribute('d')
+
+    const happyDoc = parse(renderBotlingSvg({ variant: 'pebble', feeling: 'happy' }, { animated: false, idPrefix: 'st' }))
+    expect(happyDoc.querySelector('[data-eye]')?.getAttribute('opacity')).toBe('0')
+    expect(happyDoc.querySelector('[data-arcl]')?.getAttribute('opacity')).toBe('1')
+    expect(happyDoc.querySelector('[data-arcr]')?.getAttribute('opacity')).toBe('1')
+
+    const winkDoc = parse(renderBotlingSvg({ variant: 'pebble', feeling: 'wink' }, { animated: false, idPrefix: 'st' }))
+    expect(winkDoc.querySelector('[data-eye]')?.getAttribute('opacity')).toBe('1')
+    expect(winkDoc.querySelector('[data-el]')?.getAttribute('opacity')).toBeNull()
+    expect(winkDoc.querySelector('[data-er]')?.getAttribute('opacity')).toBe('0')
+    expect(winkDoc.querySelector('[data-arcl]')?.getAttribute('opacity')).toBe('0')
+    expect(winkDoc.querySelector('[data-arcr]')?.getAttribute('opacity')).toBe('1')
+
+    const sleepyDoc = parse(renderBotlingSvg({ variant: 'pebble', feeling: 'sleepy' }, { animated: false, idPrefix: 'st' }))
+    expect(Number(sleepyDoc.querySelector('[data-el]')?.getAttribute('height'))).toBeLessThan(baseEyeH * 0.65)
+    expect(sleepyDoc.querySelector('[data-h]')?.getAttribute('transform')).toBe('translate(0 0.80)')
+
+    const curiousDoc = parse(renderBotlingSvg({ variant: 'pebble', feeling: 'curious' }, { animated: false, idPrefix: 'st' }))
+    expect(Number(curiousDoc.querySelector('[data-er]')?.getAttribute('width'))).toBeGreaterThan(baseEyeW * 1.08)
+    expect(curiousDoc.querySelector('[data-b]')?.getAttribute('d')).not.toBe(baseBodyD)
+
+    const alertDoc = parse(renderBotlingSvg({ variant: 'pebble' }, { animated: false, mood: 'alert', idPrefix: 'st' }))
+    expect(Number(alertDoc.querySelector('[data-el]')?.getAttribute('height'))).toBeGreaterThan(baseEyeH * 1.1)
   })
 })

@@ -262,38 +262,8 @@ export interface BotlingPack {
   items: readonly BotlingPackItem[]
 }
 
-export const CUTE_BOTLING_NAMES = [
-  'Mochi',
-  'Pip',
-  'Bloop',
-  'Noodle',
-  'Kip',
-  'Waffle',
-  'Sprout',
-  'Gizmo',
-  'Cosmo',
-  'Biscuit',
-  'Tofu',
-  'Pixel',
-  'Luma',
-  'Fig',
-  'Ollie',
-  'Puff',
-  'Zuzu',
-  'Clover',
-  'Milo',
-  'Poppy',
-  'Nibbles',
-  'Bean',
-  'Pebble',
-  'Bramble',
-  'Tango',
-  'Juniper',
-  'Sable',
-  'Ziggy',
-  'Puddles',
-  'Vesper'
-] as const
+export const CUTE_BOTLING_NAMES: readonly string[] =
+  'Mochi,Pip,Bloop,Noodle,Kip,Waffle,Sprout,Gizmo,Cosmo,Biscuit,Tofu,Pixel,Luma,Fig,Ollie,Puff,Zuzu,Clover,Milo,Poppy,Nibbles,Bean,Pebble,Bramble,Tango,Juniper,Sable,Ziggy,Puddles,Vesper'.split(',')
 
 export const DEFAULT_BOTLING_CONFIG: BotlingConfig = {
   variant: 'pebble',

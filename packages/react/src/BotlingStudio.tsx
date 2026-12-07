@@ -36,15 +36,16 @@ import {
   normalizeHex,
   parseBotlingDna,
   parseCssColor,
+  randomBotlingConfig,
   relativeLuminance,
   renderAccessoryThumbSvg,
   isHairTopper,
   isFacialHair,
   renderBotlingSvg,
   renderEyeGlyphSvg,
+  resolveBotlingInput,
   type BotlingConfig,
   type BotlingEmotionMode,
-  type BotlingMood,
   type BotlingSlot
 } from '@botlings/core'
 import { Botling } from './Botling.js'
@@ -56,31 +57,139 @@ type ColorSlot = 'body' | BotlingSlot
 const FEELING_OPTIONS: Array<{ id: BotlingEmotionMode; label: string; tip: string }> = [
   { id: 'auto', label: 'Lively', tip: 'Subtle blinks & occasional idle moods' },
   { id: 'none', label: 'Calm', tip: 'Pointer tracking & blinks only' },
-  { id: 'happy', label: 'Happy', tip: 'Calm smiling eyes' },
   { id: 'wink', label: 'Wink', tip: 'Playful wink' },
   { id: 'curious', label: 'Curious', tip: 'Head tilt & widened eye' },
   { id: 'sleepy', label: 'Sleepy', tip: 'Half-lidded relaxed gaze' }
 ]
 
-const STUDIO_MOODS: Array<{ id: BotlingMood; label: string }> = [
-  { id: 'idle', label: 'Idle' },
-  { id: 'think', label: 'Think' },
-  { id: 'work', label: 'Work' },
-  { id: 'happy', label: 'Happy' },
-  { id: 'alert', label: 'Alert' }
-]
+export interface BotlingDnaBarProps {
+  /** Current Botling DNA string (`v1:...`). */
+  dna: string
+  /** Optional pre-resolved Botling config matching `dna`. */
+  config?: BotlingConfig
+  /** Optional Botling display name passed to `extraExportActions`. */
+  name?: string
+  /** Called when a valid DNA string is pasted/entered into the DNA input. */
+  onDnaChange?: (nextDna: string, nextConfig: BotlingConfig) => void
+  /** Optional custom actions rendered in the DNA bar (e.g. Download PNG, Share Link). */
+  extraExportActions?: (ctx: { dna: string; config: BotlingConfig; name: string; svg: string }) => ReactNode
+  /** Optional external status toast message. */
+  toast?: string
+  className?: string
+}
+
+export function BotlingDnaBar({
+  dna,
+  config,
+  name = '',
+  onDnaChange,
+  extraExportActions,
+  toast: externalToast = '',
+  className
+}: BotlingDnaBarProps) {
+  const [dnaDraft, setDnaDraft] = useState('')
+  const [dnaFocused, setDnaFocused] = useState(false)
+  const [localToast, setLocalToast] = useState('')
+
+  const reactBarId = useId()
+  const barUid = useMemo(() => `db${reactBarId.replace(/[^A-Za-z0-9_-]/g, '')}`, [reactBarId])
+
+  const resolvedConfig = useMemo(() => config ?? resolveBotlingInput(dna), [config, dna])
+  const displayDna = dna || encodeBotlingDna(resolvedConfig)
+
+  const staticExportSvg = useMemo(
+    () => renderBotlingSvg(resolvedConfig, { size: 256, animated: false, idPrefix: `${barUid}-exp` }),
+    [resolvedConfig, barUid]
+  )
+
+  useEffect(() => {
+    if (externalToast) setLocalToast('')
+  }, [externalToast])
+
+  const flashToast = useCallback((msg: string) => {
+    setLocalToast(msg)
+    window.setTimeout(() => setLocalToast(prev => (prev === msg ? '' : prev)), 1600)
+  }, [])
+
+  const copyText = useCallback(
+    async (text: string, okMsg: string) => {
+      try {
+        if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable')
+        await navigator.clipboard.writeText(text)
+        flashToast(okMsg)
+      } catch {
+        flashToast('Copy failed — copy manually')
+      }
+    },
+    [flashToast]
+  )
+
+  const shownToast = localToast || externalToast
+
+  return (
+    <div className={['bs-dna-bar', className].filter(Boolean).join(' ')}>
+      <span className="bs-dna-tag">DNA</span>
+      <input
+        className="bs-dna-input"
+        aria-label="Botling DNA string"
+        value={dnaFocused ? dnaDraft : displayDna}
+        onFocus={() => {
+          setDnaFocused(true)
+          setDnaDraft(displayDna)
+        }}
+        onChange={e => setDnaDraft(e.target.value)}
+        onBlur={() => {
+          setDnaFocused(false)
+          if (dnaDraft.trim() === displayDna) return
+          const parsed = parseBotlingDna(dnaDraft)
+          if (parsed) {
+            onDnaChange?.(encodeBotlingDna(parsed), parsed)
+            flashToast('Loaded Botling DNA')
+          }
+        }}
+        onKeyDown={e => {
+          if (e.key === 'Enter') (e.target as HTMLInputElement).blur()
+        }}
+      />
+      <button
+        type="button"
+        className="bs-btn"
+        onClick={() => void copyText(displayDna, 'Copied Botling DNA!')}
+      >
+        Copy DNA
+      </button>
+      <button
+        type="button"
+        className="bs-btn primary"
+        onClick={() => void copyText(staticExportSvg, 'Copied standalone SVG!')}
+      >
+        Copy SVG
+      </button>
+      {extraExportActions?.({ dna: displayDna, config: resolvedConfig, name, svg: staticExportSvg })}
+      {shownToast && (
+        <span role="status" aria-live="polite" style={{ fontSize: 11, color: '#60a5fa', fontWeight: 600 }}>
+          {shownToast}
+        </span>
+      )}
+    </div>
+  )
+}
 
 export interface BotlingStudioProps {
   /** Controlled DNA string (`v1:...`). */
   value?: string
   /** Initial DNA string for uncontrolled mode. */
   defaultValue?: string
-  /** Initial Botling display name. */
+  /** Controlled Botling display name. */
+  name?: string
+  /** Initial Botling display name for uncontrolled mode. */
   defaultName?: string
   /** Called whenever the Botling DNA changes. */
   onChange?: (dna: string, config: BotlingConfig) => void
   /** Called when the Botling name changes. */
   onNameChange?: (name: string) => void
+  /** Whether to render the bottom DNA & export bar inside the studio card (default: true). */
+  showDnaBar?: boolean
   /** Optional custom actions rendered in the bottom DNA bar (e.g. Download PNG, Share Link). */
   extraExportActions?: (ctx: { dna: string; config: BotlingConfig; name: string; svg: string }) => ReactNode
   /** Optional footer row rendered inside the main studio card directly below the DNA bar. */
@@ -177,9 +286,11 @@ function SizeSlider({
 export function BotlingStudio({
   value,
   defaultValue,
+  name: controlledName,
   defaultName = 'Poppy',
   onChange,
   onNameChange,
+  showDnaBar = true,
   extraExportActions,
   footerSlot,
   exploded = false,
@@ -207,10 +318,14 @@ export function BotlingStudio({
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const [config, setConfig] = useState<BotlingConfig>(initialConfig)
-  const [name, setName] = useState(defaultName)
+  const [internalName, setInternalName] = useState(defaultName)
+  const name = controlledName !== undefined ? controlledName : internalName
+  const setName = (next: string) => {
+    if (controlledName === undefined) setInternalName(next)
+    onNameChange?.(next)
+  }
   const [tab, setTab] = useState<TabId>('body')
   const [headFilter, setHeadFilter] = useState<'all' | 'hair' | 'hats'>('all')
-  const [studioMood, setStudioMood] = useState<BotlingMood>('idle')
   const [backdrop, setBackdrop] = useState<BackdropId>('soft')
   const [locks, setLocks] = useState<Record<TabId, boolean>>({
     body: false,
@@ -223,8 +338,6 @@ export function BotlingStudio({
   const [openColorSlot, setOpenColorSlot] = useState<ColorSlot | null>(null)
   const [undoStack, setUndoStack] = useState<BotlingConfig[]>([])
   const [toast, setToast] = useState('')
-  const [dnaDraft, setDnaDraft] = useState('')
-  const [dnaFocused, setDnaFocused] = useState(false)
   const [hexDraft, setHexDraft] = useState('')
   const [hexFocused, setHexFocused] = useState(false)
 
@@ -259,19 +372,6 @@ export function BotlingStudio({
     setToast(msg)
     window.setTimeout(() => setToast(prev => (prev === msg ? '' : prev)), 1600)
   }, [])
-
-  const copyText = useCallback(
-    async (text: string, okMsg: string) => {
-      try {
-        if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable')
-        await navigator.clipboard.writeText(text)
-        flashToast(okMsg)
-      } catch {
-        flashToast('Copy failed — copy manually')
-      }
-    },
-    [flashToast]
-  )
 
   const pushUndo = useCallback(() => {
     const nextStack = [...undoStackRef.current.slice(-29), configRef.current]
@@ -357,47 +457,49 @@ export function BotlingStudio({
   }
 
   const randomize = () => {
-    const pick = <T,>(arr: readonly T[]): T => arr[Math.floor(Math.random() * arr.length)]
+    const rand = randomBotlingConfig()
     pushUndo()
     updateConfig(prev => ({
       ...prev,
       ...(!locks.body
         ? {
-            variant: pick(BOTLING_VARIANTS),
-            finish: Math.random() < 0.35 ? 'gloss' : 'clay',
-            color: pick(BODY_PRESETS).hex
+            variant: rand.variant,
+            finish: rand.finish,
+            color: rand.color
           }
         : {}),
       ...(!locks.eyes
         ? {
-            eyeSize: pick(BOTLING_EYE_SIZE_STEPS.slice(1, 6)),
-            eyeShape: pick(BOTLING_EYE_SHAPES),
-            feeling: Math.random() < 0.65 ? 'auto' : pick(FEELING_OPTIONS).id
+            eyeSize: rand.eyeSize,
+            eyeShape: rand.eyeShape,
+            feeling: rand.feeling
           }
         : {}),
       ...(!locks.head
         ? {
-            topper: Math.random() < 0.85 ? pick(BOTLING_TOPPERS) : '',
-            topperColor: Math.random() < 0.45 ? 'auto' : pick(ITEM_PRESETS).id,
-            topperScale: 1
+            topper: rand.topper,
+            topperColor: rand.topperColor,
+            topperWisdom: rand.topperWisdom,
+            topperScale: rand.topperScale
           }
         : {}),
       ...(!locks.face
         ? {
-            glasses: Math.random() < 0.55 ? pick(BOTLING_GLASSES) : '',
-            glassesColor: Math.random() < 0.5 ? 'auto' : pick(ITEM_PRESETS).id,
-            glassesScale: 1,
-            glassesTint: Math.random() < 0.4 ? 'sun' : 'clear',
-            flair: Math.random() < 0.55 ? pick(BOTLING_FLAIRS) : '',
-            flairColor: Math.random() < 0.5 ? 'auto' : pick(ITEM_PRESETS).id,
-            flairScale: 1
+            glasses: rand.glasses,
+            glassesColor: rand.glassesColor,
+            glassesScale: rand.glassesScale,
+            glassesTint: rand.glassesTint,
+            flair: rand.flair,
+            flairColor: rand.flairColor,
+            flairWisdom: rand.flairWisdom,
+            flairScale: rand.flairScale
           }
         : {}),
       ...(!locks.neck
         ? {
-            neck: Math.random() < 0.6 ? pick(BOTLING_NECKS) : '',
-            neckColor: Math.random() < 0.45 ? 'auto' : pick(ITEM_PRESETS).id,
-            neckScale: 1
+            neck: rand.neck,
+            neckColor: rand.neckColor,
+            neckScale: rand.neckScale
           }
         : {})
     }))
@@ -493,7 +595,7 @@ export function BotlingStudio({
             <div>
               <div className="bs-pop-sec-lbl">Presets</div>
               <div className={`bs-swatches ${isBody ? 'cols-6' : 'cols-5'}`}>
-                {(isBody ? BODY_PRESETS : ITEM_PRESETS).map(pr => {
+                {(isBody ? BODY_PRESETS : ITEM_PRESETS).map((pr: { readonly name: string; readonly hex: string; readonly id?: string }) => {
                   const active = !isAuto && normalizeHex(resolvedHex) === pr.hex.toLowerCase()
                   return (
                     <button
@@ -502,7 +604,7 @@ export function BotlingStudio({
                       className={`bs-swatch${active ? ' active' : ''}`}
                       style={{ background: pr.hex, color: checkColor(pr.hex) }}
                       title={pr.name}
-                      onClick={() => setSlotColor(isBody ? pr.hex : 'id' in pr ? pr.id : pr.hex)}
+                      onClick={() => setSlotColor(isBody ? pr.hex : pr.id ?? pr.hex)}
                     >
                       {active ? '✓' : ''}
                     </button>
@@ -594,14 +696,6 @@ export function BotlingStudio({
   const packGlasses = getPackItemsForSlot('glasses')
   const packNecks = getPackItemsForSlot('neck')
   const packFlairs = getPackItemsForSlot('flair')
-
-  const effectiveMood: BotlingMood =
-    studioMood !== 'idle' ? studioMood : config.feeling === 'auto' ? 'idle' : config.feeling
-
-  const staticExportSvg = useMemo(
-    () => renderBotlingSvg(config, { size: 256, animated: false, idPrefix: `${studioUid}-exp` }),
-    [config, studioUid]
-  )
 
   const bodyThumbs = useMemo(() => {
     const map: Record<string, string> = {}
@@ -762,11 +856,16 @@ export function BotlingStudio({
               </div>
             </div>
 
+            {!showDnaBar && toast && (
+              <span role="status" aria-live="polite" className="bs-preview-badge">
+                {toast}
+              </span>
+            )}
+
             <div style={{ marginTop: 10 }}>
               <Botling
                 config={config}
                 size={168}
-                mood={effectiveMood}
                 exploded={exploded}
                 lightX={lightX}
                 lightY={lightY}
@@ -775,7 +874,7 @@ export function BotlingStudio({
 
             <div className="bs-bl">
               <div className="bs-roster-inset" title="Actual avatar size (34px)">
-                <Botling config={config} size={34} animated={false} mood={effectiveMood} />
+                <Botling config={config} size={34} animated={false} />
                 <span>34px</span>
               </div>
             </div>
@@ -787,10 +886,7 @@ export function BotlingStudio({
                 value={name}
                 placeholder="Name…"
                 aria-label="Botling name"
-                onChange={e => {
-                  setName(e.target.value)
-                  onNameChange?.(e.target.value)
-                }}
+                onChange={e => setName(e.target.value)}
               />
               <button
                 type="button"
@@ -799,27 +895,12 @@ export function BotlingStudio({
                 onClick={() => {
                   const next = pickCuteName(name)
                   setName(next)
-                  onNameChange?.(next)
                   flashToast(`Meet ${next}!`)
                 }}
               >
                 <Dices size={14} />
               </button>
             </div>
-          </div>
-
-          <div className="bs-audition">
-            {STUDIO_MOODS.map(m => (
-              <button
-                key={m.id}
-                type="button"
-                aria-pressed={studioMood === m.id}
-                className={`bs-pill${studioMood === m.id ? ' active' : ''}`}
-                onClick={() => setStudioMood(m.id)}
-              >
-                {m.label}
-              </button>
-            ))}
           </div>
         </div>
 
@@ -916,7 +997,7 @@ export function BotlingStudio({
                 <div className="bs-slot-title-wrap">
                   <span className="bs-slot-title">Feeling</span>
                   <span className="bs-slot-active">
-                    · {FEELING_OPTIONS.find(f => f.id === config.feeling)?.tip}
+                    · {FEELING_OPTIONS.find(f => f.id === config.feeling)?.tip ?? (config.feeling === 'happy' ? 'Calm smiling eyes' : '')}
                   </span>
                 </div>
               </div>
@@ -1149,51 +1230,19 @@ export function BotlingStudio({
       </div>
 
       {/* Bottom Live DNA & Export Bar */}
-      <div className="bs-dna-bar">
-        <span className="bs-dna-tag">DNA</span>
-        <input
-          className="bs-dna-input"
-          aria-label="Botling DNA string"
-          value={dnaFocused ? dnaDraft : dna}
-          onFocus={() => {
-            setDnaFocused(true)
-            setDnaDraft(dna)
+      {showDnaBar && (
+        <BotlingDnaBar
+          dna={dna}
+          config={config}
+          name={name}
+          onDnaChange={(_nextDna, nextConfig) => {
+            pushUndo()
+            updateConfig(() => nextConfig)
           }}
-          onChange={e => setDnaDraft(e.target.value)}
-          onBlur={() => {
-            setDnaFocused(false)
-            const parsed = parseBotlingDna(dnaDraft)
-            if (parsed) {
-              pushUndo()
-              updateConfig(() => parsed)
-              flashToast('Loaded Botling DNA')
-            }
-          }}
-          onKeyDown={e => {
-            if (e.key === 'Enter') (e.target as HTMLInputElement).blur()
-          }}
+          extraExportActions={extraExportActions}
+          toast={toast}
         />
-        <button
-          type="button"
-          className="bs-btn"
-          onClick={() => void copyText(dna, 'Copied Botling DNA!')}
-        >
-          Copy DNA
-        </button>
-        <button
-          type="button"
-          className="bs-btn primary"
-          onClick={() => void copyText(staticExportSvg, 'Copied standalone SVG!')}
-        >
-          Copy SVG
-        </button>
-        {extraExportActions?.({ dna, config, name, svg: staticExportSvg })}
-        {toast && (
-          <span role="status" aria-live="polite" style={{ fontSize: 11, color: '#60a5fa', fontWeight: 600 }}>
-            {toast}
-          </span>
-        )}
-      </div>
+      )}
 
       {footerSlot && <div className="bs-footer-slot">{footerSlot}</div>}
     </div>

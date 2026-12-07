@@ -40,20 +40,18 @@ export function botPhaseOffset(seed: string): number {
   return (hashSeed(seed || 'botling') % 1000) / 100
 }
 
+function aimVector(dx: number, dy: number, radius: number, gain = 1): GazeAim {
+  const d = Math.hypot(dx, dy)
+  if (d <= 1e-4) return { x: 0, y: 0 }
+  const r = Math.max(8, radius)
+  const amp = clamp(gain, 0, 1) * smoothstep(d / (r * NEAR_DEADZONE_RATIO)) * (0.35 + 0.65 * smoothstep(d / Math.max(r * 3.2, 64)))
+  return { x: (dx / d) * amp, y: (dy / d) * amp }
+}
+
 export function stepPointerGaze(input: PointerTargetInput): PointerStepResult {
-  const d = Math.hypot(input.dx, input.dy)
-  const r = Math.max(8, input.radius)
-  const near = smoothstep(d / (r * NEAR_DEADZONE_RATIO))
-  const reach = 0.35 + 0.65 * smoothstep(d / Math.max(r * 3.2, 64))
-  const amp = clamp(input.gain ?? 1, 0, 1) * near * reach
-
-  const tx = d > 1e-4 ? (input.dx / d) * amp : 0
-  const ty = d > 1e-4 ? (input.dy / d) * amp : 0
-
-  const jump = Math.hypot(tx - input.prevX, ty - input.prevY)
-  const snapped = jump > SACCADE_SNAP
+  const { x: tx, y: ty } = aimVector(input.dx, input.dy, input.radius, input.gain)
+  const snapped = Math.hypot(tx - input.prevX, ty - input.prevY) > SACCADE_SNAP
   const k = snapped ? 1 : 1 - Math.exp(-Math.max(1, input.dtMs) / PURSUIT_SETTLE_MS)
-
   return {
     x: input.prevX + (tx - input.prevX) * k,
     y: input.prevY + (ty - input.prevY) * k,
@@ -68,14 +66,7 @@ export function computeLookAtAim(
   from: { cx: number; cy: number; radius: number },
   target: { x: number; y: number }
 ): GazeAim {
-  const dx = target.x - from.cx
-  const dy = target.y - from.cy
-  const d = Math.hypot(dx, dy)
-  const r = Math.max(8, from.radius)
-  const near = smoothstep(d / (r * NEAR_DEADZONE_RATIO))
-  const reach = 0.35 + 0.65 * smoothstep(d / Math.max(r * 3.2, 64))
-  const amp = near * reach
-  return d > 1e-4 ? { x: (dx / d) * amp, y: (dy / d) * amp } : { x: 0, y: 0 }
+  return aimVector(target.x - from.cx, target.y - from.cy, from.radius)
 }
 
 export function blinkOpenness(t: number, phaseOffset: number, period = 4.3): number {

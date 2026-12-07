@@ -80,7 +80,7 @@ export function LoginBuddy({ dna }: { dna: string }) {
 const shelf = CUTE_BOTLING_NAMES.slice(0, 12).map(name => ({ name, dna: encodeBotlingDna(botlingFromSeed(name)) }))
 type Point = { x: number; y: number }
 type Drag = { index: number; start: Point; point: Point }
-export function AdoptionWall({ onAdopt }: { onAdopt: (dna: string) => void }) {
+export function AdoptionWall({ onAdopt }: { onAdopt: (dna: string, name: string) => void }) {
   const [adopted, setAdopted] = useState<number | null>(null)
   const [drag, setDrag] = useState<Drag | null>(null)
   const [reaction, setReaction] = useState<Point | null>(null)
@@ -91,7 +91,7 @@ export function AdoptionWall({ onAdopt }: { onAdopt: (dna: string) => void }) {
     clearTimeout(timer.current)
     setAdopted(index)
     setReaction(point)
-    onAdopt(shelf[index].dna)
+    onAdopt(shelf[index].dna, shelf[index].name)
     timer.current = window.setTimeout(() => setReaction(null), 1100)
   }
   function release(e: PointerEvent<HTMLButtonElement>) {
