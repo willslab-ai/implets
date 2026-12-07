@@ -61,7 +61,10 @@ describe('@botlings/core DNA codec', () => {
     expect(parsedSun?.flair).toBe('beard')
     const svgSun = renderBotlingSvg(sunRound, { idPrefix: 'sunr' })
     expect(svgSun).toContain('fill="url(#ln-sunr)"')
-    expect(svgSun.split('data-layer="flair"')[1].split('data-layer="eyes"')[0]).not.toContain('<circle')
+    const beardLayer = svgSun.split('data-layer="flair"')[1].split('data-layer="eyes"')[0]
+    expect(beardLayer).not.toContain('<circle')
+    expect(beardLayer).toContain('M18.6 ')
+    expect(beardLayer).toContain(' 25.4 ')
 
     const clearWayfarer = encodeBotlingDna({ glasses: 'shades', glassesTint: 'clear' })
     expect(clearWayfarer).toContain('gt=clear')
