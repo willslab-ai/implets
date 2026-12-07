@@ -29,16 +29,16 @@ function linearPaint(id: string, uid: string, lit: string, mid: string, shade: s
 }
 
 // Object-relative paint stays inside the original hair contours, including scaled sideburns.
-function wisdomPaint(uid: string, hair: boolean): string {
+function wisdomPaint(uid: string, hair: boolean, emitFade: boolean): string {
   const kind = hair ? 'hw' : 'fw'
   const gradient = hair ? 'hr' : 'fl'
   const strands = hair
     ? 'M19 58 Q36 7 66 13 M30 49 Q53 6 79 24 M65 33 Q82 29 94 62'
-    : 'M10 26q2 9 6 14m3 -4 3 7M32 58l3 8m4 1 2 5M51 73l2 6M73 52l-3 8m8 -15 -2 6M88 26q-1 8 -4 13'
+    : 'M14 42 Q32 82 54 88 M36 74 Q52 90 74 74 M72 68 Q84 56 90 36'
   const stop = (offset: number, opacity: number) => `<stop offset="${offset}" stop-color="#bac2cc" stop-opacity="${opacity}"/>`
   const fade = `<linearGradient id="temple-${uid}">${stop(0, .8)}${stop(.28, 0)}${stop(.72, 0)}${stop(1, .8)}</linearGradient>`
   const rect = (fill: string) => `<rect width="100" height="100" fill="url(#${fill}-${uid})"/>`
-  return `${hair ? fade : ''}<pattern id="${kind}-${uid}" width="1" height="1" viewBox="0 0 100 100" preserveAspectRatio="none">${rect(gradient)}${hair ? rect('temple') : ''}<g fill="none" stroke-linecap="round"><path d="${strands}" stroke="#66707c" stroke-width="2.6"/><path d="${strands}" stroke="#dee1df" stroke-width="1.4"/></g></pattern>`
+  return `${emitFade ? fade : ''}<pattern id="${kind}-${uid}" width="1" height="1" viewBox="0 0 100 100" preserveAspectRatio="none">${rect(gradient)}${rect('temple')}<g fill="none" stroke-linecap="round"><path d="${strands}" stroke="#66707c" stroke-width="2.6"/><path d="${strands}" stroke="#dee1df" stroke-width="1.4"/></g></pattern>`
 }
 
 const MOOD_SET = new Set<string>(BOTLING_MOODS)
@@ -119,8 +119,10 @@ export function renderBotlingSvg(
   const rx = Math.min(w, h) * ea.rxRatio
   const parts = renderAccessoryParts(cfg, uid, p, acc)
 
-  const wisdom = (cfg.topperWisdom && isHairTopper(cfg.topper) ? wisdomPaint(uid, true) : '') +
-    (cfg.flairWisdom && isFacialHair(cfg.flair) ? wisdomPaint(uid, false) : '')
+  const hasHairW = cfg.topperWisdom && isHairTopper(cfg.topper)
+  const hasFlairW = cfg.flairWisdom && isFacialHair(cfg.flair)
+  const wisdom = (hasHairW ? wisdomPaint(uid, true, true) : '') +
+    (hasFlairW ? wisdomPaint(uid, false, !hasHairW) : '')
 
   const isHappy = cfg.eyeShape === 'happy'
   const isStar = cfg.eyeShape === 'star'

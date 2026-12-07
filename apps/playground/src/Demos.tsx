@@ -23,6 +23,10 @@ export function HandleLookup({ initialHandle, onEdit }: { initialHandle: string;
   }
   return <section className="pg-section" id="handle">
     <h2 className="pg-sec-title">What's Your Botling?</h2>
+    <p className="pg-sec-sub">
+      Type any name or handle to generate its unique Botling — the same handle always creates the
+      exact same character, ready to edit or share.
+    </p>
     <div className="pg-demo-row">
       {dna ? <Botling dna={dna} size={88} /> : <span className="pg-handle-placeholder" aria-hidden="true">@</span>}
       <label className="pg-field">Username or handle

@@ -28,6 +28,7 @@ export interface BotlingPoseState {
   ay: number
   blink: number
   shy?: boolean
+  shyMix?: number
   startled?: boolean
   asleep?: boolean
 }
@@ -80,9 +81,10 @@ export function applyBotlingPose(svg: SVGSVGElement, st: BotlingPoseState, t: nu
     }
   }
 
-  const ax = st.shy ? -0.78 : st.ax
-  const ay = st.shy ? -0.32 : st.ay
-  const blink = st.shy ? 0.1 : st.asleep ? 0.12 : st.blink
+  const shyMix = typeof st.shyMix === 'number' ? clamp(st.shyMix, 0, 1) : st.shy ? 1 : 0
+  const ax = typeof st.shyMix === 'number' ? st.ax : st.shy ? -0.78 : st.ax
+  const ay = typeof st.shyMix === 'number' ? st.ay : st.shy ? -0.32 : st.ay
+  const blink = st.asleep ? 0.12 : st.blink * (1 - shyMix) + 0.1 * shyMix
 
   const alertJitter = activeMood === 'alert' ? Math.sin(t * 13.5) * 0.45 : 0
   const curiousRoll = activeMood === 'curious' ? 7.2 * moodStr : 0
@@ -90,7 +92,7 @@ export function applyBotlingPose(svg: SVGSVGElement, st: BotlingPoseState, t: nu
   const bob = Math.sin(t * 1.9 + phase) * 0.48 + sleepyDrop
   const turn = clamp(ax * 14, -14, 14)
   const tilt = clamp(ay * 11, -11, 11)
-  const roll = clamp(ax * -3.2 + curiousRoll + (st.shy ? -6 : 0), -9.5, 9.5)
+  const roll = clamp(ax * -3.2 + curiousRoll - 6 * shyMix, -9.5, 9.5)
 
   const path = pointsToSvgPath(projectBotlingRing(sampleBotlingRing(v), turn, tilt, roll))
   const bEl = svg.querySelector('[data-b]')
@@ -117,9 +119,10 @@ export function applyBotlingPose(svg: SVGSVGElement, st: BotlingPoseState, t: nu
   const shEl = svg.querySelector('[data-sh]')
   if (shEl) shEl.setAttribute('rx', (13 - bob * 0.45).toFixed(2))
 
-  const useHappyArcs = !st.shy && !st.asleep && (esh === 'happy' || (activeMood === 'happy' && moodStr > 0.42))
-  const winkRight = !st.shy && !st.asleep && activeMood === 'wink' && moodStr > 0.38
-  const useStars = !st.shy && !st.asleep && esh === 'star' && !useHappyArcs
+  const isShy = shyMix > 0.35
+  const useHappyArcs = !isShy && !st.asleep && (esh === 'happy' || (activeMood === 'happy' && moodStr > 0.42))
+  const winkRight = !isShy && !st.asleep && activeMood === 'wink' && moodStr > 0.38
+  const useStars = !isShy && !st.asleep && esh === 'star' && !useHappyArcs
   const sleepySq = activeMood === 'sleepy' ? 1 - 0.44 * moodStr : 1
   const alertScale = activeMood === 'alert' ? 1.15 : 1
   const curiousScale = activeMood === 'curious' ? 1 + 0.12 * moodStr : 1
@@ -265,7 +268,11 @@ function stepAll(now: number) {
     let ty = ambient.y
 
     const explicitTarget = opts.getLookTarget?.() ?? null
-    if (explicitTarget && rect.width > 0) {
+    const shyNow = opts.getShy?.() ?? false
+    if (shyNow) {
+      tx = -0.78
+      ty = -0.32
+    } else if (explicitTarget && rect.width > 0) {
       const aim = computeLookAtAim(
         { cx: rect.left + rect.width / 2, cy: rect.top + rect.height / 2, radius: rect.width / 2 },
         explicitTarget
@@ -302,7 +309,9 @@ function stepAll(now: number) {
     state.ax += (tx - state.ax) * k
     state.ay += (ty - state.ay) * k
     state.blink = blinkOpenness(t, phase)
-    state.shy = opts.getShy?.() ?? false
+    state.shy = shyNow
+    const curShy = typeof state.shyMix === 'number' ? state.shyMix : shyNow ? 1 : 0
+    state.shyMix = curShy + ((shyNow ? 1 : 0) - curShy) * (1 - Math.exp(-dtMs / 75))
     state.asleep = Boolean(opts.sleepOnTabBlur && docHidden)
     state.startled = Boolean(opts.sleepOnTabBlur && !docHidden && now < wakeUntilMs)
     applyBotlingPose(svg, state, t)
@@ -327,6 +336,11 @@ export function mountBotlingSvg(svg: SVGSVGElement, opts: MountBotlingOptions = 
   }
   const state: BotlingPoseState = opts.poseState ?? { ax: 0, ay: 0, blink: 1 }
   state.shy = opts.getShy?.() ?? false
+  if (typeof state.shyMix !== 'number') state.shyMix = state.shy ? 1 : 0
+  if (state.shy && state.ax === 0 && state.ay === 0) {
+    state.ax = -0.78
+    state.ay = -0.32
+  }
   const entry: MountedEntry = { svg, state, opts }
   entries.add(entry)
   applyBotlingPose(svg, state, performance.now() / 1000)
