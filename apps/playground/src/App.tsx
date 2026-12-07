@@ -430,7 +430,7 @@ export function App() {
       </div>
 
       <footer className="pg-footer">
-        Built through agentic collaboration by <strong>Will Cunningham</strong> ·{' '}
+        Built by <strong>Will Cunningham</strong> ·{' '}
         <a href="https://willslab.ai" target="_blank" rel="noreferrer">
           WillsLab
         </a>{' '}
