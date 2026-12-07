@@ -115,7 +115,7 @@ export function App() {
     codeTab === 'react'
       ? `import { Botling } from '@botlings/react'\n\n<Botling dna="${canonicalDna}" mood="idle" size={64} />`
       : codeTab === 'html'
-        ? `<script type="module" src="https://unpkg.com/@botlings/web-component@0.1.0/dist/standalone.js"></script>\n<botling-face dna="${canonicalDna}" mood="idle" size="64"></botling-face>`
+        ? `<script type="module" src="https://cdn.jsdelivr.net/npm/@botlings/web-component@0.2.1/dist/standalone.js"></script>\n<botling-face dna="${canonicalDna}" mood="idle" size="64"></botling-face>`
         : `import { renderBotlingSvg } from '@botlings/core'\n\nconst svg = renderBotlingSvg("${canonicalDna}", { size: 128 })`
 
   const useCases = [
@@ -169,7 +169,7 @@ export function App() {
         <div className="pg-brand">
           <Botling dna={canonicalDna} size={60} mood="idle" />
           <span className="pg-brand-title">Botlings</span>
-          <span className="pg-badge">v0.1 · pure SVG · 0 WebGL</span>
+          <span className="pg-badge">v0.2 · pure SVG · 0 WebGL</span>
         </div>
         <nav className="pg-nav-links">
           <a href="#use-cases">Use Cases</a>
