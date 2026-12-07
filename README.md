@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>Bring your AI agent to life.</strong><br>
-  3D avatars that follow your cursor, blink and change mood. Pure SVG, about 22 kB, zero WebGL.
+  3D avatars that follow your cursor, blink and change mood. Pure SVG, ~21 kB gzipped, zero WebGL.
 </p>
 
 <p align="center">
@@ -22,7 +22,7 @@
 <p align="center">
   <a href="https://www.npmjs.com/package/@botlings/core"><img alt="npm version" src="https://img.shields.io/npm/v/@botlings/core?style=flat-square&color=2563eb&labelColor=0e1420&label=%40botlings%2Fcore"></a>
   <a href="https://www.npmjs.com/package/@botlings/core"><img alt="npm downloads per week" src="https://img.shields.io/npm/dw/@botlings/core?style=flat-square&color=2563eb&labelColor=0e1420"></a>
-  <img alt="Core size, about 22 kB gzipped" src="https://img.shields.io/badge/core-~22_kB_gzip-2563eb?style=flat-square&labelColor=0e1420">
+  <img alt="Core size, about 21 kB gzipped" src="https://img.shields.io/badge/core-~21_kB_gzip-2563eb?style=flat-square&labelColor=0e1420">
   <img alt="Zero dependencies" src="https://img.shields.io/badge/dependencies-0-2563eb?style=flat-square&labelColor=0e1420">
   <a href="https://github.com/willslab-ai/botlings/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/willslab-ai/botlings?style=flat-square&color=2563eb&labelColor=0e1420"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-2563eb?style=flat-square&labelColor=0e1420"></a>
