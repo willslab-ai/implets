@@ -115,7 +115,7 @@ export function App() {
     codeTab === 'react'
       ? `import { Botling } from '@botlings/react'\n\n<Botling dna="${canonicalDna}" mood="idle" size={64} />`
       : codeTab === 'html'
-        ? `<script type="module" src="https://cdn.jsdelivr.net/npm/@botlings/web-component@0.2.1/dist/standalone.js"></script>\n<botling-face dna="${canonicalDna}" mood="idle" size="64"></botling-face>`
+        ? `<script type="module" src="https://cdn.jsdelivr.net/npm/@botlings/web-component@0.2.2/dist/standalone.js"></script>\n<botling-face dna="${canonicalDna}" mood="idle" size="64"></botling-face>`
         : `import { renderBotlingSvg } from '@botlings/core'\n\nconst svg = renderBotlingSvg("${canonicalDna}", { size: 128 })`
 
   const useCases = [

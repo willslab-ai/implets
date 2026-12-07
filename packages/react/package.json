@@ -1,6 +1,6 @@
 {
   "name": "@botlings/react",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "React <Botling /> avatar component and drop-in <BotlingStudio /> customizer.",
   "license": "MIT",
   "author": "Will Cunningham (WillsLab)",
@@ -48,7 +48,7 @@
     "react": ">=18.0.0"
   },
   "dependencies": {
-    "@botlings/core": "^0.2.1",
+    "@botlings/core": "^0.2.2",
     "lucide-react": "^0.475.0"
   },
   "scripts": {
