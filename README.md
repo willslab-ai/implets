@@ -7,7 +7,7 @@
 <h1 align="center">Botlings</h1>
 
 <p align="center">
-  <strong>Universal, framework-agnostic 3D SVG avatars — zero WebGL, zero canvas, ~22 kB gzipped core.</strong>
+  <strong>Universal, framework-agnostic 3D SVG avatars — zero WebGL, zero canvas, 22.18 kB gzipped core.</strong>
 </p>
 
 <p align="center">
@@ -22,7 +22,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/version-0.1.0-2563eb?style=flat-square" alt="v0.1.0" />
-  <img src="https://img.shields.io/badge/core-~22_kB_gzip-0e1420?style=flat-square&labelColor=1e293b" alt="~22 kB gzipped" />
+  <img src="https://img.shields.io/badge/core-22.18_kB_gzip-0e1420?style=flat-square&labelColor=1e293b" alt="22.18 kB gzipped" />
   <img src="https://img.shields.io/badge/WebGL-0-0e1420?style=flat-square&labelColor=1e293b" alt="Zero WebGL" />
   <img src="https://img.shields.io/badge/license-MIT-0e1420?style=flat-square&labelColor=1e293b" alt="MIT License" />
 </p>

@@ -7,6 +7,10 @@ const __dirname = dirname(fileURLToPath(import.meta.url))
 const outDir = resolve(__dirname, '../docs/assets')
 mkdirSync(outDir, { recursive: true })
 
+function escapeXmlText(value) {
+  return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+}
+
 function stripOuterSvg(svg) {
   const match = svg.match(/^<svg[^>]*>([\s\S]*)<\/svg>$/i)
   return match ? match[1] : svg
@@ -83,7 +87,7 @@ const heroBots = HERO_CAST.map((bot, idx) => {
   <g class="${glanceCls}" style="--bob-delay:${bot.delay};--blink-delay:${bot.blinkDelay};--glance-delay:${(-idx * 1.15).toFixed(2)}s">
     ${bot.featured ? `<circle cx="${cx}" cy="136" r="64" fill="url(#cobalt-glow)" />` : ''}
     ${embedBotling(bot.dna, { x, y, size, idPrefix: `hc${idx}`, cls: `bot-${idx}` })}
-    <text x="${cx}" y="${labelY}" text-anchor="middle" fill="${bot.featured ? '#93c5fd' : '#8499b5'}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="${bot.featured ? '700' : '500'}" letter-spacing="0.06em">${bot.name.toUpperCase()}</text>
+    <text x="${cx}" y="${labelY}" text-anchor="middle" fill="${bot.featured ? '#93c5fd' : '#8499b5'}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="${bot.featured ? '700' : '500'}" letter-spacing="0.06em">${escapeXmlText(bot.name.toUpperCase())}</text>
   </g>`
 }).join('\n')
 
@@ -198,8 +202,8 @@ const moodCardsSvg = MOOD_CARDS.map((card, i) => {
   <g class="mood-${card.id}" style="--bob-delay:${(-i * 0.45).toFixed(2)}s;--blink-delay:${(0.5 + i * 0.85).toFixed(2)}s">
     <rect x="${startX}" y="14" width="${cardW}" height="156" rx="6" fill="#0e1420" stroke="#1e293b" stroke-width="1.2" />
     ${embedBotling(moodDna, { x: bx, y: by, size, idPrefix: `md${i}`, mood: card.mood })}
-    <text x="${cx}" y="136" text-anchor="middle" fill="#60a5fa" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700" letter-spacing="0.08em">${card.label}</text>
-    <text x="${cx}" y="154" text-anchor="middle" fill="#94a3b8" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11">${card.sub}</text>
+    <text x="${cx}" y="136" text-anchor="middle" fill="#60a5fa" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700" letter-spacing="0.08em">${escapeXmlText(card.label)}</text>
+    <text x="${cx}" y="154" text-anchor="middle" fill="#94a3b8" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11">${escapeXmlText(card.sub)}</text>
   </g>`
 }).join('\n')
 
