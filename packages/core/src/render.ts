@@ -197,11 +197,11 @@ export function renderAccessoryThumbSvg(
     viewBox =
       itemId === 'sparkle'
         ? '14 -2 32 28'
-        : itemId === 'long-beard'
+        : itemId === 'beard'
           ? '2 16 40 32'
           : itemId === 'sideburns' || itemId === 'earrings'
             ? '-2 10 48 30'
-            : itemId === 'beard' || itemId === 'goatee'
+            : itemId === 'stubble' || itemId === 'goatee'
               ? '4 16 36 27'
               : '4 14 36 26'
   }

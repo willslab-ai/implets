@@ -39,6 +39,11 @@ function isAllowedSlotToken(val: unknown, baseSet: Set<string>): val is string {
   return typeof val === 'string' && (baseSet.has(val) || isPackToken(val))
 }
 
+function normalizeFlairToken(val: unknown): string {
+  if (val === 'long-beard') return 'beard'
+  return isAllowedSlotToken(val, FLAIR_SET) ? val : ''
+}
+
 function snapStep(val: unknown, steps: readonly number[], fallback: number): number {
   const n = typeof val === 'number' ? val : Number(val)
   return Number.isFinite(n) ? steps[nearestStepIndex(n, steps)] : fallback
@@ -83,7 +88,7 @@ export function sanitizeBotlingConfig(input?: Partial<BotlingConfig> | null): Bo
     neck: isAllowedSlotToken(raw.neck, NECK_SET) ? raw.neck : '',
     neckColor: typeof raw.neckColor === 'string' ? canonicalItemColor(raw.neckColor) : 'auto',
     neckScale: snapStep(raw.neckScale, BOTLING_ITEM_SCALE_STEPS, BOTLING_ITEM_SCALE_DEFAULT),
-    flair: isAllowedSlotToken(raw.flair, FLAIR_SET) ? raw.flair : '',
+    flair: normalizeFlairToken(raw.flair),
     flairColor: typeof raw.flairColor === 'string' ? canonicalItemColor(raw.flairColor) : 'auto',
     flairScale: snapStep(raw.flairScale, BOTLING_ITEM_SCALE_STEPS, BOTLING_ITEM_SCALE_DEFAULT)
   }
@@ -206,9 +211,11 @@ export function parseBotlingDna(raw: string | null | undefined): BotlingConfig |
           if (Number.isFinite(n)) out.neckScale = BOTLING_ITEM_SCALE_STEPS[nearestStepIndex(n, BOTLING_ITEM_SCALE_STEPS)]
           break
         }
-        case 'f':
-          if (isAllowedSlotToken(val, FLAIR_SET)) out.flair = val
+        case 'f': {
+          const flair = normalizeFlairToken(val)
+          if (flair) out.flair = flair
           break
+        }
         case 'fc':
           out.flairColor = canonicalItemColor(val)
           break

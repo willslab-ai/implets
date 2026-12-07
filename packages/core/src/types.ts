@@ -159,9 +159,9 @@ export const BOTLING_FLAIRS = [
   'earrings',
   'sparkle',
   'mustache',
-  'beard',
+  'stubble',
   'goatee',
-  'long-beard',
+  'beard',
   'sideburns'
 ] as const
 export type BotlingBaseFlair = (typeof BOTLING_FLAIRS)[number]
@@ -173,9 +173,9 @@ export const BOTLING_FLAIR_LABELS: Record<string, string> = {
   earrings: 'Earrings',
   sparkle: 'Sparkle',
   mustache: 'Mustache',
-  beard: 'Short Beard',
+  stubble: 'Stubble',
   goatee: 'Goatee',
-  'long-beard': 'Long Beard',
+  beard: 'Beard',
   sideburns: 'Sideburns'
 }
 

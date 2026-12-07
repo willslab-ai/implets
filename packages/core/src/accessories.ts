@@ -48,7 +48,7 @@ export function renderAccessoryParts(
   const topXf = scaleAround(22, cy + 2, ts)
   const glXf = scaleAround(22, eyeY, gs)
   const nkXf = scaleAround(22, cfg.neck === 'headphones' ? m.earY : chin, ns)
-  const flAnchorY = cfg.flair === 'beard' || cfg.flair === 'goatee' || cfg.flair === 'long-beard' ? chin - 1.5 : cheekY + 1
+  const flAnchorY = cfg.flair === 'stubble' || cfg.flair === 'goatee' || cfg.flair === 'beard' ? chin - 1.5 : cheekY + 1
   const flXf = scaleAround(22, flAnchorY, fs)
   const spXf = scaleAround(22 + side + 1.2, cy + 5.3, fs)
 
@@ -123,8 +123,8 @@ export function renderAccessoryParts(
     flairCustomScaled = true
   } else if (cfg.flair === 'mustache') {
     flair = `<path d="M22 ${(cheekY + 0.6).toFixed(2)} C20.2 ${(cheekY - 2).toFixed(2)} 16 ${(cheekY - 1.4).toFixed(2)} 14 ${(cheekY + 1).toFixed(2)} C12.8 ${(cheekY + 2.2).toFixed(2)} 11.4 ${(cheekY + 1.2).toFixed(2)} 11.8 ${(cheekY - 0.4).toFixed(2)} C10.8 ${(cheekY + 1.6).toFixed(2)} 12.2 ${(cheekY + 4).toFixed(2)} 14.8 ${(cheekY + 3.4).toFixed(2)} C17.8 ${(cheekY + 2.8).toFixed(2)} 20.6 ${(cheekY + 2.6).toFixed(2)} 22 ${(cheekY + 1.8).toFixed(2)} Z" fill="${flF}" stroke="${acc.flairShadow}" stroke-width="0.5"/><path d="M22 ${(cheekY + 0.6).toFixed(2)} C23.8 ${(cheekY - 2).toFixed(2)} 28 ${(cheekY - 1.4).toFixed(2)} 30 ${(cheekY + 1).toFixed(2)} C31.2 ${(cheekY + 2.2).toFixed(2)} 32.6 ${(cheekY + 1.2).toFixed(2)} 32.2 ${(cheekY - 0.4).toFixed(2)} C33.2 ${(cheekY + 1.6).toFixed(2)} 31.8 ${(cheekY + 4).toFixed(2)} 29.2 ${(cheekY + 3.4).toFixed(2)} C26.2 ${(cheekY + 2.8).toFixed(2)} 23.4 ${(cheekY + 2.6).toFixed(2)} 22 ${(cheekY + 1.8).toFixed(2)} Z" fill="${flF}" stroke="${acc.flairShadow}" stroke-width="0.5"/><path d="M15.8 ${(cheekY + 0.6).toFixed(2)} Q18.4 ${(cheekY - 0.6).toFixed(2)} 20.6 ${(cheekY + 0.6).toFixed(2)} M23.4 ${(cheekY + 0.6).toFixed(2)} Q25.6 ${(cheekY - 0.6).toFixed(2)} 28.2 ${(cheekY + 0.6).toFixed(2)}" fill="none" opacity="0.45" stroke="${acc.flairLit}" stroke-linecap="round" stroke-width="0.75"/>`
-  } else if (cfg.flair === 'beard') {
-    // 5 o'clock shadow / short stubble beard hugging the lower jaw & chin
+  } else if (cfg.flair === 'stubble') {
+    // 5 o'clock shadow stubble hugging the lower jaw & chin
     const bw = side * 0.78
     const topY = Math.min(chin - 5.1, Math.max(cheekY - 0.1, eyeY + 4.1))
     const botY = chin + 0.65
@@ -167,7 +167,7 @@ export function renderAccessoryParts(
   } else if (cfg.flair === 'goatee') {
     const gTop = Math.min(chin - 4.4, Math.max(cheekY + 0.6, eyeY + 4.2))
     flair = `<path d="M22 ${(gTop + 0.2).toFixed(2)} C20.1 ${(gTop - 1.1).toFixed(2)} 17.6 ${(gTop - 0.4).toFixed(2)} 16.9 ${(gTop + 1.1).toFixed(2)} C18.3 ${(gTop + 1.7).toFixed(2)} 20.5 ${(gTop + 1.3).toFixed(2)} 22 ${(gTop + 0.9).toFixed(2)} C23.5 ${(gTop + 1.3).toFixed(2)} 25.7 ${(gTop + 1.7).toFixed(2)} 27.1 ${(gTop + 1.1).toFixed(2)} C26.4 ${(gTop - 0.4).toFixed(2)} 23.9 ${(gTop - 1.1).toFixed(2)} 22 ${(gTop + 0.2).toFixed(2)} Z" fill="${flF}" stroke="${acc.flairShadow}" stroke-linejoin="round" stroke-width="0.48"/><path d="M17.5 ${(chin - 2.2).toFixed(2)} Q22 ${(chin - 0.3).toFixed(2)} 26.5 ${(chin - 2.2).toFixed(2)} C26.8 ${(chin + 1.1).toFixed(2)} 24.7 ${(chin + 3.2).toFixed(2)} 22 ${(chin + 3.6).toFixed(2)} C19.3 ${(chin + 3.2).toFixed(2)} 17.2 ${(chin + 1.1).toFixed(2)} 17.5 ${(chin - 2.2).toFixed(2)} Z" fill="${flF}" stroke="${acc.flairShadow}" stroke-linejoin="round" stroke-width="0.52"/><path d="M19.6 ${(chin - 0.3).toFixed(2)} Q21.6 ${(chin + 1.8).toFixed(2)} 22.8 ${(chin + 1.6).toFixed(2)}" fill="none" opacity="0.46" stroke="${acc.flairLit}" stroke-linecap="round" stroke-width="0.85"/>`
-  } else if (cfg.flair === 'long-beard') {
+  } else if (cfg.flair === 'beard') {
     const bw = side * 0.74
     const topY = Math.min(chin - 5.0, Math.max(cheekY - 0.2, eyeY + 3.8))
     const tipY = chin + 8.2
