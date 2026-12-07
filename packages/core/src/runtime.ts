@@ -28,6 +28,7 @@ export interface BotlingPoseState {
   ay: number
   blink: number
   shy?: boolean
+  startled?: boolean
   asleep?: boolean
 }
 
@@ -66,6 +67,8 @@ export function applyBotlingPose(svg: SVGSVGElement, st: BotlingPoseState, t: nu
   if (st.asleep) {
     activeMood = 'sleepy'
     moodStr = 1
+  } else if (st.startled) {
+    activeMood = 'alert'
   } else if (mood === 'none') {
     activeMood = 'none'
     moodStr = 0
@@ -141,61 +144,33 @@ export function applyBotlingPose(svg: SVGSVGElement, st: BotlingPoseState, t: nu
     r.setAttribute('opacity', String(op))
   }
 
-  const eyeOpL = useHappyArcs || useStars ? 0 : 1
-  const eyeOpR = useHappyArcs || useStars || winkRight ? 0 : 1
-  const eyeG = svg.querySelector('[data-eye]')
-  if (eyeG) eyeG.setAttribute('opacity', useHappyArcs || useStars ? '0' : '1')
+  const hideEyes = useHappyArcs || useStars
+  svg.querySelector('[data-eye]')?.setAttribute('opacity', hideEyes ? '0' : '1')
+  svg.querySelector('[data-star]')?.setAttribute('opacity', useStars ? '1' : '0')
 
-  setR('[data-rl]', elPos.cx, elPos.cy + 0.35, lw, lh, eyeOpL)
-  setR('[data-rr]', erPos.cx, erPos.cy + 0.35, rw, rh, eyeOpR)
-  setR('[data-el]', elPos.cx, elPos.cy, lw, lh, eyeOpL)
-  setR('[data-er]', erPos.cx, erPos.cy, rw, rh, eyeOpR)
-
-  const hlOpL = eyeOpL && blink > 0.45 ? 1 : 0
-  const hlOpR = eyeOpR && blink > 0.45 ? 1 : 0
-  const setH = (sel: string, cx: number, cy: number, w: number, h: number, op: number) => {
-    const c = svg.querySelector(sel)
-    if (!c) return
-    c.setAttribute('cx', (cx - w * 0.2).toFixed(2))
-    c.setAttribute('cy', (cy - h * 0.24).toFixed(2))
-    c.setAttribute('opacity', String(op))
-  }
-  setH('[data-hl]', elPos.cx, elPos.cy, lw, lh, hlOpL)
-  setH('[data-hr]', erPos.cx, erPos.cy, rw, rh, hlOpR)
-
-  const isAnime = esh === 'anime'
-  const h2l = svg.querySelector('[data-hl2]')
-  const h2r = svg.querySelector('[data-hr2]')
-  if (h2l) {
-    h2l.setAttribute('cx', (elPos.cx + lw * 0.22).toFixed(2))
-    h2l.setAttribute('cy', (elPos.cy + lh * 0.2).toFixed(2))
-    h2l.setAttribute('opacity', isAnime && hlOpL ? '0.82' : '0')
-  }
-  if (h2r) {
-    h2r.setAttribute('cx', (erPos.cx + rw * 0.22).toFixed(2))
-    h2r.setAttribute('cy', (erPos.cy + rh * 0.2).toFixed(2))
-    h2r.setAttribute('opacity', isAnime && hlOpR ? '0.82' : '0')
-  }
-
-  const arcL = svg.querySelector('[data-arcl]')
-  const arcR = svg.querySelector('[data-arcr]')
-  if (arcL) {
-    arcL.setAttribute('d', happyArcPath(elPos.cx, elPos.cy, lw, baseH * elPos.sy))
-    arcL.setAttribute('opacity', useHappyArcs ? '1' : '0')
-  }
-  if (arcR) {
-    arcR.setAttribute('d', happyArcPath(erPos.cx, erPos.cy, rw, baseH * erPos.sy))
-    arcR.setAttribute('opacity', useHappyArcs || winkRight ? '1' : '0')
-  }
-
-  const starG = svg.querySelector('[data-star]')
-  if (starG) {
-    starG.setAttribute('opacity', useStars ? '1' : '0')
+  function updateEye(side: 'l' | 'r', pos: typeof elPos, w: number, h: number) {
+    const wink = side === 'r' && winkRight
+    const visible = hideEyes || wink ? 0 : 1
+    setR(`[data-r${side}]`, pos.cx, pos.cy + 0.35, w, h, visible)
+    setR(`[data-e${side}]`, pos.cx, pos.cy, w, h, visible)
+    const shine = visible && blink > 0.45
+    const highlight = svg.querySelector(`[data-h${side}]`)
+    highlight?.setAttribute('cx', (pos.cx - w * 0.2).toFixed(2))
+    highlight?.setAttribute('cy', (pos.cy - h * 0.24).toFixed(2))
+    highlight?.setAttribute('opacity', shine ? '1' : '0')
+    const second = svg.querySelector(`[data-h${side}2]`)
+    second?.setAttribute('cx', (pos.cx + w * 0.22).toFixed(2))
+    second?.setAttribute('cy', (pos.cy + h * 0.2).toFixed(2))
+    second?.setAttribute('opacity', esh === 'anime' && shine ? '0.82' : '0')
+    const arc = svg.querySelector(`[data-arc${side}]`)
+    arc?.setAttribute('d', happyArcPath(pos.cx, pos.cy, w, baseH * pos.sy))
+    arc?.setAttribute('opacity', useHappyArcs || wink ? '1' : '0')
     if (useStars) {
-      svg.querySelector('[data-starl]')?.setAttribute('d', starEyePath(elPos.cx, elPos.cy, lw * 0.66, Math.max(1.2, lh * 0.62)))
-      svg.querySelector('[data-starr]')?.setAttribute('d', starEyePath(erPos.cx, erPos.cy, rw * 0.66, Math.max(1.2, rh * 0.62)))
+      svg.querySelector(`[data-star${side}]`)?.setAttribute('d', starEyePath(pos.cx, pos.cy, w * 0.66, Math.max(1.2, h * 0.62)))
     }
   }
+  updateEye('l', elPos, lw, lh)
+  updateEye('r', erPos, rw, rh)
 
   const busy = mood === 'think' || mood === 'work'
   const spd = mood === 'work' ? 5.6 : 3.6
@@ -250,8 +225,15 @@ function onVisibilityChange() {
   const wasHidden = docHidden
   docHidden = document.hidden
   if (wasHidden && !docHidden) {
-    // Keep a brief drowsy wake-up window visible on the first frames after tab return
+    // Let the returning tab show a brief alert expression.
     wakeUntilMs = performance.now() + 550
+  }
+  for (const { svg, opts, state } of entries) {
+    if (opts.sleepOnTabBlur) {
+      state.asleep = docHidden
+      state.startled = !docHidden
+      applyBotlingPose(svg, state, performance.now() / 1000)
+    }
   }
 }
 
@@ -321,7 +303,8 @@ function stepAll(now: number) {
     state.ay += (ty - state.ay) * k
     state.blink = blinkOpenness(t, phase)
     state.shy = opts.getShy?.() ?? false
-    state.asleep = Boolean(opts.sleepOnTabBlur && (docHidden || now < wakeUntilMs))
+    state.asleep = Boolean(opts.sleepOnTabBlur && docHidden)
+    state.startled = Boolean(opts.sleepOnTabBlur && !docHidden && now < wakeUntilMs)
     applyBotlingPose(svg, state, t)
   }
 

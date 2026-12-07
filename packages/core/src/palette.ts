@@ -228,6 +228,10 @@ export function buildBotlingPalette(color: string, finish: BotlingFinish = 'clay
   }
 }
 
+export function isFacialHair(flair: string): boolean {
+  return ['mustache', 'beard', 'long-beard', 'sideburns', 'goatee'].includes(flair)
+}
+
 export function isHairTopper(topper: string): boolean {
   return (BOTLING_HAIR_TOPPERS as readonly string[]).includes(topper)
 }

@@ -818,3 +818,16 @@
   padding-top: 10px;
   border-top: 1px solid var(--bs-border);
 }
+
+.bs-wisdom {
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 4px 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.bs-wisdom[aria-pressed="true"] { background: #d4dae1; color: #26303b; }
+.bs-wisdom:disabled { opacity: .4; cursor: default; }

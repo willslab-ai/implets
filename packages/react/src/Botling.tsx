@@ -96,6 +96,7 @@ export function Botling({
     [canonicalKey, size, mood, animated, phase, lightX, lightY, idPrefix, title]
   )
 
+  const innerHtml = useMemo(() => ({ __html: svgMarkup }), [svgMarkup])
   useIsomorphicLayoutEffect(() => {
     const host = hostRef.current
     if (!host) return
@@ -135,7 +136,7 @@ export function Botling({
         verticalAlign: 'middle',
         ...style
       }}
-      dangerouslySetInnerHTML={{ __html: svgMarkup }}
+      dangerouslySetInnerHTML={innerHtml}
     />
   )
 }

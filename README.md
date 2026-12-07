@@ -7,11 +7,11 @@
 <h1 align="center">Botlings</h1>
 
 <p align="center">
-  <strong>Universal, framework-agnostic 3D SVG avatars — zero WebGL, zero canvas, ~21 kB gzipped core.</strong>
+  <strong>Universal, framework-agnostic 3D SVG avatars — zero WebGL, zero canvas, ~22 kB gzipped core.</strong>
 </p>
 
 <p align="center">
-  <a href="https://willslab.ai/botlings/"><strong>Launch Botlings Studio ↗</strong></a>
+  <a href="https://willslab.ai/botlings/"><strong>Open Botlings ↗</strong></a>
   &nbsp;&middot;&nbsp;
   <a href="https://www.npmjs.com/package/@botlings/core">npm <code>@botlings/core</code></a>
   &nbsp;&middot;&nbsp;
@@ -22,7 +22,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/version-0.1.0-2563eb?style=flat-square" alt="v0.1.0" />
-  <img src="https://img.shields.io/badge/core-~21_kB_gzip-0e1420?style=flat-square&labelColor=1e293b" alt="~21 kB gzipped" />
+  <img src="https://img.shields.io/badge/core-~22_kB_gzip-0e1420?style=flat-square&labelColor=1e293b" alt="~22 kB gzipped" />
   <img src="https://img.shields.io/badge/WebGL-0-0e1420?style=flat-square&labelColor=1e293b" alt="Zero WebGL" />
   <img src="https://img.shields.io/badge/license-MIT-0e1420?style=flat-square&labelColor=1e293b" alt="MIT License" />
 </p>
@@ -49,8 +49,8 @@ Switch expressions with a single prop (`idle`, `happy`, `think`, `work`, `sleepy
 |---|---|---|
 | **Websites & Web Apps** | `<Botling />` or `<botling-face>` | Eye-tracking mascot for portfolios, onboarding cards, help buttons, or empty states |
 | **Custom & Open-Source AI UIs** | React / Web Component + `mood` prop | Give custom chatbots, dashboards, or open-source UIs live `Thinking`, `Working`, and `Happy` states |
-| **GitHub READMEs, Docs & Slides** | Download SVG from [Botlings Studio](https://willslab.ai/botlings/) | Crisp ~8 kB standalone vector graphic that scales infinitely |
-| **Discord, Slack, X & Profiles** | Download 512×512 PNG from [Botlings Studio](https://willslab.ai/botlings/) | Clean transparent avatar anywhere that only accepts static images |
+| **GitHub READMEs, Docs & Slides** | Download SVG from [Botlings](https://willslab.ai/botlings/) | Crisp ~8 kB standalone vector graphic that scales infinitely |
+| **Discord, Slack, X & Profiles** | Download 512×512 PNG from [Botlings](https://willslab.ai/botlings/) | Clean transparent avatar anywhere that only accepts static images |
 
 ---
 

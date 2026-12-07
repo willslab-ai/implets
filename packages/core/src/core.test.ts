@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import {
   BOTLING_FLAIRS,
+  BOTLING_HAIR_TOPPERS,
   BOTLING_GLASSES,
   BOTLING_NECKS,
   BOTLING_TOPPERS,
@@ -51,16 +52,16 @@ describe('@botlings/core DNA codec', () => {
     expect(parsed?.eyeSize).toBe(1.72)
   })
 
-  it('round-trips glasses lens tint (clear vs sun), stubble, and legacy long-beard alias', () => {
+  it('round-trips glasses lens tint (clear vs sun) and canonical facial hair', () => {
     const sunRound = encodeBotlingDna({ glasses: 'round', glassesTint: 'sun', flair: 'stubble' })
     expect(sunRound).toContain('gt=sun')
-    expect(sunRound).toContain('f=stubble')
+    expect(sunRound).toContain('f=beard')
     const parsedSun = parseBotlingDna(sunRound)
     expect(parsedSun?.glassesTint).toBe('sun')
-    expect(parsedSun?.flair).toBe('stubble')
+    expect(parsedSun?.flair).toBe('beard')
     const svgSun = renderBotlingSvg(sunRound, { idPrefix: 'sunr' })
     expect(svgSun).toContain('fill="url(#ln-sunr)"')
-    expect(svgSun).toContain('r="0.48"')
+    expect(svgSun.split('data-layer="flair"')[1].split('data-layer="eyes"')[0]).not.toContain('<circle')
 
     const clearWayfarer = encodeBotlingDna({ glasses: 'shades', glassesTint: 'clear' })
     expect(clearWayfarer).toContain('gt=clear')
@@ -68,7 +69,28 @@ describe('@botlings/core DNA codec', () => {
     expect(svgClear).toContain('fill="rgba(255,255,255,0.16)"')
 
     const legacyBeard = parseBotlingDna('v1:pebble:clay:f=long-beard,c=8b5cf6')
-    expect(legacyBeard?.flair).toBe('beard')
+    expect(legacyBeard?.flair).toBe('long-beard')
+    expect(parseBotlingDna('v1:pebble:clay:f=stubble')?.flair).toBe('beard')
+  })
+
+  it('preserves independent Wisdom settings through DNA, stage and thumbnails', () => {
+    for (const topperWisdom of [false, true]) for (const flairWisdom of [false, true]) {
+      const config = { topper: 'side-part', flair: 'beard', topperWisdom, flairWisdom }
+      const dna = encodeBotlingDna(config)
+      expect(parseBotlingDna(dna)).toMatchObject(config)
+      expect(dna.includes('hw=1')).toBe(topperWisdom)
+      expect(dna.includes('fw=1')).toBe(flairWisdom)
+    }
+    for (const topper of BOTLING_HAIR_TOPPERS) {
+      const thumb = renderAccessoryThumbSvg('topper', topper, { topperWisdom: true }, 32, 'spec')
+      expect(thumb).toContain('fill="url(#hw-spec)"')
+      expect(thumb).toContain('stroke="#dee1df"')
+    }
+    for (const flair of ['beard', 'long-beard', 'goatee', 'mustache', 'sideburns']) {
+      expect(renderBotlingSvg({ flair, flairWisdom: true }, { idPrefix: 'spec' })).toContain('fill="url(#fw-spec)"')
+    }
+    expect(renderBotlingSvg({ topper: 'cap', flair: 'blush', topperWisdom: true, flairWisdom: true })).not.toContain('<pattern')
+    expect(parseBotlingDna('orb:clay:hw=true,fw=0')).toMatchObject({ topperWisdom: false, flairWisdom: false })
   })
 
   it('parses legacy botling: and bare DNA prefixes', () => {
@@ -144,7 +166,7 @@ describe('@botlings/core SVG renderer & pack registry', () => {
       expect(svg).toContain('data-layer="eyes"')
       expect(svg).not.toContain('NaN')
     }
-    expect(BOTLING_TOPPERS.length).toBe(19)
+    expect(BOTLING_TOPPERS.length).toBe(20)
     expect(BOTLING_GLASSES.length).toBe(5)
     expect(BOTLING_NECKS.length).toBe(7)
     expect(BOTLING_FLAIRS.length).toBe(9)

@@ -94,6 +94,28 @@ describe('@botlings/react', () => {
     })
   })
 
+  it('toggles hair and facial Wisdom separately on the stage and in thumbnails', async () => {
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    const root = createRoot(container)
+    const changes = vi.fn()
+    await act(async () => root.render(<BotlingStudio defaultValue="orb:clay:t=side-part,f=beard" onChange={changes} />))
+    const click = async (label: string) => {
+      const button = [...container.querySelectorAll('button')].find(b => b.textContent?.trim() === label)!
+      await act(async () => button.click())
+    }
+    for (const [tab, key] of [['Head', 'hw'], ['Face', 'fw']]) {
+      await click(tab)
+      await click('Wisdom')
+      expect(changes.mock.lastCall?.[0]).toContain(`${key}=1`)
+      expect(container.querySelector(`.bs-stage pattern[id^="${key}-"]`)).toBeTruthy()
+      expect(container.querySelector(`.bs-tile pattern[id^="${key}-"]`)).toBeTruthy()
+    }
+    await click('Freckles')
+    expect([...container.querySelectorAll('button')].find(b => b.textContent === 'Wisdom')?.disabled).toBe(true)
+    await act(async () => root.unmount())
+  })
+
   it('does not preview option tiles on hover until clicked', async () => {
     const container = document.createElement('div')
     document.body.appendChild(container)

@@ -32,12 +32,13 @@
   - **Default Eye Size:** **Large (`1.48` / `L`)** — centered on the 7-step scale `[0.78, 1, 1.24, 1.48, 1.72, 1.98, 2.22]` (`XS`, `S`, `M`, `L`, `XL`, `2XL`, `Max`).
 - **6 Feelings:** `Lively` (`auto`), `Calm` (`none`), `Happy`, `Wink`, `Curious`, `Sleepy`
 - **5 Studio Audition Moods:** `Idle`, `Think`, `Work`, `Happy`, `Alert`
-- **Head — 19 Items (9 Hair + 10 Hats):**
-  - *Hair (9):* `tuft`, `quiff`, `curly`, `mohawk`, `bob`, `pigtails`, `ponytail`, `bow-hair` (*Hair Bow*), `updo` (*Updo*)
+- **Head — 20 Items (10 Hair + 10 Hats):**
+  - *Hair (10):* `side-part` (*Side Part*), `tuft`, `quiff`, `curly`, `mohawk`, `bob`, `pigtails`, `ponytail`, `bow-hair` (*Hair Bow*), `updo` (*Updo*)
   - *Hats (10):* `beanie`, `beret`, `cowboy`, `cap`, `crown`, `tophat`, `wizard`, `cat-ears`, `sprout`, `halo`
 - **Face — Glasses (5) + Flair (9):**
   - *Glasses (5):* `round`, `shades`, `cat` (*Cat-Eye*), `visor`, `monocle`
   - *Flair (9):* `freckles`, `blush`, `earrings`, `sparkle`, `mustache`, `beard`, `goatee`, `long-beard`, `sideburns`
+  - *Wisdom:* `hw=1` adds silver temple fades and strands to hair. `fw=1` mixes silver strands into facial hair. Legacy `f=stubble` opens as the close-cropped `beard`.
   - *Smart `Auto` Color Rule:* Facial hair (`mustache`, `beard`, `goatee`, `long-beard`, `sideburns`) inherits `topperColor` only when the equipped topper is **Hair** (never a hat); otherwise falls back to `autoHair`.
 - **Neck & Gear — 7 Items:** `bowtie`, `scarf`, `tie`, `headphones`, `bandana`, `pearls`, `star-necklace` (*Star Charm*)
 - **Per-Item Scaling:** Every accessory slot supports 7 steps `[0.6, 0.8, 1, 1.2, 1.4, 1.6, 1.8]` (`60%` … `180%`, default `100%`). Bilateral cheek/ear items (`sideburns`, `earrings`) scale individually around each left/right anchor.

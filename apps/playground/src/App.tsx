@@ -3,14 +3,13 @@ import { Download, Layers, Link2, Sun } from 'lucide-react'
 import { Botling, BotlingStudio } from '@botlings/react'
 import {
   type BotlingMood,
-  CUTE_BOTLING_NAMES,
   botlingFromSeed,
   encodeBotlingDna,
   parseBotlingDna,
   renderBotlingSvg
 } from '@botlings/core'
 
-const GALLERY_SEEDS = CUTE_BOTLING_NAMES.slice(0, 24)
+import { AdoptionWall, HandleLookup, LoginBuddy, normalizeHandle } from './Demos'
 const DEFAULT_PLAYGROUND_DNA =
   'v1:pebble:clay:es=round,t=bow-hair,tc=espresso,g=cat,gc=rose,n=pearls,f=earrings,c=8b5cf6'
 
@@ -46,11 +45,13 @@ async function downloadPngFromSvg(svgMarkup: string, filename: string, size = 51
 }
 
 export function App() {
+  const [initialHandle] = useState(() => normalizeHandle(new URLSearchParams(location.search).get('u') ?? ''))
   const initialDna = useMemo(() => {
     const params = new URLSearchParams(window.location.search)
     const parsed = parseBotlingDna(params.get('dna'))
-    return parsed ? encodeBotlingDna(parsed) : DEFAULT_PLAYGROUND_DNA
-  }, [])
+    if (parsed) return encodeBotlingDna(parsed)
+    return initialHandle ? encodeBotlingDna(botlingFromSeed(initialHandle)) : DEFAULT_PLAYGROUND_DNA
+  }, [initialHandle])
 
   const [dna, setDna] = useState(initialDna)
   const canonicalDna = useMemo(() => {
@@ -78,16 +79,6 @@ export function App() {
     const kb = (new Blob([svg]).size / 1024).toFixed(1)
     return { nodes, kb }
   }, [canonicalDna])
-
-  const gallery = useMemo(
-    () =>
-      GALLERY_SEEDS.map((name, i) => ({
-        name,
-        dna: encodeBotlingDna(botlingFromSeed(name)),
-        delayMs: ((i % 8) + Math.floor(i / 8)) * 38
-      })),
-    []
-  )
 
   const flash = (msg: string) => {
     setCopiedMsg(msg)
@@ -119,17 +110,18 @@ export function App() {
       <header className="pg-nav">
         <div className="pg-brand">
           <Botling dna={canonicalDna} size={36} mood="idle" />
-          <span className="pg-brand-title">Botlings Studio</span>
+          <span className="pg-brand-title">Botlings</span>
           <span className="pg-badge">v0.1 · pure SVG · 0 WebGL</span>
         </div>
         <nav className="pg-nav-links">
           <a href="#use-cases">Use Cases</a>
-          <a href="#gallery">Gallery</a>
+          <a href="#gallery">Adopt</a>
           <a href="#moods">Moods</a>
           <a href="#embed">Embed</a>
         </nav>
       </header>
 
+      <section id="builder" aria-label="Botling builder">
       <BotlingStudio
         value={canonicalDna}
         onChange={nextDna => setDna(nextDna)}
@@ -212,6 +204,7 @@ export function App() {
           </div>
         }
       />
+      </section>
 
       <section id="use-cases" className="pg-section">
         <div className="pg-sec-head">
@@ -313,33 +306,14 @@ export function App() {
         </div>
       </section>
 
-      <section id="gallery" className="pg-section">
-        <div className="pg-sec-head">
-          <div>
-            <h2 className="pg-sec-title">Botling Gallery</h2>
-            <p className="pg-sec-sub">
-              Example characters generated from seed names — move your cursor or tap around to see
-              them look your way. Tap any Botling to load it into the Studio above.
-            </p>
-          </div>
-        </div>
-        <div className="pg-crowd-grid">
-          {gallery.map(item => (
-            <button
-              key={item.name}
-              type="button"
-              className="pg-crowd-cell"
-              onClick={() => {
-                setDna(item.dna)
-                window.scrollTo({ top: 0, behavior: 'smooth' })
-              }}
-            >
-              <Botling dna={item.dna} size={56} waveDelayMs={item.delayMs} />
-              <span>{item.name}</span>
-            </button>
-          ))}
-        </div>
-      </section>
+      <div className="pg-two-col">
+        <HandleLookup initialHandle={initialHandle} onEdit={next => {
+          setDna(next)
+          document.getElementById('builder')?.scrollIntoView({ behavior: 'smooth' })
+        }} />
+        <LoginBuddy dna={canonicalDna} />
+      </div>
+      <AdoptionWall onAdopt={setDna} />
 
       <div className="pg-two-col">
         <section id="moods" className="pg-section">

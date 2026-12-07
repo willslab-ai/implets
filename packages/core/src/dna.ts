@@ -40,7 +40,7 @@ function isAllowedSlotToken(val: unknown, baseSet: Set<string>): val is string {
 }
 
 function normalizeFlairToken(val: unknown): string {
-  if (val === 'long-beard') return 'beard'
+  if (val === 'stubble') return 'beard'
   return isAllowedSlotToken(val, FLAIR_SET) ? val : ''
 }
 
@@ -76,6 +76,7 @@ export function sanitizeBotlingConfig(input?: Partial<BotlingConfig> | null): Bo
     eyeShape,
     feeling,
     topper: isAllowedSlotToken(raw.topper, TOPPER_SET) ? raw.topper : '',
+    topperWisdom: raw.topperWisdom === true,
     topperColor: typeof raw.topperColor === 'string' ? canonicalItemColor(raw.topperColor) : 'auto',
     topperScale: snapStep(raw.topperScale, BOTLING_ITEM_SCALE_STEPS, BOTLING_ITEM_SCALE_DEFAULT),
     glasses: isAllowedSlotToken(raw.glasses, GLASSES_SET) ? raw.glasses : '',
@@ -89,6 +90,7 @@ export function sanitizeBotlingConfig(input?: Partial<BotlingConfig> | null): Bo
     neckColor: typeof raw.neckColor === 'string' ? canonicalItemColor(raw.neckColor) : 'auto',
     neckScale: snapStep(raw.neckScale, BOTLING_ITEM_SCALE_STEPS, BOTLING_ITEM_SCALE_DEFAULT),
     flair: normalizeFlairToken(raw.flair),
+    flairWisdom: raw.flairWisdom === true,
     flairColor: typeof raw.flairColor === 'string' ? canonicalItemColor(raw.flairColor) : 'auto',
     flairScale: snapStep(raw.flairScale, BOTLING_ITEM_SCALE_STEPS, BOTLING_ITEM_SCALE_DEFAULT)
   }
@@ -109,26 +111,17 @@ export function encodeBotlingDna(cfg: Partial<BotlingConfig>, opts: { versionPre
   if (full.eyeShape !== 'pill') parts.push(`es=${full.eyeShape}`)
   if (full.feeling !== 'auto') parts.push(`em=${full.feeling}`)
 
-  if (full.topper) {
-    parts.push(`t=${full.topper}`)
-    if (full.topperColor !== 'auto') parts.push(`tc=${full.topperColor}`)
-    if (full.topperScale !== BOTLING_ITEM_SCALE_DEFAULT) parts.push(`ts=${full.topperScale}`)
-  }
-  if (full.glasses) {
-    parts.push(`g=${full.glasses}`)
-    if (full.glassesColor !== 'auto') parts.push(`gc=${full.glassesColor}`)
-    if (full.glassesScale !== BOTLING_ITEM_SCALE_DEFAULT) parts.push(`gs=${full.glassesScale}`)
-    if (full.glassesTint !== 'auto') parts.push(`gt=${full.glassesTint}`)
-  }
-  if (full.neck) {
-    parts.push(`n=${full.neck}`)
-    if (full.neckColor !== 'auto') parts.push(`nc=${full.neckColor}`)
-    if (full.neckScale !== BOTLING_ITEM_SCALE_DEFAULT) parts.push(`ns=${full.neckScale}`)
-  }
-  if (full.flair) {
-    parts.push(`f=${full.flair}`)
-    if (full.flairColor !== 'auto') parts.push(`fc=${full.flairColor}`)
-    if (full.flairScale !== BOTLING_ITEM_SCALE_DEFAULT) parts.push(`fs=${full.flairScale}`)
+  if (full.topperWisdom) parts.push('hw=1')
+  if (full.flairWisdom) parts.push('fw=1')
+  const slots = [['topper', 't'], ['glasses', 'g'], ['neck', 'n'], ['flair', 'f']] as const
+  for (const [slot, key] of slots) {
+    if (!full[slot]) continue
+    parts.push(`${key}=${full[slot]}`)
+    const color = full[`${slot}Color`]
+    const scale = full[`${slot}Scale`]
+    if (color !== 'auto') parts.push(`${key}c=${color}`)
+    if (scale !== BOTLING_ITEM_SCALE_DEFAULT) parts.push(`${key}s=${scale}`)
+    if (slot === 'glasses' && full.glassesTint !== 'auto') parts.push(`gt=${full.glassesTint}`)
   }
 
   parts.push(`c=${full.color.slice(1)}`)
@@ -159,11 +152,9 @@ export function parseBotlingDna(raw: string | null | undefined): BotlingConfig |
       const val = kv.slice(eq + 1)
       if (!val) continue
       switch (k) {
-        case 'e': {
-          const n = Number(val)
-          if (Number.isFinite(n)) out.eyeSize = BOTLING_EYE_SIZE_STEPS[nearestStepIndex(n, BOTLING_EYE_SIZE_STEPS)]
+        case 'e':
+          out.eyeSize = snapStep(val, BOTLING_EYE_SIZE_STEPS, out.eyeSize)
           break
-        }
         case 'es':
           if (EYE_SHAPE_SET.has(val)) out.eyeShape = val as BotlingEyeShape
           break
@@ -175,28 +166,30 @@ export function parseBotlingDna(raw: string | null | undefined): BotlingConfig |
           if (hex) out.color = hex
           break
         }
+        case 'hw':
+          out.topperWisdom = val === '1'
+          break
+        case 'fw':
+          out.flairWisdom = val === '1'
+          break
         case 't':
           if (isAllowedSlotToken(val, TOPPER_SET)) out.topper = val
           break
         case 'tc':
           out.topperColor = canonicalItemColor(val)
           break
-        case 'ts': {
-          const n = Number(val)
-          if (Number.isFinite(n)) out.topperScale = BOTLING_ITEM_SCALE_STEPS[nearestStepIndex(n, BOTLING_ITEM_SCALE_STEPS)]
+        case 'ts':
+          out.topperScale = snapStep(val, BOTLING_ITEM_SCALE_STEPS, out.topperScale)
           break
-        }
         case 'g':
           if (isAllowedSlotToken(val, GLASSES_SET)) out.glasses = val
           break
         case 'gc':
           out.glassesColor = canonicalItemColor(val)
           break
-        case 'gs': {
-          const n = Number(val)
-          if (Number.isFinite(n)) out.glassesScale = BOTLING_ITEM_SCALE_STEPS[nearestStepIndex(n, BOTLING_ITEM_SCALE_STEPS)]
+        case 'gs':
+          out.glassesScale = snapStep(val, BOTLING_ITEM_SCALE_STEPS, out.glassesScale)
           break
-        }
         case 'gt':
           if (GLASSES_TINT_SET.has(val)) out.glassesTint = val as BotlingGlassesTint
           break
@@ -206,11 +199,9 @@ export function parseBotlingDna(raw: string | null | undefined): BotlingConfig |
         case 'nc':
           out.neckColor = canonicalItemColor(val)
           break
-        case 'ns': {
-          const n = Number(val)
-          if (Number.isFinite(n)) out.neckScale = BOTLING_ITEM_SCALE_STEPS[nearestStepIndex(n, BOTLING_ITEM_SCALE_STEPS)]
+        case 'ns':
+          out.neckScale = snapStep(val, BOTLING_ITEM_SCALE_STEPS, out.neckScale)
           break
-        }
         case 'f': {
           const flair = normalizeFlairToken(val)
           if (flair) out.flair = flair
@@ -219,11 +210,9 @@ export function parseBotlingDna(raw: string | null | undefined): BotlingConfig |
         case 'fc':
           out.flairColor = canonicalItemColor(val)
           break
-        case 'fs': {
-          const n = Number(val)
-          if (Number.isFinite(n)) out.flairScale = BOTLING_ITEM_SCALE_STEPS[nearestStepIndex(n, BOTLING_ITEM_SCALE_STEPS)]
+        case 'fs':
+          out.flairScale = snapStep(val, BOTLING_ITEM_SCALE_STEPS, out.flairScale)
           break
-        }
       }
     }
   }

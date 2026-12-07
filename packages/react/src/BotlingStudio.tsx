@@ -38,6 +38,8 @@ import {
   parseCssColor,
   relativeLuminance,
   renderAccessoryThumbSvg,
+  isHairTopper,
+  isFacialHair,
   renderBotlingSvg,
   renderEyeGlyphSvg,
   type BotlingConfig,
@@ -550,6 +552,8 @@ export function BotlingStudio({
   const renderSlotHeader = (slot: BotlingSlot, title: string, activeLabel: string, extraControl?: ReactNode) => {
     const equipped = Boolean(config[slot])
     const scaleKey = `${slot}Scale` as const
+    const wisdomKey = slot === 'topper' ? 'topperWisdom' : slot === 'flair' ? 'flairWisdom' : null
+    const hasHair = slot === 'topper' ? isHairTopper(config.topper) : isFacialHair(config.flair)
     return (
       <div className="bs-slot-hdr">
         <div className="bs-slot-title-wrap">
@@ -559,6 +563,16 @@ export function BotlingStudio({
         <div className={`bs-slot-controls${equipped ? '' : ' disabled'}`}>
           {extraControl}
           {renderColorControl(slot, !equipped, true)}
+          {wisdomKey && (
+            <button type="button" className="bs-wisdom" disabled={!hasHair}
+              aria-pressed={hasHair && config[wisdomKey]}
+              onClick={() => {
+                pushUndo()
+                updateConfig(prev => ({ ...prev, [wisdomKey]: !prev[wisdomKey] }))
+              }}>
+              Wisdom
+            </button>
+          )}
           <SizeSlider
             steps={BOTLING_ITEM_SCALE_STEPS}
             value={config[scaleKey]}
@@ -610,13 +624,16 @@ export function BotlingStudio({
   const slotThumbCfg = useMemo(
     () => ({
       color: config.color,
+      topper: config.topper,
       topperColor: config.topperColor,
+      topperWisdom: config.topperWisdom,
+      flairWisdom: config.flairWisdom,
       glassesColor: config.glassesColor,
       glassesTint: config.glassesTint,
       neckColor: config.neckColor,
       flairColor: config.flairColor
     }),
-    [config.color, config.topperColor, config.glassesColor, config.glassesTint, config.neckColor, config.flairColor]
+    [config.color, config.topper, config.topperWisdom, config.flairWisdom, config.topperColor, config.glassesColor, config.glassesTint, config.neckColor, config.flairColor]
   )
 
   return (
