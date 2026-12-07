@@ -17,9 +17,50 @@
       0%, 44%, 49%, 100% { transform: scaleY(1); }
       46.5% { transform: scaleY(0.08); }
     }
+    @keyframes glanceA {
+      0%, 14%, 100% { transform: translate(0px, 0px); }
+      22%, 38% { transform: translate(2.1px, -0.5px); }
+      48%, 62% { transform: translate(-2.0px, 0.4px); }
+      72%, 86% { transform: translate(0.9px, -1.0px); }
+    }
+    @keyframes glanceB {
+      0%, 16%, 100% { transform: translate(0px, 0px); }
+      26%, 44% { transform: translate(-2.2px, -0.4px); }
+      54%, 70% { transform: translate(1.9px, 0.5px); }
+      80%, 90% { transform: translate(-0.8px, -0.9px); }
+    }
+    @keyframes glanceC {
+      0%, 12%, 100% { transform: translate(0px, 0px); }
+      20%, 36% { transform: translate(1.5px, 0.7px); }
+      46%, 66% { transform: translate(-1.8px, -0.7px); }
+      76%, 88% { transform: translate(1.6px, -0.4px); }
+    }
+    @keyframes headTilt {
+      0%, 100% { transform: rotate(0deg); }
+      28% { transform: rotate(-2.2deg); }
+      64% { transform: rotate(2.1deg); }
+    }
     .bot-bob {
       animation: botBob 3.2s ease-in-out infinite;
       animation-delay: var(--bob-delay, 0s);
+    }
+    [data-h] {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: headTilt 7.8s ease-in-out infinite;
+      animation-delay: var(--glance-delay, 0s);
+    }
+    .glance-0 [data-face] {
+      animation: glanceA 7.4s ease-in-out infinite;
+      animation-delay: var(--glance-delay, 0s);
+    }
+    .glance-1 [data-face] {
+      animation: glanceB 8.6s ease-in-out infinite;
+      animation-delay: var(--glance-delay, 0s);
+    }
+    .glance-2 [data-face] {
+      animation: glanceC 6.8s ease-in-out infinite;
+      animation-delay: var(--glance-delay, 0s);
     }
     [data-eye] {
       transform-box: fill-box;
@@ -37,11 +78,11 @@
   <circle cx="22" cy="24" r="4" fill="#3b82f6" />
   <text x="34" y="28" fill="#eef2ff" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700" letter-spacing="0.08em">BOTLINGS</text>
   <text x="114" y="28" fill="#60a5fa" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" letter-spacing="0.06em">PURE 3D SVG · 0 WEBGL · ~21 KB CORE</text>
-  <text x="938" y="28" text-anchor="end" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" letter-spacing="0.06em">WILLSLAB.AI/BOTLINGS</text>
+  <text x="938" y="28" text-anchor="end" fill="#60a5fa" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" letter-spacing="0.06em">CLICK TO PLAY IN LIVE STUDIO ↗</text>
   <line x1="16" y1="44" x2="944" y2="44" stroke="#1e293b" stroke-width="1" />
 
   
-  <g style="--bob-delay:0s;--blink-delay:0.4s">
+  <g class="glance-0" style="--bob-delay:0s;--blink-delay:0.4s;--glance-delay:0.00s">
     
     
   <g class="bot-wrap bot-0" transform="translate(46 88)">
@@ -54,7 +95,7 @@
     <text x="92" y="232" text-anchor="middle" fill="#8499b5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="500" letter-spacing="0.06em">MOCHI</text>
   </g>
 
-  <g style="--bob-delay:-0.8s;--blink-delay:1.9s">
+  <g class="glance-1" style="--bob-delay:-0.8s;--blink-delay:1.9s;--glance-delay:-1.15s">
     
     
   <g class="bot-wrap bot-1" transform="translate(175 88)">
@@ -67,7 +108,7 @@
     <text x="221" y="232" text-anchor="middle" fill="#8499b5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="500" letter-spacing="0.06em">PIXEL</text>
   </g>
 
-  <g style="--bob-delay:-1.5s;--blink-delay:3.1s">
+  <g class="glance-2" style="--bob-delay:-1.5s;--blink-delay:3.1s;--glance-delay:-2.30s">
     
     
   <g class="bot-wrap bot-2" transform="translate(304 88)">
@@ -80,20 +121,20 @@
     <text x="350" y="232" text-anchor="middle" fill="#8499b5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="500" letter-spacing="0.06em">SUNNY</text>
   </g>
 
-  <g style="--bob-delay:-0.3s;--blink-delay:1.2s">
+  <g class="glance-0" style="--bob-delay:-0.3s;--blink-delay:1.2s;--glance-delay:-3.45s">
     <circle cx="479" cy="136" r="64" fill="url(#cobalt-glow)" />
     
   <g class="bot-wrap bot-3" transform="translate(421 70)">
     <g class="bot-bob">
       <g transform="scale(1.9333) translate(8 16)">
-        <defs><radialGradient id="bf-hc3" cx="38.8%" cy="35.6%" fx="35.3%" fy="31.1%" r="74%"><stop offset="0%" stop-color="#d3e5f5"/><stop offset="24%" stop-color="#7cbaf0"/><stop offset="62%" stop-color="#2162ef"/><stop offset="89%" stop-color="#082b8e"/><stop offset="100%" stop-color="#0c256b"/></radialGradient><radialGradient id="bs-hc3" cx="34%" cy="23%" r="48%"><stop offset="0%" stop-color="#fff" stop-opacity="0.68"/><stop offset="46%" stop-color="#fff" stop-opacity="0.163"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="br-hc3" x1="16%" y1="10%" x2="84%" y2="94%"><stop offset="0%" stop-color="#fff" stop-opacity="0.34"/><stop offset="48%" stop-color="#fff" stop-opacity="0"/><stop offset="100%" stop-color="#9e9fe2" stop-opacity="0.42"/></linearGradient><radialGradient id="hr-hc3" cx="36%" cy="24%" r="76%"><stop offset="0%" stop-color="#79503c"/><stop offset="52%" stop-color="#3d271c"/><stop offset="100%" stop-color="#0e0906"/></radialGradient><linearGradient id="ht-hc3" x1="14%" y1="8%" x2="86%" y2="92%"><stop offset="0%" stop-color="#e79374"/><stop offset="54%" stop-color="#e3521c"/><stop offset="100%" stop-color="#94330f"/></linearGradient><linearGradient id="gl-hc3" x1="14%" y1="8%" x2="86%" y2="92%"><stop offset="0%" stop-color="#e79374"/><stop offset="54%" stop-color="#e3521c"/><stop offset="100%" stop-color="#94330f"/></linearGradient><linearGradient id="nk-hc3" x1="14%" y1="8%" x2="86%" y2="92%"><stop offset="0%" stop-color="#e79374"/><stop offset="54%" stop-color="#e3521c"/><stop offset="100%" stop-color="#94330f"/></linearGradient><radialGradient id="fl-hc3" cx="36%" cy="24%" r="76%"><stop offset="0%" stop-color="#79503c"/><stop offset="52%" stop-color="#3d271c"/><stop offset="100%" stop-color="#0e0906"/></radialGradient><linearGradient id="gd-hc3" x1="15%" y1="5%" x2="85%" y2="95%"><stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient><radialGradient id="pr-hc3" cx="32%" cy="28%" r="72%"><stop offset="0%" stop-color="#ffffff"/><stop offset="52%" stop-color="#f1f5f9"/><stop offset="100%" stop-color="#cbd5e1"/></radialGradient><linearGradient id="lt-hc3" x1="15%" y1="5%" x2="85%" y2="95%"><stop offset="0%" stop-color="#c98448"/><stop offset="55%" stop-color="#8b4f24"/><stop offset="100%" stop-color="#522b10"/></linearGradient><linearGradient id="ln-hc3" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#334155"/><stop offset="52%" stop-color="#141821"/><stop offset="100%" stop-color="#090c12"/></linearGradient><clipPath id="cp-hc3"><path data-clip="1" d="M22.00 4.20L23.77 4.20L25.57 4.20L27.45 4.23L29.43 4.31L31.51 4.52L33.61 5.02L35.54 5.97L37.03 7.46L37.98 9.39L38.48 11.49L38.69 13.57L38.77 15.55L38.80 17.43L38.80 19.23L38.80 21.00L38.80 22.77L38.80 24.57L38.77 26.45L38.69 28.43L38.48 30.51L37.98 32.61L37.03 34.54L35.54 36.03L33.61 36.98L31.51 37.48L29.43 37.69L27.45 37.77L25.57 37.80L23.77 37.80L22.00 37.80L20.23 37.80L18.43 37.80L16.55 37.77L14.57 37.69L12.49 37.48L10.39 36.98L8.46 36.03L6.97 34.54L6.02 32.61L5.52 30.51L5.31 28.43L5.23 26.45L5.20 24.57L5.20 22.77L5.20 21.00L5.20 19.23L5.20 17.43L5.23 15.55L5.31 13.57L5.52 11.49L6.02 9.39L6.97 7.46L8.46 5.97L10.39 5.02L12.49 4.52L14.57 4.31L16.55 4.23L18.43 4.20L20.23 4.20Z"/></clipPath></defs><ellipse data-layer="shadow" data-sh="1" cx="22" cy="40.6" rx="13" ry="2.2" fill="rgba(8,22,66,0.26)"/><g data-h="1"><g data-layer="back"></g><g data-layer="body"><path data-b="1" d="M22.00 4.20L23.77 4.20L25.57 4.20L27.45 4.23L29.43 4.31L31.51 4.52L33.61 5.02L35.54 5.97L37.03 7.46L37.98 9.39L38.48 11.49L38.69 13.57L38.77 15.55L38.80 17.43L38.80 19.23L38.80 21.00L38.80 22.77L38.80 24.57L38.77 26.45L38.69 28.43L38.48 30.51L37.98 32.61L37.03 34.54L35.54 36.03L33.61 36.98L31.51 37.48L29.43 37.69L27.45 37.77L25.57 37.80L23.77 37.80L22.00 37.80L20.23 37.80L18.43 37.80L16.55 37.77L14.57 37.69L12.49 37.48L10.39 36.98L8.46 36.03L6.97 34.54L6.02 32.61L5.52 30.51L5.31 28.43L5.23 26.45L5.20 24.57L5.20 22.77L5.20 21.00L5.20 19.23L5.20 17.43L5.23 15.55L5.31 13.57L5.52 11.49L6.02 9.39L6.97 7.46L8.46 5.97L10.39 5.02L12.49 4.52L14.57 4.31L16.55 4.23L18.43 4.20L20.23 4.20Z" fill="url(#bf-hc3)" stroke="rgba(15,18,28,0.15)" stroke-width="0.65"/><g clip-path="url(#cp-hc3)" pointer-events="none"><ellipse data-sp="1" cx="17.10" cy="13.80" rx="10.2" ry="6.2" fill="url(#bs-hc3)" transform="rotate(-16 17.10 13.80)"/><path data-rm="1" d="M22.00 4.20L23.77 4.20L25.57 4.20L27.45 4.23L29.43 4.31L31.51 4.52L33.61 5.02L35.54 5.97L37.03 7.46L37.98 9.39L38.48 11.49L38.69 13.57L38.77 15.55L38.80 17.43L38.80 19.23L38.80 21.00L38.80 22.77L38.80 24.57L38.77 26.45L38.69 28.43L38.48 30.51L37.98 32.61L37.03 34.54L35.54 36.03L33.61 36.98L31.51 37.48L29.43 37.69L27.45 37.77L25.57 37.80L23.77 37.80L22.00 37.80L20.23 37.80L18.43 37.80L16.55 37.77L14.57 37.69L12.49 37.48L10.39 36.98L8.46 36.03L6.97 34.54L6.02 32.61L5.52 30.51L5.31 28.43L5.23 26.45L5.20 24.57L5.20 22.77L5.20 21.00L5.20 19.23L5.20 17.43L5.23 15.55L5.31 13.57L5.52 11.49L6.02 9.39L6.97 7.46L8.46 5.97L10.39 5.02L12.49 4.52L14.57 4.31L16.55 4.23L18.43 4.20L20.23 4.20Z" fill="none" stroke="url(#br-hc3)" stroke-width="2.1"/></g></g><g data-face="1"><g data-layer="flair"></g><g data-layer="eyes"><g data-eye="1" opacity="1"><rect data-rl="1" x="13.32" y="16.85" width="5.76" height="6.70" rx="2.88" fill="rgba(255,255,255,0.28)"/><rect data-rr="1" x="24.92" y="16.85" width="5.76" height="6.70" rx="2.88" fill="rgba(255,255,255,0.28)"/><rect data-el="1" x="13.32" y="16.45" width="5.76" height="6.70" rx="2.88" fill="#141720"/><rect data-er="1" x="24.92" y="16.45" width="5.76" height="6.70" rx="2.88" fill="#141720"/><circle data-hl="1" cx="15.05" cy="18.19" r="1.04" fill="rgba(255,255,255,0.88)"/><circle data-hr="1" cx="26.65" cy="18.19" r="1.04" fill="rgba(255,255,255,0.88)"/><circle data-hl2="1" cx="17.47" cy="21.14" r="0.69" fill="rgba(255,255,255,0.88)" opacity="0"/><circle data-hr2="1" cx="29.07" cy="21.14" r="0.69" fill="rgba(255,255,255,0.88)" opacity="0"/></g><g data-arc="1" fill="none" stroke="#141720" stroke-linecap="round" stroke-width="1.96"><path data-arcl="1" d="M12.97 20.83 Q16.20 16.41 19.43 20.83" opacity="0"/><path data-arcr="1" d="M24.57 20.83 Q27.80 16.41 31.03 20.83" opacity="0"/></g><g data-star="1" fill="#141720" opacity="0"><path data-starl="1" d="M16.20 15.64L17.22 18.68L20.00 19.80L17.22 20.92L16.20 23.96L15.18 20.92L12.40 19.80L15.18 18.68Z"/><path data-starr="1" d="M27.80 15.64L28.82 18.68L31.60 19.80L28.82 20.92L27.80 23.96L26.78 20.92L24.00 19.80L26.78 18.68Z"/></g></g><g data-layer="glasses"><path d="M10.28 15.82 Q16.20 15.26 21.39 16.47 C21.11 23.13 18.61 24.24 15.74 24.06 C12.59 23.87 10.83 21.74 10.28 15.82 Z" fill="url(#ln-hc3)" stroke="#0e1118" stroke-linejoin="round" stroke-width="1.35"/><path d="M33.72 15.82 Q27.80 15.26 22.61 16.47 C22.89 23.13 25.39 24.24 28.26 24.06 C31.41 23.87 33.17 21.74 33.72 15.82 Z" fill="url(#ln-hc3)" stroke="#0e1118" stroke-linejoin="round" stroke-width="1.35"/><path d="M20.65 16.74 Q22 15.54 23.35 16.74" fill="none" stroke="#0e1118" stroke-linecap="round" stroke-width="1.85"/><ellipse cx="11.20" cy="16.65" rx="0.62" ry="0.34" fill="#cbd5e1"/><ellipse cx="32.80" cy="16.65" rx="0.62" ry="0.34" fill="#cbd5e1"/></g></g><g data-layer="topper"><path d="M8.58 12.20 Q20.90 7.20 34.76 11.00" fill="none" opacity="0.2" stroke="#000" stroke-linecap="round" stroke-width="1.8"/><path d="M7.48 12.80 C5.94 6.40 9.46 -0.80 18.04 -2.60 C26.62 -4.40 36.08 -2.00 37.84 3.60 C38.72 6.60 36.96 9.80 33.88 10.60 C31.24 6.80 23.76 6.20 16.94 8.60 C12.76 10.00 9.68 12.60 7.48 12.80 Z" fill="url(#hr-hc3)" stroke="#0e0906" stroke-width="0.55"/><path d="M12.32 5.40 C18.48 -0.80 27.72 -1.60 34.32 2.40" fill="none" opacity="0.55" stroke="#79503c" stroke-linecap="round" stroke-width="1.55"/><path d="M17.38 7.00 Q26.84 3.40 34.76 7.20" fill="none" opacity="0.35" stroke="#0e0906" stroke-linecap="round" stroke-width="1.1"/></g><g data-layer="neck"></g></g>
+        <defs><radialGradient id="bf-hc3" cx="38.8%" cy="35.6%" fx="35.3%" fy="31.1%" r="74%"><stop offset="0%" stop-color="#d3e5f5"/><stop offset="24%" stop-color="#7cbaf0"/><stop offset="62%" stop-color="#2162ef"/><stop offset="89%" stop-color="#082b8e"/><stop offset="100%" stop-color="#0c256b"/></radialGradient><radialGradient id="bs-hc3" cx="34%" cy="23%" r="48%"><stop offset="0%" stop-color="#fff" stop-opacity="0.68"/><stop offset="46%" stop-color="#fff" stop-opacity="0.163"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="br-hc3" x1="16%" y1="10%" x2="84%" y2="94%"><stop offset="0%" stop-color="#fff" stop-opacity="0.34"/><stop offset="48%" stop-color="#fff" stop-opacity="0"/><stop offset="100%" stop-color="#9e9fe2" stop-opacity="0.42"/></linearGradient><radialGradient id="hr-hc3" cx="36%" cy="24%" r="76%"><stop offset="0%" stop-color="#79503c"/><stop offset="52%" stop-color="#3d271c"/><stop offset="100%" stop-color="#0e0906"/></radialGradient><linearGradient id="ht-hc3" x1="14%" y1="8%" x2="86%" y2="92%"><stop offset="0%" stop-color="#e79374"/><stop offset="54%" stop-color="#e3521c"/><stop offset="100%" stop-color="#94330f"/></linearGradient><linearGradient id="gl-hc3" x1="14%" y1="8%" x2="86%" y2="92%"><stop offset="0%" stop-color="#e79374"/><stop offset="54%" stop-color="#e3521c"/><stop offset="100%" stop-color="#94330f"/></linearGradient><linearGradient id="nk-hc3" x1="14%" y1="8%" x2="86%" y2="92%"><stop offset="0%" stop-color="#e79374"/><stop offset="54%" stop-color="#e3521c"/><stop offset="100%" stop-color="#94330f"/></linearGradient><radialGradient id="fl-hc3" cx="36%" cy="24%" r="76%"><stop offset="0%" stop-color="#79503c"/><stop offset="52%" stop-color="#3d271c"/><stop offset="100%" stop-color="#0e0906"/></radialGradient><linearGradient id="gd-hc3" x1="15%" y1="5%" x2="85%" y2="95%"><stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient><radialGradient id="pr-hc3" cx="32%" cy="28%" r="72%"><stop offset="0%" stop-color="#ffffff"/><stop offset="52%" stop-color="#f1f5f9"/><stop offset="100%" stop-color="#cbd5e1"/></radialGradient><linearGradient id="lt-hc3" x1="15%" y1="5%" x2="85%" y2="95%"><stop offset="0%" stop-color="#c98448"/><stop offset="55%" stop-color="#8b4f24"/><stop offset="100%" stop-color="#522b10"/></linearGradient><linearGradient id="ln-hc3" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#334155"/><stop offset="52%" stop-color="#141821"/><stop offset="100%" stop-color="#090c12"/></linearGradient><clipPath id="cp-hc3"><path data-clip="1" d="M22.00 4.20L23.77 4.20L25.57 4.20L27.45 4.23L29.43 4.31L31.51 4.52L33.61 5.02L35.54 5.97L37.03 7.46L37.98 9.39L38.48 11.49L38.69 13.57L38.77 15.55L38.80 17.43L38.80 19.23L38.80 21.00L38.80 22.77L38.80 24.57L38.77 26.45L38.69 28.43L38.48 30.51L37.98 32.61L37.03 34.54L35.54 36.03L33.61 36.98L31.51 37.48L29.43 37.69L27.45 37.77L25.57 37.80L23.77 37.80L22.00 37.80L20.23 37.80L18.43 37.80L16.55 37.77L14.57 37.69L12.49 37.48L10.39 36.98L8.46 36.03L6.97 34.54L6.02 32.61L5.52 30.51L5.31 28.43L5.23 26.45L5.20 24.57L5.20 22.77L5.20 21.00L5.20 19.23L5.20 17.43L5.23 15.55L5.31 13.57L5.52 11.49L6.02 9.39L6.97 7.46L8.46 5.97L10.39 5.02L12.49 4.52L14.57 4.31L16.55 4.23L18.43 4.20L20.23 4.20Z"/></clipPath></defs><ellipse data-layer="shadow" data-sh="1" cx="22" cy="40.6" rx="13" ry="2.2" fill="rgba(8,22,66,0.26)"/><g data-h="1"><g data-layer="back"></g><g data-layer="body"><path data-b="1" d="M22.00 4.20L23.77 4.20L25.57 4.20L27.45 4.23L29.43 4.31L31.51 4.52L33.61 5.02L35.54 5.97L37.03 7.46L37.98 9.39L38.48 11.49L38.69 13.57L38.77 15.55L38.80 17.43L38.80 19.23L38.80 21.00L38.80 22.77L38.80 24.57L38.77 26.45L38.69 28.43L38.48 30.51L37.98 32.61L37.03 34.54L35.54 36.03L33.61 36.98L31.51 37.48L29.43 37.69L27.45 37.77L25.57 37.80L23.77 37.80L22.00 37.80L20.23 37.80L18.43 37.80L16.55 37.77L14.57 37.69L12.49 37.48L10.39 36.98L8.46 36.03L6.97 34.54L6.02 32.61L5.52 30.51L5.31 28.43L5.23 26.45L5.20 24.57L5.20 22.77L5.20 21.00L5.20 19.23L5.20 17.43L5.23 15.55L5.31 13.57L5.52 11.49L6.02 9.39L6.97 7.46L8.46 5.97L10.39 5.02L12.49 4.52L14.57 4.31L16.55 4.23L18.43 4.20L20.23 4.20Z" fill="url(#bf-hc3)" stroke="rgba(15,18,28,0.15)" stroke-width="0.65"/><g clip-path="url(#cp-hc3)" pointer-events="none"><ellipse data-sp="1" cx="17.10" cy="13.80" rx="10.2" ry="6.2" fill="url(#bs-hc3)" transform="rotate(-16 17.10 13.80)"/><path data-rm="1" d="M22.00 4.20L23.77 4.20L25.57 4.20L27.45 4.23L29.43 4.31L31.51 4.52L33.61 5.02L35.54 5.97L37.03 7.46L37.98 9.39L38.48 11.49L38.69 13.57L38.77 15.55L38.80 17.43L38.80 19.23L38.80 21.00L38.80 22.77L38.80 24.57L38.77 26.45L38.69 28.43L38.48 30.51L37.98 32.61L37.03 34.54L35.54 36.03L33.61 36.98L31.51 37.48L29.43 37.69L27.45 37.77L25.57 37.80L23.77 37.80L22.00 37.80L20.23 37.80L18.43 37.80L16.55 37.77L14.57 37.69L12.49 37.48L10.39 36.98L8.46 36.03L6.97 34.54L6.02 32.61L5.52 30.51L5.31 28.43L5.23 26.45L5.20 24.57L5.20 22.77L5.20 21.00L5.20 19.23L5.20 17.43L5.23 15.55L5.31 13.57L5.52 11.49L6.02 9.39L6.97 7.46L8.46 5.97L10.39 5.02L12.49 4.52L14.57 4.31L16.55 4.23L18.43 4.20L20.23 4.20Z" fill="none" stroke="url(#br-hc3)" stroke-width="2.1"/></g></g><g data-face="1"><g data-layer="flair"></g><g data-layer="eyes"><g data-eye="1" opacity="1"><rect data-rl="1" x="13.32" y="16.85" width="5.76" height="6.70" rx="2.88" fill="rgba(255,255,255,0.28)"/><rect data-rr="1" x="24.92" y="16.85" width="5.76" height="6.70" rx="2.88" fill="rgba(255,255,255,0.28)"/><rect data-el="1" x="13.32" y="16.45" width="5.76" height="6.70" rx="2.88" fill="#141720"/><rect data-er="1" x="24.92" y="16.45" width="5.76" height="6.70" rx="2.88" fill="#141720"/><circle data-hl="1" cx="15.05" cy="18.19" r="1.04" fill="rgba(255,255,255,0.88)"/><circle data-hr="1" cx="26.65" cy="18.19" r="1.04" fill="rgba(255,255,255,0.88)"/><circle data-hl2="1" cx="17.47" cy="21.14" r="0.69" fill="rgba(255,255,255,0.88)" opacity="0"/><circle data-hr2="1" cx="29.07" cy="21.14" r="0.69" fill="rgba(255,255,255,0.88)" opacity="0"/></g><g data-arc="1" fill="none" stroke="#141720" stroke-linecap="round" stroke-width="1.96"><path data-arcl="1" d="M12.97 20.83 Q16.20 16.41 19.43 20.83" opacity="0"/><path data-arcr="1" d="M24.57 20.83 Q27.80 16.41 31.03 20.83" opacity="0"/></g><g data-star="1" fill="#141720" opacity="0"><path data-starl="1" d="M16.20 15.64L17.22 18.68L20.00 19.80L17.22 20.92L16.20 23.96L15.18 20.92L12.40 19.80L15.18 18.68Z"/><path data-starr="1" d="M27.80 15.64L28.82 18.68L31.60 19.80L28.82 20.92L27.80 23.96L26.78 20.92L24.00 19.80L26.78 18.68Z"/></g></g><g data-layer="glasses"><path d="M10.28 15.82 Q16.20 15.26 21.39 16.47 C21.11 23.13 18.61 24.24 15.74 24.06 C12.59 23.87 10.83 21.74 10.28 15.82 Z" fill="url(#ln-hc3)" stroke="#0e1118" stroke-linejoin="round" stroke-width="1.35"/><path d="M33.72 15.82 Q27.80 15.26 22.61 16.47 C22.89 23.13 25.39 24.24 28.26 24.06 C31.41 23.87 33.17 21.74 33.72 15.82 Z" fill="url(#ln-hc3)" stroke="#0e1118" stroke-linejoin="round" stroke-width="1.35"/><line x1="13.98" y1="17.86" x2="15.83" y2="19.71" stroke="#fff" stroke-linecap="round" stroke-width="0.9" opacity="0.32"/><line x1="25.58" y1="17.86" x2="27.43" y2="19.71" stroke="#fff" stroke-linecap="round" stroke-width="0.9" opacity="0.32"/><path d="M20.65 16.74 Q22 15.54 23.35 16.74" fill="none" stroke="#0e1118" stroke-linecap="round" stroke-width="1.85"/><ellipse cx="11.20" cy="16.65" rx="0.62" ry="0.34" fill="#cbd5e1"/><ellipse cx="32.80" cy="16.65" rx="0.62" ry="0.34" fill="#cbd5e1"/></g></g><g data-layer="topper"><path d="M8.58 12.20 Q20.90 7.20 34.76 11.00" fill="none" opacity="0.2" stroke="#000" stroke-linecap="round" stroke-width="1.8"/><path d="M7.48 12.80 C5.94 6.40 9.46 -0.80 18.04 -2.60 C26.62 -4.40 36.08 -2.00 37.84 3.60 C38.72 6.60 36.96 9.80 33.88 10.60 C31.24 6.80 23.76 6.20 16.94 8.60 C12.76 10.00 9.68 12.60 7.48 12.80 Z" fill="url(#hr-hc3)" stroke="#0e0906" stroke-width="0.55"/><path d="M12.32 5.40 C18.48 -0.80 27.72 -1.60 34.32 2.40" fill="none" opacity="0.55" stroke="#79503c" stroke-linecap="round" stroke-width="1.55"/><path d="M17.38 7.00 Q26.84 3.40 34.76 7.20" fill="none" opacity="0.35" stroke="#0e0906" stroke-linecap="round" stroke-width="1.1"/></g><g data-layer="neck"></g></g>
       </g>
     </g>
   </g>
     <text x="479" y="232" text-anchor="middle" fill="#93c5fd" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" letter-spacing="0.06em">WILL</text>
   </g>
 
-  <g style="--bob-delay:-1.1s;--blink-delay:2.6s">
+  <g class="glance-1" style="--bob-delay:-1.1s;--blink-delay:2.6s;--glance-delay:-4.60s">
     
     
   <g class="bot-wrap bot-4" transform="translate(562 88)">
@@ -106,7 +147,7 @@
     <text x="608" y="232" text-anchor="middle" fill="#8499b5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="500" letter-spacing="0.06em">KIKI</text>
   </g>
 
-  <g style="--bob-delay:-2.0s;--blink-delay:0.9s">
+  <g class="glance-2" style="--bob-delay:-2.0s;--blink-delay:0.9s;--glance-delay:-5.75s">
     
     
   <g class="bot-wrap bot-5" transform="translate(691 88)">
@@ -119,7 +160,7 @@
     <text x="737" y="232" text-anchor="middle" fill="#8499b5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="500" letter-spacing="0.06em">ORBIT</text>
   </g>
 
-  <g style="--bob-delay:-0.5s;--blink-delay:2.2s">
+  <g class="glance-0" style="--bob-delay:-0.5s;--blink-delay:2.2s;--glance-delay:-6.90s">
     
     
   <g class="bot-wrap bot-6" transform="translate(820 88)">

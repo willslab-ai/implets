@@ -78,8 +78,9 @@ const heroBots = HERO_CAST.map((bot, idx) => {
   const x = Math.round(cx - size / 2)
   const y = bot.featured ? 70 : 88
   const labelY = 232
+  const glanceCls = `glance-${idx % 3}`
   return `
-  <g style="--bob-delay:${bot.delay};--blink-delay:${bot.blinkDelay}">
+  <g class="${glanceCls}" style="--bob-delay:${bot.delay};--blink-delay:${bot.blinkDelay};--glance-delay:${(-idx * 1.15).toFixed(2)}s">
     ${bot.featured ? `<circle cx="${cx}" cy="136" r="64" fill="url(#cobalt-glow)" />` : ''}
     ${embedBotling(bot.dna, { x, y, size, idPrefix: `hc${idx}`, cls: `bot-${idx}` })}
     <text x="${cx}" y="${labelY}" text-anchor="middle" fill="${bot.featured ? '#93c5fd' : '#8499b5'}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="${bot.featured ? '700' : '500'}" letter-spacing="0.06em">${bot.name.toUpperCase()}</text>
@@ -105,9 +106,50 @@ const heroSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="264
       0%, 44%, 49%, 100% { transform: scaleY(1); }
       46.5% { transform: scaleY(0.08); }
     }
+    @keyframes glanceA {
+      0%, 14%, 100% { transform: translate(0px, 0px); }
+      22%, 38% { transform: translate(2.1px, -0.5px); }
+      48%, 62% { transform: translate(-2.0px, 0.4px); }
+      72%, 86% { transform: translate(0.9px, -1.0px); }
+    }
+    @keyframes glanceB {
+      0%, 16%, 100% { transform: translate(0px, 0px); }
+      26%, 44% { transform: translate(-2.2px, -0.4px); }
+      54%, 70% { transform: translate(1.9px, 0.5px); }
+      80%, 90% { transform: translate(-0.8px, -0.9px); }
+    }
+    @keyframes glanceC {
+      0%, 12%, 100% { transform: translate(0px, 0px); }
+      20%, 36% { transform: translate(1.5px, 0.7px); }
+      46%, 66% { transform: translate(-1.8px, -0.7px); }
+      76%, 88% { transform: translate(1.6px, -0.4px); }
+    }
+    @keyframes headTilt {
+      0%, 100% { transform: rotate(0deg); }
+      28% { transform: rotate(-2.2deg); }
+      64% { transform: rotate(2.1deg); }
+    }
     .bot-bob {
       animation: botBob 3.2s ease-in-out infinite;
       animation-delay: var(--bob-delay, 0s);
+    }
+    [data-h] {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: headTilt 7.8s ease-in-out infinite;
+      animation-delay: var(--glance-delay, 0s);
+    }
+    .glance-0 [data-face] {
+      animation: glanceA 7.4s ease-in-out infinite;
+      animation-delay: var(--glance-delay, 0s);
+    }
+    .glance-1 [data-face] {
+      animation: glanceB 8.6s ease-in-out infinite;
+      animation-delay: var(--glance-delay, 0s);
+    }
+    .glance-2 [data-face] {
+      animation: glanceC 6.8s ease-in-out infinite;
+      animation-delay: var(--glance-delay, 0s);
     }
     [data-eye] {
       transform-box: fill-box;
@@ -125,7 +167,7 @@ const heroSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="264
   <circle cx="22" cy="24" r="4" fill="#3b82f6" />
   <text x="34" y="28" fill="#eef2ff" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700" letter-spacing="0.08em">BOTLINGS</text>
   <text x="114" y="28" fill="#60a5fa" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" letter-spacing="0.06em">PURE 3D SVG · 0 WEBGL · ~21 KB CORE</text>
-  <text x="938" y="28" text-anchor="end" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" letter-spacing="0.06em">WILLSLAB.AI/BOTLINGS</text>
+  <text x="938" y="28" text-anchor="end" fill="#60a5fa" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" letter-spacing="0.06em">CLICK TO PLAY IN LIVE STUDIO ↗</text>
   <line x1="16" y1="44" x2="944" y2="44" stroke="#1e293b" stroke-width="1" />
 
   ${heroBots}
