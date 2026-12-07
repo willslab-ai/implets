@@ -125,7 +125,7 @@ export function App() {
     <div className="pg-wrap">
       <header className="pg-nav">
         <div className="pg-brand">
-          <Botling dna={canonicalDna} size={36} mood="idle" />
+          <Botling dna={canonicalDna} size={48} mood="idle" />
           <span className="pg-brand-title">Botlings</span>
           <span className="pg-badge">v0.1 · pure SVG · 0 WebGL</span>
         </div>
@@ -202,7 +202,7 @@ export function App() {
         <div className="pg-use-grid">
           <div className="pg-use-card">
             <div className="pg-use-mock pg-mock-web">
-              <Botling dna={canonicalDna} size={46} mood="happy" />
+              <Botling dna={canonicalDna} size={88} mood="happy" />
               <div className="pg-mock-copy">
                 <span className="pg-mock-pill">LIVE WIDGET</span>
                 <strong>Welcome back!</strong>
@@ -223,7 +223,7 @@ export function App() {
 
           <div className="pg-use-card">
             <div className="pg-use-mock pg-mock-chat">
-              <Botling dna={canonicalDna} size={46} mood="think" />
+              <Botling dna={canonicalDna} size={88} mood="think" />
               <div className="pg-mock-copy">
                 <span className="pg-mock-pill pg-pill-pulse">THINKING…</span>
                 <strong>Custom AI &amp; Open-Source UIs</strong>
@@ -244,7 +244,7 @@ export function App() {
 
           <div className="pg-use-card">
             <div className="pg-use-mock pg-mock-doc">
-              <Botling dna={canonicalDna} size={46} mood="idle" />
+              <Botling dna={canonicalDna} size={88} mood="idle" />
               <div className="pg-mock-copy">
                 <span className="pg-mock-pill">README.md</span>
                 <strong>my-cool-project</strong>
@@ -266,7 +266,7 @@ export function App() {
           <div className="pg-use-card">
             <div className="pg-use-mock pg-mock-profile">
               <div className="pg-mock-avatar">
-                <Botling dna={canonicalDna} size={44} mood="idle" />
+                <Botling dna={canonicalDna} size={78} mood="idle" />
                 <span className="pg-online-dot" aria-hidden="true" />
               </div>
               <div className="pg-mock-copy">
@@ -357,7 +357,7 @@ export function App() {
           <div className="pg-shy-card">
             <Botling
               dna={canonicalDna}
-              size={112}
+              size={172}
               mood={demoMood}
               shy={demoShy}
               sleepOnTabBlur

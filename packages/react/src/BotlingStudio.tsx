@@ -862,10 +862,10 @@ export function BotlingStudio({
               </span>
             )}
 
-            <div style={{ marginTop: 10 }}>
+            <div className="bs-stage-bot">
               <Botling
                 config={config}
-                size={168}
+                size={232}
                 exploded={exploded}
                 lightX={lightX}
                 lightY={lightY}

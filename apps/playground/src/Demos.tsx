@@ -28,7 +28,7 @@ export function HandleLookup({ initialHandle, onEdit }: { initialHandle: string;
       exact same character, ready to edit or share.
     </p>
     <div className="pg-demo-row">
-      {dna ? <Botling dna={dna} size={88} /> : <span className="pg-handle-placeholder" aria-hidden="true">@</span>}
+      {dna ? <Botling dna={dna} size={140} /> : <span className="pg-handle-placeholder" aria-hidden="true">@</span>}
       <label className="pg-field">Username or handle
         <input value={value} placeholder="@octocat" autoCapitalize="none" spellCheck={false}
           onChange={e => { setValue(e.target.value); setStatus('') }} />
@@ -56,7 +56,7 @@ export function LoginBuddy({ dna }: { dna: string }) {
     <h2 className="pg-sec-title">Shy Login Buddy</h2>
     <p className="pg-sec-sub">Try a made-up email and password. Watch where your buddy looks.</p>
     <div className="pg-demo-row">
-      <Botling dna={dna} size={96} lookAt={field === 'email' ? caret : null} shy={field === 'password'} sleepOnTabBlur />
+      <Botling dna={dna} size={148} lookAt={field === 'email' ? caret : null} shy={field === 'password'} sleepOnTabBlur />
       <div className="pg-fields">
         <label className="pg-field">Demo email
           <span className="pg-email-track">
@@ -125,7 +125,7 @@ export function AdoptionWall({ onAdopt }: { onAdopt: (dna: string, name: string)
             }}>
             <span style={drag?.index === i ? { position: 'relative', zIndex: 2, transform:
               `translate(${drag.point.x - drag.start.x}px, ${drag.point.y - drag.start.y}px)` } : undefined}>
-              <Botling dna={item.dna} size={58} waveDelayMs={(i % 6) * 30}
+              <Botling dna={item.dna} size={104} waveDelayMs={(i % 6) * 30}
                 lookAt={drag?.index === i ? null : drag?.point ?? reaction}
                 mood={reaction && i === (adopted === 11 ? 10 : 11) ? 'wink' : undefined} />
             </span>
