@@ -10,6 +10,7 @@ import {
   BOTLING_FINISHES,
   BOTLING_FLAIRS,
   BOTLING_GLASSES,
+  BOTLING_GLASSES_TINTS,
   BOTLING_ITEM_SCALE_DEFAULT,
   BOTLING_ITEM_SCALE_STEPS,
   BOTLING_NECKS,
@@ -20,6 +21,7 @@ import {
   type BotlingEmotionMode,
   type BotlingEyeShape,
   type BotlingFinish,
+  type BotlingGlassesTint,
   type BotlingVariant
 } from './types.js'
 
@@ -29,6 +31,7 @@ const EYE_SHAPE_SET = new Set<string>(BOTLING_EYE_SHAPES)
 const EMOTION_SET = new Set<string>(BOTLING_EMOTION_MODES)
 const TOPPER_SET = new Set<string>(BOTLING_TOPPERS)
 const GLASSES_SET = new Set<string>(BOTLING_GLASSES)
+const GLASSES_TINT_SET = new Set<string>(BOTLING_GLASSES_TINTS)
 const NECK_SET = new Set<string>(BOTLING_NECKS)
 const FLAIR_SET = new Set<string>(BOTLING_FLAIRS)
 
@@ -73,6 +76,10 @@ export function sanitizeBotlingConfig(input?: Partial<BotlingConfig> | null): Bo
     glasses: isAllowedSlotToken(raw.glasses, GLASSES_SET) ? raw.glasses : '',
     glassesColor: typeof raw.glassesColor === 'string' ? canonicalItemColor(raw.glassesColor) : 'auto',
     glassesScale: snapStep(raw.glassesScale, BOTLING_ITEM_SCALE_STEPS, BOTLING_ITEM_SCALE_DEFAULT),
+    glassesTint:
+      typeof raw.glassesTint === 'string' && GLASSES_TINT_SET.has(raw.glassesTint)
+        ? (raw.glassesTint as BotlingGlassesTint)
+        : 'auto',
     neck: isAllowedSlotToken(raw.neck, NECK_SET) ? raw.neck : '',
     neckColor: typeof raw.neckColor === 'string' ? canonicalItemColor(raw.neckColor) : 'auto',
     neckScale: snapStep(raw.neckScale, BOTLING_ITEM_SCALE_STEPS, BOTLING_ITEM_SCALE_DEFAULT),
@@ -106,6 +113,7 @@ export function encodeBotlingDna(cfg: Partial<BotlingConfig>, opts: { versionPre
     parts.push(`g=${full.glasses}`)
     if (full.glassesColor !== 'auto') parts.push(`gc=${full.glassesColor}`)
     if (full.glassesScale !== BOTLING_ITEM_SCALE_DEFAULT) parts.push(`gs=${full.glassesScale}`)
+    if (full.glassesTint !== 'auto') parts.push(`gt=${full.glassesTint}`)
   }
   if (full.neck) {
     parts.push(`n=${full.neck}`)
@@ -184,6 +192,9 @@ export function parseBotlingDna(raw: string | null | undefined): BotlingConfig |
           if (Number.isFinite(n)) out.glassesScale = BOTLING_ITEM_SCALE_STEPS[nearestStepIndex(n, BOTLING_ITEM_SCALE_STEPS)]
           break
         }
+        case 'gt':
+          if (GLASSES_TINT_SET.has(val)) out.glassesTint = val as BotlingGlassesTint
+          break
         case 'n':
           if (isAllowedSlotToken(val, NECK_SET)) out.neck = val
           break

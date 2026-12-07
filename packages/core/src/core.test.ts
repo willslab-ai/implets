@@ -51,6 +51,21 @@ describe('@botlings/core DNA codec', () => {
     expect(parsed?.eyeSize).toBe(1.72)
   })
 
+  it('round-trips glasses lens tint (clear vs sun) and renders short beard stubble', () => {
+    const sunRound = encodeBotlingDna({ glasses: 'round', glassesTint: 'sun', flair: 'beard' })
+    expect(sunRound).toContain('gt=sun')
+    const parsedSun = parseBotlingDna(sunRound)
+    expect(parsedSun?.glassesTint).toBe('sun')
+    const svgSun = renderBotlingSvg(sunRound, { idPrefix: 'sunr' })
+    expect(svgSun).toContain('fill="url(#ln-sunr)"')
+    expect(svgSun).toContain('r="0.48"')
+
+    const clearWayfarer = encodeBotlingDna({ glasses: 'shades', glassesTint: 'clear' })
+    expect(clearWayfarer).toContain('gt=clear')
+    const svgClear = renderBotlingSvg(clearWayfarer, { idPrefix: 'clrw' })
+    expect(svgClear).toContain('fill="rgba(255,255,255,0.16)"')
+  })
+
   it('parses legacy botling: and bare DNA prefixes', () => {
     const legacy = parseBotlingDna('botling:orb:gloss:t=updo,n=star-necklace,f=sideburns,c=1f2430')
     expect(legacy?.variant).toBe('orb')

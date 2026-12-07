@@ -127,10 +127,13 @@ export const BOTLING_TOPPER_LABELS: Record<string, string> = {
 export const BOTLING_GLASSES = ['round', 'shades', 'cat', 'visor', 'monocle'] as const
 export type BotlingBaseGlasses = (typeof BOTLING_GLASSES)[number]
 
+export const BOTLING_GLASSES_TINTS = ['auto', 'clear', 'sun'] as const
+export type BotlingGlassesTint = (typeof BOTLING_GLASSES_TINTS)[number]
+
 export const BOTLING_GLASSES_LABELS: Record<string, string> = {
   '': 'None',
   round: 'Round',
-  shades: 'Shades',
+  shades: 'Wayfarer',
   cat: 'Cat-Eye',
   visor: 'Visor',
   monocle: 'Monocle'
@@ -170,7 +173,7 @@ export const BOTLING_FLAIR_LABELS: Record<string, string> = {
   earrings: 'Earrings',
   sparkle: 'Sparkle',
   mustache: 'Mustache',
-  beard: 'Beard',
+  beard: 'Short Beard',
   goatee: 'Goatee',
   'long-beard': 'Long Beard',
   sideburns: 'Sideburns'
@@ -191,6 +194,7 @@ export interface BotlingConfig {
   glasses: string
   glassesColor: string
   glassesScale: number
+  glassesTint: BotlingGlassesTint
   neck: string
   neckColor: string
   neckScale: number
@@ -342,6 +346,7 @@ export const DEFAULT_BOTLING_CONFIG: BotlingConfig = {
   glasses: '',
   glassesColor: 'auto',
   glassesScale: BOTLING_ITEM_SCALE_DEFAULT,
+  glassesTint: 'auto',
   neck: '',
   neckColor: 'auto',
   neckScale: BOTLING_ITEM_SCALE_DEFAULT,

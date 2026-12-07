@@ -177,6 +177,7 @@ export function renderAccessoryThumbSvg(
     feeling: 'none',
     topperColor: safeCfg.topperColor,
     glassesColor: safeCfg.glassesColor,
+    glassesTint: safeCfg.glassesTint,
     neckColor: safeCfg.neckColor,
     flairColor: safeCfg.flairColor,
     [slot]: itemId

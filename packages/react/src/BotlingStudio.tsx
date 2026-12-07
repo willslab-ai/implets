@@ -385,6 +385,7 @@ export function BotlingStudio({
             glasses: Math.random() < 0.55 ? pick(BOTLING_GLASSES) : '',
             glassesColor: Math.random() < 0.5 ? 'auto' : pick(ITEM_PRESETS).id,
             glassesScale: 1,
+            glassesTint: Math.random() < 0.4 ? 'sun' : 'clear',
             flair: Math.random() < 0.55 ? pick(BOTLING_FLAIRS) : '',
             flairColor: Math.random() < 0.5 ? 'auto' : pick(ITEM_PRESETS).id,
             flairScale: 1
@@ -546,7 +547,7 @@ export function BotlingStudio({
     )
   }
 
-  const renderSlotHeader = (slot: BotlingSlot, title: string, activeLabel: string) => {
+  const renderSlotHeader = (slot: BotlingSlot, title: string, activeLabel: string, extraControl?: ReactNode) => {
     const equipped = Boolean(config[slot])
     const scaleKey = `${slot}Scale` as const
     return (
@@ -556,6 +557,7 @@ export function BotlingStudio({
           <span className="bs-slot-active">· {activeLabel}</span>
         </div>
         <div className={`bs-slot-controls${equipped ? '' : ' disabled'}`}>
+          {extraControl}
           {renderColorControl(slot, !equipped, true)}
           <SizeSlider
             steps={BOTLING_ITEM_SCALE_STEPS}
@@ -610,10 +612,11 @@ export function BotlingStudio({
       color: config.color,
       topperColor: config.topperColor,
       glassesColor: config.glassesColor,
+      glassesTint: config.glassesTint,
       neckColor: config.neckColor,
       flairColor: config.flairColor
     }),
-    [config.color, config.topperColor, config.glassesColor, config.neckColor, config.flairColor]
+    [config.color, config.topperColor, config.glassesColor, config.glassesTint, config.neckColor, config.flairColor]
   )
 
   return (
@@ -994,7 +997,37 @@ export function BotlingStudio({
                 'Glasses',
                 BOTLING_GLASSES_LABELS[config.glasses] ??
                   packGlasses.find(p => p.token === config.glasses)?.item.label ??
-                  'None'
+                  'None',
+                <div className="bs-seg" role="group" aria-label="Lens style">
+                  {(
+                    [
+                      ['clear', 'Clear'],
+                      ['sun', 'Sun']
+                    ] as const
+                  ).map(([id, lbl]) => {
+                    const effectiveTint =
+                      config.glassesTint === 'auto'
+                        ? config.glasses === 'shades'
+                          ? 'sun'
+                          : 'clear'
+                        : config.glassesTint
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        disabled={!config.glasses}
+                        className={`bs-seg-btn${effectiveTint === id ? ' active' : ''}`}
+                        onClick={() => {
+                          if (effectiveTint === id) return
+                          pushUndo()
+                          updateConfig(prev => ({ ...prev, glassesTint: id }))
+                        }}
+                      >
+                        {lbl}
+                      </button>
+                    )
+                  })}
+                </div>
               )}
               <div className="bs-tiles cols-6">
                 {[
