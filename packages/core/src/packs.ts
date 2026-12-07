@@ -24,14 +24,9 @@ export function formatPackToken(packId: string, itemId: string): string {
  * executable extensions installed by the host application, never untrusted user input.
  */
 export function registerPack(pack: BotlingPack): void {
-  if (!PACK_ID_RE.test(pack.id)) {
-    throw new Error(`Invalid Botlings pack id "${pack.id}". Use lowercase alphanumeric + hyphens.`)
-  }
-  for (const item of pack.items) {
-    if (!PACK_ID_RE.test(item.id)) {
-      throw new Error(`Invalid item id "${item.id}" in pack "${pack.id}".`)
-    }
-  }
+  if (!PACK_ID_RE.test(pack.id)) throw new Error(`Invalid Botlings pack id "${pack.id}". Use lowercase alphanumeric + hyphens.`)
+  const bad = pack.items.find(item => !PACK_ID_RE.test(item.id))
+  if (bad) throw new Error(`Invalid item id "${bad.id}" in pack "${pack.id}".`)
   registry.set(pack.id, pack)
 }
 
@@ -48,25 +43,15 @@ export function getPack(packId: string): BotlingPack | undefined {
 }
 
 export function listPacks(): BotlingPack[] {
-  return Array.from(registry.values())
+  return [...registry.values()]
 }
 
 export function resolvePackItem(slot: BotlingSlot, token: string): BotlingPackItem | undefined {
   const parsed = parsePackToken(token)
-  if (!parsed) return undefined
-  const pack = registry.get(parsed.packId)
-  if (!pack) return undefined
-  return pack.items.find(item => item.slot === slot && item.id === parsed.itemId)
+  return parsed ? registry.get(parsed.packId)?.items.find(item => item.slot === slot && item.id === parsed.itemId) : undefined
 }
 
 export function getPackItemsForSlot(slot: BotlingSlot): Array<{ token: string; pack: BotlingPack; item: BotlingPackItem }> {
-  const out: Array<{ token: string; pack: BotlingPack; item: BotlingPackItem }> = []
-  for (const pack of registry.values()) {
-    for (const item of pack.items) {
-      if (item.slot === slot) {
-        out.push({ token: formatPackToken(pack.id, item.id), pack, item })
-      }
-    }
-  }
-  return out
+  return listPacks().flatMap(pack =>
+    pack.items.filter(item => item.slot === slot).map(item => ({ token: formatPackToken(pack.id, item.id), pack, item })))
 }

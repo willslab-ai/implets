@@ -1,27 +1,16 @@
-import { blinkOpenness, computeLookAtAim, idleAmbientAim, idleMicroEmotion, stepPointerGaze } from './gaze.js'
+import { blinkOpenness, computeLookAtAim, idleAmbientAim, idleMicroEmotion, stepPointerGaze, type GazeAim } from './gaze.js'
 import {
-  botlingEyeScale,
-  clamp,
-  happyArcPath,
-  pointsToSvgPath,
-  projectBotlingEye,
-  projectBotlingRing,
-  sampleBotlingRing,
-  smoothstep,
-  starEyePath,
-  variantMetrics
+  botlingEyeScale, clamp, happyArcPath, pointsToSvgPath, projectBotlingEye, projectBotlingRing, sampleBotlingRing,
+  smoothstep, starEyePath, variantMetrics, type ProjectedEye
 } from './geometry.js'
-import {
-  BOTLING_EYE_SHAPE_ASPECT,
-  BOTLING_MOODS,
-  BOTLING_VARIANTS,
-  type BotlingEyeShape,
-  type BotlingMood,
-  type BotlingVariant
-} from './types.js'
+import { BOTLING_EYE_SHAPE_ASPECT, BOTLING_MOODS, BOTLING_VARIANTS, type BotlingEyeShape, type BotlingMood, type BotlingVariant } from './types.js'
 
 const VARIANT_SET = new Set<string>(BOTLING_VARIANTS)
 const MOOD_SET = new Set<string>(BOTLING_MOODS)
+/** Where a shy Botling looks while its eyes are shut. */
+const SHY_AIM: GazeAim = { x: -0.78, y: -0.32 }
+const f2 = (n: number) => n.toFixed(2)
+const num = (raw: string | undefined, fallback: number) => (Number.isFinite(Number(raw)) ? Number(raw) : fallback)
 
 export interface BotlingPoseState {
   ax: number
@@ -49,41 +38,26 @@ export interface MountBotlingOptions {
 }
 
 export function applyBotlingPose(svg: SVGSVGElement, st: BotlingPoseState, t: number): void {
-  const rawV = svg.dataset.v
-  const v: BotlingVariant = rawV && VARIANT_SET.has(rawV) ? (rawV as BotlingVariant) : 'pebble'
-  const rawEs = Number(svg.dataset.es)
-  const es = Number.isFinite(rawEs) && rawEs > 0 ? rawEs : 1.48
-  const rawEsh = svg.dataset.esh as BotlingEyeShape | undefined
-  const esh: BotlingEyeShape = rawEsh && rawEsh in BOTLING_EYE_SHAPE_ASPECT ? rawEsh : 'pill'
-  const rawMood = svg.dataset.mood
-  const mood: BotlingMood = rawMood && MOOD_SET.has(rawMood) ? (rawMood as BotlingMood) : 'idle'
-  const rawPhase = Number(svg.dataset.phase)
-  const phase = Number.isFinite(rawPhase) ? rawPhase : 0.4
+  const data = svg.dataset
+  const v = (VARIANT_SET.has(data.v ?? '') ? data.v : 'pebble') as BotlingVariant
+  const es = num(data.es, 0) > 0 ? Number(data.es) : 1.48
+  const esh = (data.esh && data.esh in BOTLING_EYE_SHAPE_ASPECT ? data.esh : 'pill') as BotlingEyeShape
+  const mood = (MOOD_SET.has(data.mood ?? '') ? data.mood : 'idle') as BotlingMood
+  const phase = num(data.phase, 0.4)
   const m = variantMetrics(v)
   const esc = botlingEyeScale(es)
-  const ea = BOTLING_EYE_SHAPE_ASPECT[esh] ?? BOTLING_EYE_SHAPE_ASPECT.pill
+  const ea = BOTLING_EYE_SHAPE_ASPECT[esh]
 
-  let activeMood: string = mood
-  let moodStr = 1
-  if (st.asleep) {
-    activeMood = 'sleepy'
-    moodStr = 1
-  } else if (st.startled) {
-    activeMood = 'alert'
-  } else if (mood === 'none') {
-    activeMood = 'none'
-    moodStr = 0
-  } else if (mood === 'idle') {
-    const micro = idleMicroEmotion(t, phase)
-    if (micro) {
-      activeMood = micro.kind
-      moodStr = micro.strength
-    }
-  }
+  // Sleep and the wake-up startle override the mood; an idle Botling drifts through micro-expressions.
+  const forced = st.asleep ? 'sleepy' : st.startled ? 'alert' : null
+  const micro = !forced && mood === 'idle' ? idleMicroEmotion(t, phase) : null
+  const activeMood: string = forced ?? micro?.kind ?? mood
+  const moodStr = forced ? 1 : mood === 'none' ? 0 : (micro?.strength ?? 1)
 
-  const shyMix = typeof st.shyMix === 'number' ? clamp(st.shyMix, 0, 1) : st.shy ? 1 : 0
-  const ax = typeof st.shyMix === 'number' ? st.ax : st.shy ? -0.78 : st.ax
-  const ay = typeof st.shyMix === 'number' ? st.ay : st.shy ? -0.32 : st.ay
+  const mixed = typeof st.shyMix === 'number'
+  const shyMix = mixed ? clamp(st.shyMix!, 0, 1) : st.shy ? 1 : 0
+  const ax = mixed || !st.shy ? st.ax : SHY_AIM.x
+  const ay = mixed || !st.shy ? st.ay : SHY_AIM.y
   const blink = st.asleep ? 0.12 : st.blink * (1 - shyMix) + 0.1 * shyMix
 
   const alertJitter = activeMood === 'alert' ? Math.sin(t * 13.5) * 0.45 : 0
@@ -94,91 +68,57 @@ export function applyBotlingPose(svg: SVGSVGElement, st: BotlingPoseState, t: nu
   const tilt = clamp(ay * 11, -11, 11)
   const roll = clamp(ax * -3.2 + curiousRoll - 6 * shyMix, -9.5, 9.5)
 
-  const q = (sel: string) => svg.querySelector(sel)
-  const path = pointsToSvgPath(projectBotlingRing(sampleBotlingRing(v), turn, tilt, roll))
-  for (const sel of ['[data-b]', '[data-clip]', '[data-rm]']) q(sel)?.setAttribute('d', path)
-
-  q('[data-h]')?.setAttribute('transform', `translate(${(ax * 1.2 + alertJitter).toFixed(2)} ${(ay * 0.9 + bob).toFixed(2)})`)
-  q('[data-face]')?.setAttribute('transform', `translate(${(ax * 1.45).toFixed(2)} ${(ay * 1.05).toFixed(2)})`)
-  const spEl = q('[data-sp]')
-  if (spEl) {
-    const baseSpx = Number(svg.dataset.spx)
-    const baseSpy = Number(svg.dataset.spy)
-    const spx = ((Number.isFinite(baseSpx) ? baseSpx : 17.1) - ax * 1.9).toFixed(2)
-    const spy = ((Number.isFinite(baseSpy) ? baseSpy : 13.8) - ay * 1.4).toFixed(2)
-    spEl.setAttribute('cx', spx)
-    spEl.setAttribute('cy', spy)
-    spEl.setAttribute('transform', `rotate(-16 ${spx} ${spy})`)
+  /** Set attributes, in order, on the first match for `sel` (hand-authored SVGs may omit any layer). */
+  const set = (sel: string, attrs: Record<string, string>) => {
+    const el = svg.querySelector(sel)
+    if (el) for (const name in attrs) el.setAttribute(name, attrs[name])
   }
-  q('[data-sh]')?.setAttribute('rx', (13 - bob * 0.45).toFixed(2))
+  const d = pointsToSvgPath(projectBotlingRing(sampleBotlingRing(v), turn, tilt, roll))
+  for (const sel of ['[data-b]', '[data-clip]', '[data-rm]']) set(sel, { d })
+  set('[data-h]', { transform: `translate(${f2(ax * 1.2 + alertJitter)} ${f2(ay * 0.9 + bob)})` })
+  set('[data-face]', { transform: `translate(${f2(ax * 1.45)} ${f2(ay * 1.05)})` })
+  const spx = f2(num(data.spx, 17.1) - ax * 1.9)
+  const spy = f2(num(data.spy, 13.8) - ay * 1.4)
+  set('[data-sp]', { cx: spx, cy: spy, transform: `rotate(-16 ${spx} ${spy})` })
+  set('[data-sh]', { rx: f2(13 - bob * 0.45) })
 
-  const isShy = shyMix > 0.35
-  const useHappyArcs = !isShy && !st.asleep && (esh === 'happy' || (activeMood === 'happy' && moodStr > 0.42))
-  const winkRight = !isShy && !st.asleep && activeMood === 'wink' && moodStr > 0.38
-  const useStars = !isShy && !st.asleep && esh === 'star' && !useHappyArcs
+  const expressive = shyMix <= 0.35 && !st.asleep
+  const useHappyArcs = expressive && (esh === 'happy' || (activeMood === 'happy' && moodStr > 0.42))
+  const winkRight = expressive && activeMood === 'wink' && moodStr > 0.38
+  const useStars = expressive && esh === 'star' && !useHappyArcs
   const sleepySq = activeMood === 'sleepy' ? 1 - 0.44 * moodStr : 1
   const alertScale = activeMood === 'alert' ? 1.15 : 1
   const curiousScale = activeMood === 'curious' ? 1 + 0.12 * moodStr : 1
-
-  const elPos = projectBotlingEye(-1, v, ax, ay, es)
-  const erPos = projectBotlingEye(1, v, ax, ay, es)
   const baseW = m.eyeW * esc.w * ea.w * alertScale
   const baseH = m.eyeH * esc.h * ea.h * alertScale
-  const lw = baseW * elPos.sx
-  const rw = baseW * erPos.sx * curiousScale
-  const lh = Math.max(0.75, baseH * elPos.sy * blink * sleepySq)
-  const rh = Math.max(0.75, baseH * erPos.sy * blink * sleepySq * curiousScale)
-
-  const setR = (sel: string, cx: number, cy: number, w: number, h: number, op: number) => {
-    const r = q(sel)
-    if (!r) return
-    r.setAttribute('x', (cx - w / 2).toFixed(2))
-    r.setAttribute('y', (cy - h / 2).toFixed(2))
-    r.setAttribute('width', w.toFixed(2))
-    r.setAttribute('height', h.toFixed(2))
-    r.setAttribute('rx', (Math.min(w, h) * ea.rxRatio).toFixed(2))
-    r.setAttribute('opacity', String(op))
-  }
-
   const hideEyes = useHappyArcs || useStars
-  q('[data-eye]')?.setAttribute('opacity', hideEyes ? '0' : '1')
-  q('[data-star]')?.setAttribute('opacity', useStars ? '1' : '0')
+  set('[data-eye]', { opacity: hideEyes ? '0' : '1' })
+  set('[data-star]', { opacity: useStars ? '1' : '0' })
 
-  function updateEye(side: 'l' | 'r', pos: typeof elPos, w: number, h: number) {
+  function updateEye(side: 'l' | 'r', pos: ProjectedEye, scale: number) {
+    const w = baseW * pos.sx * scale
+    const h = Math.max(0.75, baseH * pos.sy * blink * sleepySq * scale)
     const wink = side === 'r' && winkRight
-    const visible = hideEyes || wink ? 0 : 1
-    setR(`[data-r${side}]`, pos.cx, pos.cy + 0.35, w, h, visible)
-    setR(`[data-e${side}]`, pos.cx, pos.cy, w, h, visible)
-    const shine = visible && blink > 0.45
-    const highlight = q(`[data-h${side}]`)
-    highlight?.setAttribute('cx', (pos.cx - w * 0.2).toFixed(2))
-    highlight?.setAttribute('cy', (pos.cy - h * 0.24).toFixed(2))
-    highlight?.setAttribute('opacity', shine ? '1' : '0')
-    const second = q(`[data-h${side}2]`)
-    second?.setAttribute('cx', (pos.cx + w * 0.22).toFixed(2))
-    second?.setAttribute('cy', (pos.cy + h * 0.2).toFixed(2))
-    second?.setAttribute('opacity', esh === 'anime' && shine ? '0.82' : '0')
-    const arc = q(`[data-arc${side}]`)
-    arc?.setAttribute('d', happyArcPath(pos.cx, pos.cy, w, baseH * pos.sy))
-    arc?.setAttribute('opacity', useHappyArcs || wink ? '1' : '0')
-    if (useStars) {
-      q(`[data-star${side}]`)?.setAttribute('d', starEyePath(pos.cx, pos.cy, w * 0.66, Math.max(1.2, h * 0.62)))
-    }
+    const opacity = hideEyes || wink ? '0' : '1'
+    const box = (dy: number) => ({
+      x: f2(pos.cx - w / 2), y: f2(pos.cy + dy - h / 2), width: f2(w), height: f2(h), rx: f2(Math.min(w, h) * ea.rxRatio), opacity
+    })
+    set(`[data-r${side}]`, box(0.35))
+    set(`[data-e${side}]`, box(0))
+    const shine = opacity === '1' && blink > 0.45
+    set(`[data-h${side}]`, { cx: f2(pos.cx - w * 0.2), cy: f2(pos.cy - h * 0.24), opacity: shine ? '1' : '0' })
+    set(`[data-h${side}2]`, { cx: f2(pos.cx + w * 0.22), cy: f2(pos.cy + h * 0.2), opacity: esh === 'anime' && shine ? '0.82' : '0' })
+    set(`[data-arc${side}]`, { d: happyArcPath(pos.cx, pos.cy, w, baseH * pos.sy), opacity: useHappyArcs || wink ? '1' : '0' })
+    if (useStars) set(`[data-star${side}]`, { d: starEyePath(pos.cx, pos.cy, w * 0.66, Math.max(1.2, h * 0.62)) })
   }
-  updateEye('l', elPos, lw, lh)
-  updateEye('r', erPos, rw, rh)
+  updateEye('l', projectBotlingEye(-1, v, ax, ay, es), 1)
+  updateEye('r', projectBotlingEye(1, v, ax, ay, es), curiousScale)
 
   const busy = mood === 'think' || mood === 'work'
   const spd = mood === 'work' ? 5.6 : 3.6
-  svg.querySelectorAll('[data-dot]').forEach((d, i) => {
-    d.setAttribute('opacity', busy ? (0.26 + 0.74 * (0.5 + 0.5 * Math.sin(t * spd - i * 1.1))).toFixed(2) : '0')
+  svg.querySelectorAll('[data-dot]').forEach((dot, i) => {
+    dot.setAttribute('opacity', busy ? f2(0.26 + 0.74 * (0.5 + 0.5 * Math.sin(t * spd - i * 1.1))) : '0')
   })
-}
-
-interface PointerSample {
-  t: number
-  x: number
-  y: number
 }
 
 interface MountedEntry {
@@ -187,15 +127,16 @@ interface MountedEntry {
   opts: MountBotlingOptions
 }
 
+// One shared clock, pointer trail and visibility tracker drive every mounted Botling.
 const entries = new Set<MountedEntry>()
-const pointerTrail: PointerSample[] = []
+const visible = new Set<Element>()
+const pointerTrail: Array<{ t: number; x: number; y: number }> = []
 let pointerActive = false
 let pointerLastMove = 0
 let rafId = 0
 let lastTickMs = 0
 let motion: MediaQueryList | undefined
 let observer: IntersectionObserver | undefined
-const visible = new Set<Element>()
 let listenersBound = false
 let docHidden = false
 let wakeUntilMs = 0
@@ -207,11 +148,9 @@ function unbindGlobalListeners() {
   document.removeEventListener('visibilitychange', onVisibilityChange)
   motion?.removeEventListener('change', syncClock)
   observer?.disconnect()
-  observer = undefined
-  motion = undefined
+  observer = motion = undefined
   visible.clear()
-  listenersBound = false
-  pointerActive = false
+  listenersBound = pointerActive = false
   pointerTrail.length = 0
 }
 
@@ -220,34 +159,33 @@ function onPointerMove(e: PointerEvent) {
   pointerActive = true
   pointerLastMove = now
   pointerTrail.push({ t: now, x: e.clientX, y: e.clientY })
-  while (pointerTrail.length > 48 && now - pointerTrail[0].t > 1200) {
-    pointerTrail.shift()
-  }
+  while (pointerTrail.length > 48 && now - pointerTrail[0].t > 1200) pointerTrail.shift()
 }
 
 function onVisibilityChange() {
   const wasHidden = docHidden
   docHidden = document.hidden
-  if (wasHidden && !docHidden) {
-    // Let the returning tab show a brief alert expression.
-    wakeUntilMs = performance.now() + 550
-  }
+  // Let the returning tab show a brief alert expression.
+  if (wasHidden && !docHidden) wakeUntilMs = performance.now() + 550
   for (const { svg, opts, state } of entries) {
-    if (opts.sleepOnTabBlur) {
-      state.asleep = docHidden
-      state.startled = !docHidden
-      applyBotlingPose(svg, state, performance.now() / 1000)
-    }
+    if (!opts.sleepOnTabBlur) continue
+    state.asleep = docHidden
+    state.startled = !docHidden
+    applyBotlingPose(svg, state, performance.now() / 1000)
   }
   syncClock()
 }
 
+/** The most recent pointer sample at or before `targetTime` (delayed lookups create crowd waves). */
 function samplePointerAt(targetTime: number): { x: number; y: number } | null {
-  if (!pointerTrail.length) return null
-  for (let i = pointerTrail.length - 1; i >= 0; i--) {
-    if (pointerTrail[i].t <= targetTime) return pointerTrail[i]
-  }
-  return pointerTrail[0]
+  for (let i = pointerTrail.length - 1; i >= 0; i--) if (pointerTrail[i].t <= targetTime) return pointerTrail[i]
+  return pointerTrail[0] ?? null
+}
+
+function forget(entry: MountedEntry) {
+  observer?.unobserve(entry.svg)
+  visible.delete(entry.svg)
+  entries.delete(entry)
 }
 
 function stepAll(now: number) {
@@ -255,65 +193,43 @@ function stepAll(now: number) {
   const dtMs = lastTickMs ? Math.min(60, Math.max(1, now - lastTickMs)) : 16
   lastTickMs = now
   const t = now / 1000
+  // Pointer tracking fades back to ambient wandering once the pointer has been still for a while.
   const blend = pointerActive ? 1 - smoothstep((now - pointerLastMove - 2400) / 1600) : 0
 
   for (const entry of entries) {
     const { svg, state, opts } = entry
     if (!svg.isConnected) {
-      observer?.unobserve(svg)
-      visible.delete(svg)
-      entries.delete(entry)
+      forget(entry)
       continue
     }
     if (observer && !visible.has(svg)) continue
     const mood = (svg.dataset.mood as BotlingMood) || 'idle'
     const phase = Number(svg.dataset.phase) || 0.4
     const rect = svg.getBoundingClientRect()
+    const center = { cx: rect.left + rect.width / 2, cy: rect.top + rect.height / 2, radius: rect.width / 2 }
     const ambient = idleAmbientAim(t, phase)
-    let tx = ambient.x
-    let ty = ambient.y
-
     const explicitTarget = opts.getLookTarget?.() ?? null
     const shyNow = opts.getShy?.() ?? false
-    if (shyNow) {
-      tx = -0.78
-      ty = -0.32
-    } else if (explicitTarget && rect.width > 0) {
-      const aim = computeLookAtAim(
-        { cx: rect.left + rect.width / 2, cy: rect.top + rect.height / 2, radius: rect.width / 2 },
-        explicitTarget
-      )
-      tx = aim.x
-      ty = aim.y
-    } else if (mood === 'think') {
-      tx = Math.sin(t * 1.25 + phase) * 0.34
-      ty = -0.32 + Math.sin(t * 0.8) * 0.08
-    } else if (mood === 'work') {
-      tx = Math.sin(t * 2.4 + phase) * 0.36
-      ty = 0.14 + Math.sin(t * 1.6) * 0.08
-    } else if (mood === 'sleepy') {
-      tx = Math.sin(t * 0.35 + phase) * 0.12
-      ty = 0.22
-    } else if (opts.interactive !== false && blend > 0.01 && rect.width > 0) {
+
+    let aim = ambient
+    if (shyNow) aim = SHY_AIM
+    else if (explicitTarget && rect.width > 0) aim = computeLookAtAim(center, explicitTarget)
+    else if (mood === 'think') aim = { x: Math.sin(t * 1.25 + phase) * 0.34, y: -0.32 + Math.sin(t * 0.8) * 0.08 }
+    else if (mood === 'work') aim = { x: Math.sin(t * 2.4 + phase) * 0.36, y: 0.14 + Math.sin(t * 1.6) * 0.08 }
+    else if (mood === 'sleepy') aim = { x: Math.sin(t * 0.35 + phase) * 0.12, y: 0.22 }
+    else if (opts.interactive !== false && blend > 0.01 && rect.width > 0) {
       const sample = samplePointerAt(now - (opts.waveDelayMs ?? 0))
       if (sample) {
         const stepped = stepPointerGaze({
-          dx: sample.x - (rect.left + rect.width / 2),
-          dy: sample.y - (rect.top + rect.height / 2),
-          radius: rect.width / 2,
-          prevX: state.ax,
-          prevY: state.ay,
-          dtMs,
-          gain: blend
+          dx: sample.x - center.cx, dy: sample.y - center.cy, radius: center.radius, prevX: state.ax, prevY: state.ay, dtMs, gain: blend
         })
-        tx = ambient.x * (1 - blend) + stepped.tx
-        ty = ambient.y * (1 - blend) + stepped.ty
+        aim = { x: ambient.x * (1 - blend) + stepped.tx, y: ambient.y * (1 - blend) + stepped.ty }
       }
     }
 
     const k = 1 - Math.exp(-dtMs / 85)
-    state.ax += (tx - state.ax) * k
-    state.ay += (ty - state.ay) * k
+    state.ax += (aim.x - state.ax) * k
+    state.ay += (aim.y - state.ay) * k
     state.blink = blinkOpenness(t, phase)
     state.shy = shyNow
     const curShy = typeof state.shyMix === 'number' ? state.shyMix : shyNow ? 1 : 0
@@ -326,16 +242,16 @@ function stepAll(now: number) {
   syncClock()
 }
 
+/** Run the frame loop only while something is mounted, on screen, in a visible tab, with motion allowed. */
 function syncClock() {
   const awake = entries.size > 0 && !docHidden && !motion?.matches && (!observer || visible.size > 0)
-  if (awake && !rafId) {
-    rafId = requestAnimationFrame(stepAll)
-  } else if (!awake) {
-    if (rafId) cancelAnimationFrame(rafId)
-    rafId = 0
-    lastTickMs = 0
-    if (!entries.size) unbindGlobalListeners()
+  if (awake) {
+    rafId ||= requestAnimationFrame(stepAll)
+    return
   }
+  if (rafId) cancelAnimationFrame(rafId)
+  rafId = lastTickMs = 0
+  if (!entries.size) unbindGlobalListeners()
 }
 
 export function mountBotlingSvg(svg: SVGSVGElement, opts: MountBotlingOptions = {}): () => void {
@@ -349,9 +265,9 @@ export function mountBotlingSvg(svg: SVGSVGElement, opts: MountBotlingOptions = 
     motion?.addEventListener('change', syncClock)
     if (typeof IntersectionObserver !== 'undefined') {
       observer = new IntersectionObserver(records => {
-        for (const record of records) {
-          if (record.isIntersecting && record.target.isConnected) visible.add(record.target)
-          else visible.delete(record.target)
+        for (const { target, isIntersecting } of records) {
+          if (isIntersecting && target.isConnected) visible.add(target)
+          else visible.delete(target)
         }
         syncClock()
       })
@@ -362,8 +278,8 @@ export function mountBotlingSvg(svg: SVGSVGElement, opts: MountBotlingOptions = 
   state.shy = opts.getShy?.() ?? false
   if (typeof state.shyMix !== 'number') state.shyMix = state.shy ? 1 : 0
   if (state.shy && state.ax === 0 && state.ay === 0) {
-    state.ax = -0.78
-    state.ay = -0.32
+    state.ax = SHY_AIM.x
+    state.ay = SHY_AIM.y
   }
   const entry: MountedEntry = { svg, state, opts }
   entries.add(entry)
@@ -371,9 +287,7 @@ export function mountBotlingSvg(svg: SVGSVGElement, opts: MountBotlingOptions = 
   observer?.observe(svg)
   syncClock()
   return () => {
-    observer?.unobserve(svg)
-    visible.delete(svg)
-    entries.delete(entry)
+    forget(entry)
     syncClock()
   }
 }
