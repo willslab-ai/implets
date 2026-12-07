@@ -1,0 +1,28 @@
+name: Bug report
+description: Something looks or behaves wrong
+labels: ["bug"]
+body:
+  - type: input
+    id: dna
+    attributes:
+      label: Botling DNA
+      description: Copy it from Botling Studio (Copy DNA), if the bug involves a specific look.
+      placeholder: v1:squircle:gloss:es=round,c=2563eb
+  - type: dropdown
+    id: package
+    attributes:
+      label: Where did it happen?
+      options: ["Botling Studio (willslab.ai/botlings)", "@botlings/core", "@botlings/react", "@botlings/web-component", "A Botlings Arcade game"]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Browser and device
+      placeholder: Chrome 140 on macOS

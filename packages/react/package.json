@@ -4,7 +4,7 @@
   "description": "React <Botling /> avatar component and drop-in <BotlingStudio /> customizer.",
   "license": "MIT",
   "author": "Will Cunningham (WillsLab)",
-  "homepage": "https://botlings.willslab.ai",
+  "homepage": "https://willslab.ai/botlings/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/willslab-ai/botlings.git",

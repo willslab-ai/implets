@@ -1,6 +1,6 @@
 # Botlings — Product & Architecture Specification
 
-*Technical and product specification for **`Botlings`** (`github.com/willslab-ai/botlings` · `https://botlings.willslab.ai`).*
+*Technical and product specification for **`Botlings`** (`github.com/willslab-ai/botlings` · `https://willslab.ai/botlings/`).*
 
 ---
 
@@ -13,13 +13,13 @@
      - Web Component (Vue, Svelte, plain HTML, Gradio/Streamlit, Electron): `<botling-face dna="..." mood="think"></botling-face>`
      - Pure TS / SSR / static SVG: `renderBotlingSvg(dna)` & `botlingFromSeed(name)`
   2. **Studio (optional drop-in customizer):**
-     - `<BotlingStudio value={dna} onChange={setDna} />` (with `@botlings/react/studio.css`) — mount in-app or let users customize on `botlings.willslab.ai` and copy the ~50-byte `v1:` DNA string.
+     - `<BotlingStudio value={dna} onChange={setDna} />` (with `@botlings/react/studio.css`) — mount in-app or let users customize on `willslab.ai/botlings/` and copy the ~50-byte `v1:` DNA string.
 
 ### Monorepo Layout (Shipped in `v0.1.0`)
 - `packages/core` (`@botlings/core`) — Zero-dependency TypeScript geometry, SVG renderer, gaze math, WCAG contrast solver, versioned `v1:` DNA codec, strict input sanitizer, pack registry, and animation runtime. Hard budget: **`≤ 22 kB` gzip** for the full base catalog (12 bodies + 40 base accessories + gaze physics + pack registry; currently ~21 kB gzipped, CI-enforced via `.github/workflows/ci.yml`).
 - `packages/react` (`@botlings/react`) — `<Botling />` and `<BotlingStudio />`.
 - `packages/web-component` (`@botlings/web-component`) — Zero-framework `<botling-face>` custom element (npm entry sharing `@botlings/core` plus self-contained `@botlings/web-component/standalone` browser bundle).
-- `apps/playground` — Hosted at **`https://botlings.willslab.ai`** (Vite static build).
+- `apps/playground` — Hosted at **`https://willslab.ai/botlings/`** (Vite static build).
 
 ---
 
