@@ -1,0 +1,26 @@
+name: Show off your Botling
+description: Share a Botling you made or a place you're using Botlings
+title: "Show off: "
+labels: ["showcase"]
+body:
+  - type: input
+    id: dna
+    attributes:
+      label: DNA string
+      placeholder: v1:hex:gloss:es=almond,t=mohawk,tc=crimson,c=06b6d4
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Its name
+  - type: input
+    id: link
+    attributes:
+      label: Where does it live? (optional link)
+  - type: checkboxes
+    id: ok
+    attributes:
+      label: Permission
+      options:
+        - label: It's OK to feature this Botling in the README or on willslab.ai

@@ -1,0 +1,25 @@
+name: Accessory request
+description: Suggest a new hat, glasses, neckwear or face flair
+title: "Accessory: "
+labels: ["accessory", "enhancement"]
+body:
+  - type: dropdown
+    id: slot
+    attributes:
+      label: Slot
+      options: [Head (topper), Glasses, Neck, Face flair]
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What should it look like?
+      description: A sketch, reference image or description helps.
+    validations:
+      required: true
+  - type: checkboxes
+    id: build
+    attributes:
+      label: Want to build it?
+      options:
+        - label: I'd like to build this as an accessory pack (see CONTRIBUTING.md)

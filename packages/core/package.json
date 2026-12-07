@@ -4,7 +4,7 @@
   "description": "Zero-dependency 3D SVG Botlings engine, gaze physics, WCAG palettes, DNA codec, and accessory pack registry.",
   "license": "MIT",
   "author": "Will Cunningham (WillsLab)",
-  "homepage": "https://botlings.willslab.ai",
+  "homepage": "https://willslab.ai/botlings/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/willslab-ai/botlings.git",

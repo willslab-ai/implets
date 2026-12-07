@@ -9,7 +9,7 @@
     "type": "git",
     "url": "git+https://github.com/willslab-ai/botlings.git"
   },
-  "homepage": "https://botlings.willslab.ai",
+  "homepage": "https://willslab.ai/botlings/",
   "workspaces": [
     "packages/*",
     "apps/*"

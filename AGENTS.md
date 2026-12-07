@@ -1,6 +1,6 @@
 # Botlings — Agent Development Guide
 
-This repository owns **`Botlings`** (`github.com/willslab-ai/botlings` · `https://botlings.willslab.ai`) — a universal, framework-agnostic 3D SVG bot avatar engine, `<BotlingStudio />` customizer, `<botling-face>` Web Component, lazy-loaded accessory pack registry, and interactive browser playground by **Will Cunningham** (**WillsLab**).
+This repository owns **`Botlings`** (`github.com/willslab-ai/botlings` · `https://willslab.ai/botlings/`) — a universal, framework-agnostic 3D SVG bot avatar engine, `<BotlingStudio />` customizer, `<botling-face>` Web Component, lazy-loaded accessory pack registry, and interactive browser playground by **Will Cunningham** (**WillsLab**).
 
 ## Non-Negotiable Principles
 
@@ -15,7 +15,7 @@ This repository owns **`Botlings`** (`github.com/willslab-ai/botlings` · `https
 - `packages/core` (`@botlings/core`) — Geometry, WCAG shading palettes, gaze physics, SVG renderer, versioned DNA codec, pack registry, animation runtime.
 - `packages/react` (`@botlings/react`) — `<Botling />` (with `lookAt`, `shy`, `exploded`, and lighting props), `<BotlingStudio />`.
 - `packages/web-component` (`@botlings/web-component`) — Zero-framework `<botling-face>` custom element (shared-core npm entry + standalone CDN bundle).
-- `apps/playground` — Hosted interactive studio + demos (`botlings.willslab.ai`).
+- `apps/playground` — Hosted interactive studio + demos (`willslab.ai/botlings/`).
 
 ## Verification Gates
 
