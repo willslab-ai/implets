@@ -33,7 +33,7 @@ body {
 }
 
 .pg-wrap {
-  max-width: 1160px;
+  max-width: 1220px;
   margin: 0 auto;
   padding: 24px 20px 64px;
   display: flex;
@@ -190,12 +190,12 @@ body {
 .pg-use-mock {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 18px;
   padding: 14px 16px;
   border-radius: 5px;
   border: 1px solid #1a2438;
   background: #060910;
-  min-height: 116px;
+  min-height: 138px;
 }
 .pg-use-mock svg {
   flex-shrink: 0;
@@ -241,8 +241,8 @@ body {
 
 .pg-mock-avatar {
   position: relative;
-  width: 88px;
-  height: 88px;
+  width: 110px;
+  height: 110px;
   border-radius: 999px;
   background: #0e1420;
   border: 1px solid #24334d;
@@ -254,10 +254,10 @@ body {
 
 .pg-online-dot {
   position: absolute;
-  right: 2px;
-  bottom: 2px;
-  width: 14px;
-  height: 14px;
+  right: 3px;
+  bottom: 3px;
+  width: 16px;
+  height: 16px;
   border-radius: 999px;
   background: #3b82f6;
   border: 2px solid #060910;
@@ -448,7 +448,7 @@ body {
 .pg-text-measure { white-space: pre; font: 14px var(--font-mono); }
 .pg-email-track { overflow: hidden; }
 .pg-caret-target { top: 50%; width: 1px; height: 1px; }
-.pg-handle-placeholder { width: 140px; height: 140px; line-height: 140px; text-align: center; font: 64px var(--font-mono); color: var(--muted-foreground); }
+.pg-handle-placeholder { width: 176px; height: 176px; line-height: 176px; text-align: center; font: 76px var(--font-mono); color: var(--muted-foreground); }
 .pg-chip-btn:disabled { opacity: .5; cursor: default; }
 .pg-shelf { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .pg-shelf button { touch-action: none; user-select: none; cursor: grab; }

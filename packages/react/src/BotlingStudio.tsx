@@ -865,7 +865,7 @@ export function BotlingStudio({
             <div className="bs-stage-bot">
               <Botling
                 config={config}
-                size={232}
+                size={290}
                 exploded={exploded}
                 lightX={lightX}
                 lightY={lightY}
