@@ -1,14 +1,36 @@
-import { StrictMode, act } from 'react'
+import { StrictMode, act, type ReactNode } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { registerPack, unregisterPack } from '@botlings/core'
 import { Botling, BotlingDnaBar, BotlingStudio } from './index.js'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
-afterEach(() => {
+let root: ReturnType<typeof createRoot> | undefined
+
+function attachedHost() {
+  const container = document.createElement('div')
+  document.body.appendChild(container)
+  return container
+}
+
+async function mount(element: ReactNode, container = attachedHost()) {
+  root = createRoot(container)
+  await act(() => root!.render(element))
+  return container
+}
+
+async function click(button: HTMLButtonElement) {
+  await act(async () => button.click())
+}
+
+afterEach(async () => {
+  if (root) await act(() => root!.unmount())
+  root = undefined
   document.body.innerHTML = ''
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
 })
 
 describe('@botlings/react', () => {
@@ -30,45 +52,30 @@ describe('@botlings/react', () => {
     container.innerHTML = html
     document.body.appendChild(container)
 
-    let root: ReturnType<typeof hydrateRoot> | null = null
     await act(async () => {
       root = hydrateRoot(container, element)
     })
 
     expect(errorSpy).not.toHaveBeenCalled()
-    await act(async () => {
-      root?.unmount()
-    })
   })
 
   it('fires onChange once per Randomize click under StrictMode without render-phase warnings', async () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
     const onChange = vi.fn()
-    const container = document.createElement('div')
-    document.body.appendChild(container)
 
-    const root = createRoot(container)
-    await act(async () => {
-      root.render(
-        <StrictMode>
-          <BotlingStudio onChange={onChange} />
-        </StrictMode>
-      )
-    })
+    const container = await mount(
+      <StrictMode>
+        <BotlingStudio onChange={onChange} />
+      </StrictMode>
+    )
 
     const randomizeBtn = container.querySelector('button[title="Randomize unlocked slots"]') as HTMLButtonElement
     expect(randomizeBtn).not.toBeNull()
 
-    await act(async () => {
-      randomizeBtn.click()
-    })
+    await click(randomizeBtn)
 
     expect(onChange).toHaveBeenCalledTimes(1)
     expect(errorSpy).not.toHaveBeenCalled()
-
-    await act(async () => {
-      root.unmount()
-    })
   })
 
   it('does not hijack Ctrl+Z when focus is inside a host textarea', async () => {
@@ -79,15 +86,10 @@ describe('@botlings/react', () => {
     host.append(textarea, studioHost)
     document.body.appendChild(host)
 
-    const root = createRoot(studioHost)
-    await act(async () => {
-      root.render(<BotlingStudio onChange={onChange} />)
-    })
+    await mount(<BotlingStudio onChange={onChange} />, studioHost)
 
     const randomizeBtn = studioHost.querySelector('button[title="Randomize unlocked slots"]') as HTMLButtonElement
-    await act(async () => {
-      randomizeBtn.click()
-    })
+    await click(randomizeBtn)
     expect(onChange).toHaveBeenCalledTimes(1)
 
     textarea.focus()
@@ -98,18 +100,11 @@ describe('@botlings/react', () => {
 
     expect(event.defaultPrevented).toBe(false)
     expect(onChange).toHaveBeenCalledTimes(1)
-
-    await act(async () => {
-      root.unmount()
-    })
   })
 
   it('toggles hair and facial Wisdom separately on the stage and in thumbnails', async () => {
-    const container = document.createElement('div')
-    document.body.appendChild(container)
-    const root = createRoot(container)
     const changes = vi.fn()
-    await act(async () => root.render(<BotlingStudio defaultValue="orb:clay:t=side-part,f=beard" onChange={changes} />))
+    const container = await mount(<BotlingStudio defaultValue="orb:clay:t=side-part,f=beard" onChange={changes} />)
     const click = async (label: string) => {
       const button = [...container.querySelectorAll('button')].find(b => b.textContent?.trim() === label)!
       await act(async () => button.click())
@@ -123,16 +118,32 @@ describe('@botlings/react', () => {
     }
     await click('Freckles')
     expect([...container.querySelectorAll('button')].find(b => b.textContent === 'Wisdom')?.disabled).toBe(true)
-    await act(async () => root.unmount())
+  })
+
+  it('filters pack toppers and keeps the selected pack label when its filter is hidden', async () => {
+    const item = { slot: 'topper', draw: () => ({ front: '<circle r="1"/>' }) } as const
+    registerPack({ id: 'extras', name: 'Extras', items: [
+      { ...item, id: 'bangs', label: 'Bangs', category: 'hair' },
+      { ...item, id: 'hood', label: 'Hood' }
+    ] })
+    try {
+      const host = await mount(<BotlingStudio />)
+      const button = (label: string) => [...host.querySelectorAll('button')].find(b => b.textContent === label)
+      await click(button('Head')!)
+      await click(button('Hair (11)')!)
+      expect(button('Hood')).toBeUndefined()
+      await click(button('Bangs')!)
+      await click(button('Hats (11)')!)
+      expect(host.querySelector('.bs-slot-active')?.textContent).toContain('Bangs')
+      expect(button('Bangs')).toBeUndefined()
+      expect(button('Hood')).toBeDefined()
+    } finally {
+      unregisterPack('extras')
+    }
   })
 
   it('does not preview option tiles on hover until clicked', async () => {
-    const container = document.createElement('div')
-    document.body.appendChild(container)
-    const root = createRoot(container)
-    await act(async () => {
-      root.render(<BotlingStudio defaultValue="v1:pebble:clay:c=8b5cf6" />)
-    })
+    const container = await mount(<BotlingStudio defaultValue="v1:pebble:clay:c=8b5cf6" />)
 
     const stageSvg = () => container.querySelector('.bs-stage svg[data-bot]') as SVGSVGElement
     expect(stageSvg().dataset.v).toBe('pebble')
@@ -145,90 +156,55 @@ describe('@botlings/react', () => {
     })
     expect(stageSvg().dataset.v).toBe('pebble')
 
-    await act(async () => {
-      otherTile.click()
-    })
+    await click(otherTile)
     expect(stageSvg().dataset.v).not.toBe('pebble')
-
-    await act(async () => {
-      root.unmount()
-    })
   })
 
   it('omits the viewport mood audition bar and duplicate Happy feeling pill while supporting legacy em=happy', async () => {
-    const container = document.createElement('div')
-    document.body.appendChild(container)
-    const root = createRoot(container)
 
-    await act(async () => {
-      root.render(<BotlingStudio defaultValue="v1:pebble:clay:em=happy,c=8b5cf6" />)
-    })
+    const container = await mount(<BotlingStudio defaultValue="v1:pebble:clay:em=happy,c=8b5cf6" />)
 
     expect(container.querySelector('.bs-audition')).toBeNull()
 
     const eyesTab = [...container.querySelectorAll('.bs-rail-btn')].find(b => b.textContent?.trim() === 'Eyes') as HTMLButtonElement
-    await act(async () => {
-      eyesTab.click()
-    })
+    await click(eyesTab)
 
     const pills = [...container.querySelectorAll('.bs-pills .bs-pill')].map(b => b.textContent?.trim())
     expect(pills).toEqual(['Lively', 'Calm', 'Wink', 'Curious', 'Sleepy'])
     expect(container.textContent).toContain('Calm smiling eyes')
-
-    await act(async () => {
-      root.unmount()
-    })
   })
 
   it('syncs controlled name prop into the viewport name input', async () => {
-    const container = document.createElement('div')
-    document.body.appendChild(container)
-    const root = createRoot(container)
     const onNameChange = vi.fn()
 
-    await act(async () => {
-      root.render(<BotlingStudio name="Poppy" onNameChange={onNameChange} />)
-    })
+    const container = await mount(<BotlingStudio name="Poppy" onNameChange={onNameChange} />)
 
     const input = container.querySelector('.bs-name-input') as HTMLInputElement
     expect(input.value).toBe('Poppy')
 
-    await act(async () => {
-      root.render(<BotlingStudio name="Mochi" onNameChange={onNameChange} />)
-    })
+    await act(() => root!.render(<BotlingStudio name="Mochi" onNameChange={onNameChange} />))
     expect(input.value).toBe('Mochi')
 
     const dice = container.querySelector('.bs-name-dice') as HTMLButtonElement
-    await act(async () => {
-      dice.click()
-    })
+    await click(dice)
     expect(onNameChange).toHaveBeenCalledTimes(1)
     expect(onNameChange.mock.calls[0]?.[0]).not.toBe('Mochi')
-
-    await act(async () => {
-      root.unmount()
-    })
   })
 
   it('supports showDnaBar={false} and standalone <BotlingDnaBar /> paste-to-load and copy actions', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     vi.stubGlobal('navigator', { clipboard: { writeText } })
 
-    const container = document.createElement('div')
-    document.body.appendChild(container)
-    const root = createRoot(container)
     const onDnaChange = vi.fn()
     const initialDna = 'v1:pebble:clay:c=8b5cf6'
     const pastedDna = 'v1:orb:gloss:em=wink,c=3b82f6'
 
-    await act(async () => {
-      root.render(
-        <>
-          <BotlingStudio defaultValue={initialDna} showDnaBar={false} />
-          <BotlingDnaBar dna={initialDna} name="Mochi" onDnaChange={onDnaChange} />
-        </>
-      )
-    })
+    const container = await mount(
+      <>
+        <BotlingStudio defaultValue={initialDna} showDnaBar={false} />
+        <BotlingDnaBar dna={initialDna} name="Mochi" onDnaChange={onDnaChange} />
+      </>
+    )
 
     expect(container.querySelector('.botling-studio .bs-dna-bar')).toBeNull()
     const standaloneBar = container.querySelector('.bs-dna-bar')!
@@ -236,14 +212,10 @@ describe('@botlings/react', () => {
 
     const copyDnaBtn = [...standaloneBar.querySelectorAll('button')].find(b => b.textContent?.trim() === 'Copy DNA') as HTMLButtonElement
     const copySvgBtn = [...standaloneBar.querySelectorAll('button')].find(b => b.textContent?.trim() === 'Copy SVG') as HTMLButtonElement
-    await act(async () => {
-      copyDnaBtn.click()
-    })
+    await click(copyDnaBtn)
     expect(writeText).toHaveBeenCalledWith(initialDna)
 
-    await act(async () => {
-      copySvgBtn.click()
-    })
+    await click(copySvgBtn)
     expect(writeText.mock.calls[1]?.[0]).toContain('<svg ')
 
     const dnaInput = standaloneBar.querySelector('.bs-dna-input') as HTMLInputElement
@@ -261,10 +233,5 @@ describe('@botlings/react', () => {
 
     expect(onDnaChange).toHaveBeenCalledTimes(1)
     expect(onDnaChange.mock.calls[0]?.[0]).toBe(pastedDna)
-
-    await act(async () => {
-      root.unmount()
-    })
-    vi.unstubAllGlobals()
   })
 })

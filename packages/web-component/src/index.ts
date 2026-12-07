@@ -22,18 +22,7 @@ function parseFiniteAttr(el: HTMLElement, name: string): number | undefined {
 }
 
 export class BotlingFaceElement extends BaseHTMLElement {
-  static observedAttributes = [
-    'dna',
-    'seed',
-    'mood',
-    'size',
-    'static',
-    'shy',
-    'wave-delay',
-    'light-x',
-    'light-y',
-    'aria-label'
-  ]
+  static observedAttributes = ['dna', 'seed', 'mood', 'size', 'static', 'shy', 'wave-delay', 'light-x', 'light-y', 'aria-label']
 
   private cleanup: (() => void) | null = null
   private lookTargetEl: Element | null = null

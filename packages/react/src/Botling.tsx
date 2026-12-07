@@ -1,16 +1,16 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, type CSSProperties, type RefObject } from 'react'
 import {
-  botPhaseOffset,
-  encodeBotlingDna,
-  mountBotlingSvg,
-  renderBotlingSvg,
-  resolveBotlingInput,
-  type BotlingConfig,
-  type BotlingMood,
-  type BotlingPoseState
+  botPhaseOffset, encodeBotlingDna, mountBotlingSvg, renderBotlingSvg, resolveBotlingInput, type BotlingConfig,
+  type BotlingMood, type BotlingPoseState
 } from '@botlings/core'
 
 const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect
+
+/** An SSR-stable id prefix that is safe to embed in SVG ids. */
+export function useSvgId(prefix: string): string {
+  const id = useId()
+  return useMemo(() => prefix + id.replace(/[^A-Za-z0-9_-]/g, ''), [prefix, id])
+}
 
 export interface BotlingProps {
   /** Botling DNA string (`v1:...`) — takes precedence over `seed`. */
@@ -43,83 +43,50 @@ export interface BotlingProps {
   title?: string
 }
 
+/** Viewport centre of a `lookAt` target, or null when there is nothing visible to look at. */
+function lookPoint(target: BotlingProps['lookAt']): { x: number; y: number } | null {
+  if (!target) return null
+  const isElement = typeof Element !== 'undefined' && target instanceof Element
+  if (!isElement && 'x' in target && 'y' in target && typeof target.x === 'number' && typeof target.y === 'number') return target
+  const el = 'current' in target ? target.current : isElement ? target : null
+  const r = el?.getBoundingClientRect()
+  return r && (r.width > 0 || r.height > 0) ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null
+}
+
 export function Botling({
-  dna,
-  seed = 'botling',
-  config,
-  size = 64,
-  mood,
-  animated = true,
-  lookAt = null,
-  shy = false,
-  sleepOnTabBlur = false,
-  waveDelayMs = 0,
-  lightX,
-  lightY,
-  exploded = false,
-  className,
-  style,
-  title
+  dna, seed = 'botling', config, size = 64, mood, animated = true, lookAt = null, shy = false,
+  sleepOnTabBlur = false, waveDelayMs = 0, lightX, lightY, exploded = false, className, style, title
 }: BotlingProps) {
   const hostRef = useRef<HTMLSpanElement | null>(null)
   const poseRef = useRef<BotlingPoseState>({ ax: 0, ay: 0, blink: 1 })
-  const reactId = useId()
-  const idPrefix = useMemo(() => `br${reactId.replace(/[^A-Za-z0-9_-]/g, '')}`, [reactId])
+  const idPrefix = useSvgId('br')
+  // The mounted runtime reads these every frame, so prop changes never re-mount the SVG.
   const lookAtRef = useRef(lookAt)
   const shyRef = useRef(shy)
   lookAtRef.current = lookAt
   shyRef.current = shy
 
   const input = config ?? dna ?? seed
-  const canonicalKey = useMemo(() => {
-    const resolved = resolveBotlingInput(input)
-    return encodeBotlingDna(resolved)
-  }, [input])
-  const initialPhaseRef = useRef<number | null>(null)
-  if (initialPhaseRef.current === null) {
-    initialPhaseRef.current = botPhaseOffset(typeof input === 'string' ? input : canonicalKey)
-  }
-  const phase = initialPhaseRef.current
+  const canonicalKey = useMemo(() => encodeBotlingDna(resolveBotlingInput(input)), [input])
+  // Keep the first phase so the blink/idle rhythm survives later edits to the look.
+  const phase = useRef<number | null>(null)
+  phase.current ??= botPhaseOffset(typeof input === 'string' ? input : canonicalKey)
 
   const svgMarkup = useMemo(
-    () =>
-      renderBotlingSvg(canonicalKey, {
-        size,
-        mood,
-        animated,
-        phase,
-        lightX,
-        lightY,
-        idPrefix,
-        ariaLabel: title
-      }),
-    [canonicalKey, size, mood, animated, phase, lightX, lightY, idPrefix, title]
+    () => renderBotlingSvg(canonicalKey, { size, mood, animated, phase: phase.current!, lightX, lightY, idPrefix, ariaLabel: title }),
+    [canonicalKey, size, mood, animated, lightX, lightY, idPrefix, title]
   )
-
   const innerHtml = useMemo(() => ({ __html: svgMarkup }), [svgMarkup])
-  useIsomorphicLayoutEffect(() => {
-    const host = hostRef.current
-    if (!host) return
-    const svg = host.querySelector('svg[data-bot]') as SVGSVGElement | null
-    if (!svg || !animated) return
 
+  useIsomorphicLayoutEffect(() => {
+    const svg = hostRef.current?.querySelector('svg[data-bot]') as SVGSVGElement | null | undefined
+    if (!svg || !animated) return
     return mountBotlingSvg(svg, {
       waveDelayMs,
       sleepOnTabBlur,
       poseState: poseRef.current,
       getShy: () => shyRef.current,
-      getLookTarget: () => {
-        const cur = lookAtRef.current
-        if (!cur) return null
-        const isElement = typeof Element !== 'undefined' && cur instanceof Element
-        if (!isElement && 'x' in cur && 'y' in cur && typeof cur.x === 'number' && typeof cur.y === 'number') {
-          return cur
-        }
-        const el = 'current' in cur ? cur.current : isElement ? cur : null
-        if (!el) return null
-        const r = el.getBoundingClientRect()
-        return r.width > 0 || r.height > 0 ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null
-      }
+      getLookTarget: () => lookPoint(lookAtRef.current)
     })
   }, [svgMarkup, animated, waveDelayMs, sleepOnTabBlur])
 
@@ -128,14 +95,7 @@ export function Botling({
       ref={hostRef}
       title={title}
       className={['botling-host', exploded ? 'botling-exploded' : '', className].filter(Boolean).join(' ')}
-      style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        lineHeight: 0,
-        verticalAlign: 'middle',
-        ...style
-      }}
+      style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', lineHeight: 0, verticalAlign: 'middle', ...style }}
       dangerouslySetInnerHTML={innerHtml}
     />
   )
