@@ -48,6 +48,7 @@
   box-sizing: border-box;
 }
 .botling-studio {
+  container: studio / inline-size;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -74,9 +75,13 @@
   gap: 16px;
   align-items: start;
 }
-@media (max-width: 980px) {
+@container studio (max-width: 980px) {
   .bs-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1fr);
+  }
+  .bs-grid > .bs-rail {
+    grid-column: 1 / -1;
+    flex-flow: row wrap;
   }
 }
 
@@ -152,7 +157,6 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 444px;
 }
 .bs-stage-bot {
   display: flex;
@@ -164,9 +168,9 @@
   max-width: 100%;
   height: auto;
 }
-@media (max-width: 600px) {
-  .bs-stage {
-    min-height: 360px;
+@container studio (max-width: 640px) {
+  .bs-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 .bs-stage.bg-light {

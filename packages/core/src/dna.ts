@@ -100,10 +100,7 @@ export function sanitizeBotlingConfig(input?: Partial<BotlingConfig> | null): Bo
 }
 
 export function isBotlingDna(value: string | null | undefined): boolean {
-  if (!value || typeof value !== 'string') return false
-  const stripped = value.trim().replace(/^(?:v1:|botling:)/, '')
-  const segs = stripped.split(':')
-  return segs.length >= 2 && VARIANT_SET.has(segs[0]) && FINISH_SET.has(segs[1])
+  return parseBotlingDna(value) !== null
 }
 
 export function encodeBotlingDna(cfg: Partial<BotlingConfig>, opts: { versionPrefix?: boolean } = {}): string {
@@ -138,6 +135,7 @@ export function parseBotlingDna(raw: string | null | undefined): BotlingConfig |
   if (!raw || typeof raw !== 'string') return null
   const stripped = raw.trim().replace(/^(?:v1:|botling:)/, '')
   const segs = stripped.split(':')
+  if (segs.length === 1 && raw.trim().startsWith('botling:')) segs.push('clay')
   if (segs.length < 2 || !VARIANT_SET.has(segs[0]) || !FINISH_SET.has(segs[1])) return null
 
   const out: BotlingConfig = {
@@ -160,7 +158,7 @@ export function parseBotlingDna(raw: string | null | undefined): BotlingConfig |
       const k = kv.slice(0, eq)
       const val = kv.slice(eq + 1)
       if (!val) continue
-      if (k in slotMap) {
+      if (Object.hasOwn(slotMap, k)) {
         const [slot, set] = slotMap[k as keyof typeof slotMap]
         const tok = slot === 'flair' ? normalizeFlairToken(val) : isAllowedSlotToken(val, set) ? val : ''
         if (tok) out[slot] = tok

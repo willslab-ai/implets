@@ -193,6 +193,9 @@ let pointerActive = false
 let pointerLastMove = 0
 let rafId = 0
 let lastTickMs = 0
+let motion: MediaQueryList | undefined
+let observer: IntersectionObserver | undefined
+const visible = new Set<Element>()
 let listenersBound = false
 let docHidden = false
 let wakeUntilMs = 0
@@ -202,6 +205,11 @@ function unbindGlobalListeners() {
   window.removeEventListener('pointermove', onPointerMove)
   window.removeEventListener('pointerdown', onPointerMove)
   document.removeEventListener('visibilitychange', onVisibilityChange)
+  motion?.removeEventListener('change', syncClock)
+  observer?.disconnect()
+  observer = undefined
+  motion = undefined
+  visible.clear()
   listenersBound = false
   pointerActive = false
   pointerTrail.length = 0
@@ -231,6 +239,7 @@ function onVisibilityChange() {
       applyBotlingPose(svg, state, performance.now() / 1000)
     }
   }
+  syncClock()
 }
 
 function samplePointerAt(targetTime: number): { x: number; y: number } | null {
@@ -242,6 +251,7 @@ function samplePointerAt(targetTime: number): { x: number; y: number } | null {
 }
 
 function stepAll(now: number) {
+  rafId = 0
   const dtMs = lastTickMs ? Math.min(60, Math.max(1, now - lastTickMs)) : 16
   lastTickMs = now
   const t = now / 1000
@@ -250,9 +260,12 @@ function stepAll(now: number) {
   for (const entry of entries) {
     const { svg, state, opts } = entry
     if (!svg.isConnected) {
+      observer?.unobserve(svg)
+      visible.delete(svg)
       entries.delete(entry)
       continue
     }
+    if (observer && !visible.has(svg)) continue
     const mood = (svg.dataset.mood as BotlingMood) || 'idle'
     const phase = Number(svg.dataset.phase) || 0.4
     const rect = svg.getBoundingClientRect()
@@ -310,11 +323,18 @@ function stepAll(now: number) {
     applyBotlingPose(svg, state, t)
   }
 
-  if (entries.size > 0) {
+  syncClock()
+}
+
+function syncClock() {
+  const awake = entries.size > 0 && !docHidden && !motion?.matches && (!observer || visible.size > 0)
+  if (awake && !rafId) {
     rafId = requestAnimationFrame(stepAll)
-  } else {
+  } else if (!awake) {
+    if (rafId) cancelAnimationFrame(rafId)
     rafId = 0
-    unbindGlobalListeners()
+    lastTickMs = 0
+    if (!entries.size) unbindGlobalListeners()
   }
 }
 
@@ -325,6 +345,17 @@ export function mountBotlingSvg(svg: SVGSVGElement, opts: MountBotlingOptions = 
     window.addEventListener('pointermove', onPointerMove, { passive: true })
     window.addEventListener('pointerdown', onPointerMove, { passive: true })
     document.addEventListener('visibilitychange', onVisibilityChange)
+    motion = window.matchMedia?.('(prefers-reduced-motion: reduce)')
+    motion?.addEventListener('change', syncClock)
+    if (typeof IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(records => {
+        for (const record of records) {
+          if (record.isIntersecting && record.target.isConnected) visible.add(record.target)
+          else visible.delete(record.target)
+        }
+        syncClock()
+      })
+    }
     listenersBound = true
   }
   const state: BotlingPoseState = opts.poseState ?? { ax: 0, ay: 0, blink: 1 }
@@ -337,18 +368,12 @@ export function mountBotlingSvg(svg: SVGSVGElement, opts: MountBotlingOptions = 
   const entry: MountedEntry = { svg, state, opts }
   entries.add(entry)
   applyBotlingPose(svg, state, performance.now() / 1000)
-  if (!rafId) {
-    lastTickMs = performance.now()
-    rafId = requestAnimationFrame(stepAll)
-  }
+  observer?.observe(svg)
+  syncClock()
   return () => {
+    observer?.unobserve(svg)
+    visible.delete(svg)
     entries.delete(entry)
-    if (entries.size === 0) {
-      if (rafId) {
-        cancelAnimationFrame(rafId)
-        rafId = 0
-      }
-      unbindGlobalListeners()
-    }
+    syncClock()
   }
 }

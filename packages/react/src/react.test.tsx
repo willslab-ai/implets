@@ -12,6 +12,16 @@ afterEach(() => {
 })
 
 describe('@botlings/react', () => {
+  it('embeds a 260px stage without renaming the host agent', () => {
+    const host = document.createElement('div')
+    host.innerHTML = renderToString(<BotlingStudio stageSize={260} showNameInput={false} />)
+    expect(host.querySelector('.bs-stage-bot svg')?.getAttribute('width')).toBe('260')
+    expect(host.querySelector('.bs-br')).toBeNull()
+    host.innerHTML = renderToString(<BotlingStudio />)
+    expect(host.querySelector('.bs-stage-bot svg')?.getAttribute('width')).toBe('436')
+    expect(host.querySelector('.bs-name-input')).toBeTruthy()
+  })
+
   it('hydrates SSR <Botling /> without SVG ID mismatch', async () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
     const element = <Botling dna="v1:pebble:clay:t=bow-hair,c=8b5cf6" animated={false} size={64} />

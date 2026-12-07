@@ -190,6 +190,8 @@ export interface BotlingStudioProps {
   onNameChange?: (name: string) => void
   /** Whether to render the bottom DNA & export bar inside the studio card (default: true). */
   showDnaBar?: boolean
+  stageSize?: number
+  showNameInput?: boolean
   /** Optional custom actions rendered in the bottom DNA bar (e.g. Download PNG, Share Link). */
   extraExportActions?: (ctx: { dna: string; config: BotlingConfig; name: string; svg: string }) => ReactNode
   /** Optional footer row rendered inside the main studio card directly below the DNA bar. */
@@ -291,6 +293,8 @@ export function BotlingStudio({
   onChange,
   onNameChange,
   showDnaBar = true,
+  stageSize = 436,
+  showNameInput = true,
   extraExportActions,
   footerSlot,
   exploded = false,
@@ -778,7 +782,7 @@ export function BotlingStudio({
 
         {/* Center Stage */}
         <div className="bs-stage-col">
-          <div className={`bs-stage${backdrop !== 'soft' ? ` bg-${backdrop}` : ''}`}>
+          <div style={{ minHeight: `min(100cqi, ${stageSize + 8}px)` }} className={`bs-stage${backdrop !== 'soft' ? ` bg-${backdrop}` : ''}`}>
             <div className="bs-tl">
               <div className="bs-bg-dots" title="Stage backdrop">
                 {(
@@ -865,7 +869,7 @@ export function BotlingStudio({
             <div className="bs-stage-bot">
               <Botling
                 config={config}
-                size={436}
+                size={stageSize}
                 exploded={exploded}
                 lightX={lightX}
                 lightY={lightY}
@@ -879,7 +883,7 @@ export function BotlingStudio({
               </div>
             </div>
 
-            <div className="bs-br">
+            {showNameInput && <div className="bs-br">
               <input
                 type="text"
                 className="bs-name-input"
@@ -900,7 +904,7 @@ export function BotlingStudio({
               >
                 <Dices size={14} />
               </button>
-            </div>
+            </div>}
           </div>
         </div>
 
