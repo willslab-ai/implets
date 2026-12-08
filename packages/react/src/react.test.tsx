@@ -160,18 +160,15 @@ describe('@botlings/react', () => {
     expect(stageSvg().dataset.v).not.toBe('pebble')
   })
 
-  it('omits the viewport mood audition bar and duplicate Happy feeling pill while supporting legacy em=happy', async () => {
-
-    const container = await mount(<BotlingStudio defaultValue="v1:pebble:clay:em=happy,c=8b5cf6" />)
+  it('keeps the Eyes tab focused on eye size and shape without static feeling pills or audition bar', async () => {
+    const container = await mount(<BotlingStudio defaultValue="v1:pebble:clay:c=8b5cf6" />)
 
     expect(container.querySelector('.bs-audition')).toBeNull()
 
     const eyesTab = [...container.querySelectorAll('.bs-rail-btn')].find(b => b.textContent?.trim() === 'Eyes') as HTMLButtonElement
     await click(eyesTab)
 
-    const pills = [...container.querySelectorAll('.bs-pills .bs-pill')].map(b => b.textContent?.trim())
-    expect(pills).toEqual(['Lively', 'Calm', 'Wink', 'Curious', 'Sleepy'])
-    expect(container.textContent).toContain('Calm smiling eyes')
+    expect(container.querySelectorAll('.bs-pills .bs-pill')).toHaveLength(0)
   })
 
   it('syncs controlled name prop into the viewport name input', async () => {
@@ -197,7 +194,7 @@ describe('@botlings/react', () => {
 
     const onDnaChange = vi.fn()
     const initialDna = 'v1:pebble:clay:c=8b5cf6'
-    const pastedDna = 'v1:orb:gloss:em=wink,c=3b82f6'
+    const pastedDna = 'v1:orb:gloss:es=round,c=3b82f6'
 
     const container = await mount(
       <>

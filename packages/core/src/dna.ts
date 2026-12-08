@@ -3,35 +3,27 @@ import { clamp, nearestStepIndex } from './geometry.js'
 import { BODY_PRESETS, ITEM_PRESETS, canonicalItemColor, normalizeHex } from './palette.js'
 import { isPackToken } from './packs.js'
 import {
-  BOTLING_EMOTION_MODES, BOTLING_EYE_SHAPES, BOTLING_EYE_SIZE_DEFAULT, BOTLING_EYE_SIZE_STEPS, BOTLING_FINISHES,
+  BOTLING_EYE_SHAPES, BOTLING_EYE_SIZE_DEFAULT, BOTLING_EYE_SIZE_STEPS, BOTLING_FINISHES,
   BOTLING_FLAIRS, BOTLING_GLASSES, BOTLING_GLASSES_TINTS, BOTLING_ITEM_SCALE_DEFAULT, BOTLING_ITEM_SCALE_STEPS,
-  BOTLING_NECKS, BOTLING_TOPPERS, BOTLING_VARIANTS, DEFAULT_BOTLING_CONFIG, type BotlingConfig, type BotlingEmotionMode,
-  type BotlingSlot
+  BOTLING_NECKS, BOTLING_TOPPERS, BOTLING_VARIANTS, DEFAULT_BOTLING_CONFIG, type BotlingConfig, type BotlingSlot
 } from './types.js'
 
-const VARIANTS = new Set<string>(BOTLING_VARIANTS)
-const FINISHES = new Set<string>(BOTLING_FINISHES)
-const EYE_SHAPES = new Set<string>(BOTLING_EYE_SHAPES)
-const EMOTIONS = new Set<string>(BOTLING_EMOTION_MODES)
-const TINTS = new Set<string>(BOTLING_GLASSES_TINTS)
+const oneOf = <T extends string>(list: readonly T[], val: unknown, fallback: T): T =>
+  typeof val === 'string' && (list as readonly string[]).includes(val) ? (val as T) : fallback
+
 /** DNA key letter and built-in item whitelist for each accessory slot. */
-const SLOTS: Record<string, [BotlingSlot, Set<string>]> = {
-  t: ['topper', new Set(BOTLING_TOPPERS)],
-  g: ['glasses', new Set(BOTLING_GLASSES)],
-  n: ['neck', new Set(BOTLING_NECKS)],
-  f: ['flair', new Set(BOTLING_FLAIRS)]
+const SLOTS: Record<string, [BotlingSlot, readonly string[]]> = {
+  t: ['topper', BOTLING_TOPPERS],
+  g: ['glasses', BOTLING_GLASSES],
+  n: ['neck', BOTLING_NECKS],
+  f: ['flair', BOTLING_FLAIRS]
 }
 const SLOT_ENTRIES = Object.entries(SLOTS)
-
-/** `val` if it is a whitelisted member of `set`, else `fallback`. */
-function oneOf<T extends string>(set: Set<string>, val: unknown, fallback: T): T {
-  return typeof val === 'string' && set.has(val) ? (val as T) : fallback
-}
 
 /** A built-in or `@pack/item` token for the slot keyed `key`, else `''` (legacy `stubble` maps to `beard`). */
 function slotToken(key: string, val: unknown): string {
   if (key === 'f' && val === 'stubble') return 'beard'
-  return typeof val === 'string' && (SLOTS[key][1].has(val) || isPackToken(val)) ? val : ''
+  return typeof val === 'string' && (SLOTS[key][1].includes(val) || isPackToken(val)) ? val : ''
 }
 
 function snapStep(val: unknown, steps: readonly number[], fallback: number): number {
@@ -43,12 +35,11 @@ function snapStep(val: unknown, steps: readonly number[], fallback: number): num
 export function sanitizeBotlingConfig(input?: Partial<BotlingConfig> | null): BotlingConfig {
   const raw: Partial<BotlingConfig> = input && typeof input === 'object' ? input : {}
   const out = {
-    variant: oneOf(VARIANTS, raw.variant, DEFAULT_BOTLING_CONFIG.variant),
+    variant: oneOf(BOTLING_VARIANTS, raw.variant, DEFAULT_BOTLING_CONFIG.variant),
     finish: raw.finish === 'gloss' ? 'gloss' : 'clay',
     color: (typeof raw.color === 'string' ? normalizeHex(raw.color) : null) ?? DEFAULT_BOTLING_CONFIG.color,
     eyeSize: snapStep(raw.eyeSize, BOTLING_EYE_SIZE_STEPS, BOTLING_EYE_SIZE_DEFAULT),
-    eyeShape: oneOf(EYE_SHAPES, raw.eyeShape, DEFAULT_BOTLING_CONFIG.eyeShape),
-    feeling: oneOf(EMOTIONS, raw.feeling, DEFAULT_BOTLING_CONFIG.feeling)
+    eyeShape: oneOf(BOTLING_EYE_SHAPES, raw.eyeShape, DEFAULT_BOTLING_CONFIG.eyeShape)
   } as BotlingConfig
   for (const [key, [slot]] of SLOT_ENTRIES) {
     const color = raw[`${slot}Color`]
@@ -56,13 +47,13 @@ export function sanitizeBotlingConfig(input?: Partial<BotlingConfig> | null): Bo
     if (slot === 'topper' || slot === 'flair') out[`${slot}Wisdom`] = raw[`${slot}Wisdom`] === true
     out[`${slot}Color`] = typeof color === 'string' ? canonicalItemColor(color) : 'auto'
     out[`${slot}Scale`] = snapStep(raw[`${slot}Scale`], BOTLING_ITEM_SCALE_STEPS, BOTLING_ITEM_SCALE_DEFAULT)
-    if (slot === 'glasses') out.glassesTint = oneOf(TINTS, raw.glassesTint, 'auto')
+    if (slot === 'glasses') out.glassesTint = oneOf(BOTLING_GLASSES_TINTS, raw.glassesTint, 'auto')
   }
   return out
 }
 
 export function isBotlingDna(value: string | null | undefined): boolean {
-  return parseBotlingDna(value) !== null
+  return !!parseBotlingDna(value)
 }
 
 export function encodeBotlingDna(cfg: Partial<BotlingConfig>, opts: { versionPrefix?: boolean } = {}): string {
@@ -70,7 +61,6 @@ export function encodeBotlingDna(cfg: Partial<BotlingConfig>, opts: { versionPre
   const parts: string[] = []
   if (full.eyeSize !== BOTLING_EYE_SIZE_DEFAULT) parts.push(`e=${full.eyeSize}`)
   if (full.eyeShape !== 'pill') parts.push(`es=${full.eyeShape}`)
-  if (full.feeling !== 'auto') parts.push(`em=${full.feeling}`)
   if (full.topperWisdom) parts.push('hw=1')
   if (full.flairWisdom) parts.push('fw=1')
   for (const [key, [slot]] of SLOT_ENTRIES) {
@@ -89,7 +79,7 @@ export function parseBotlingDna(raw: string | null | undefined): BotlingConfig |
   if (!raw || typeof raw !== 'string') return null
   const segs = raw.trim().replace(/^(?:v1:|botling:)/, '').split(':')
   if (segs.length === 1 && raw.trim().startsWith('botling:')) segs.push('clay')
-  if (segs.length < 2 || !VARIANTS.has(segs[0]) || !FINISHES.has(segs[1])) return null
+  if (segs.length < 2 || !(BOTLING_VARIANTS as readonly string[]).includes(segs[0]) || !(BOTLING_FINISHES as readonly string[]).includes(segs[1])) return null
 
   const out = { ...DEFAULT_BOTLING_CONFIG, variant: segs[0], finish: segs[1] } as BotlingConfig
   for (const kv of (segs[2] ?? '').split(',')) {
@@ -104,12 +94,11 @@ export function parseBotlingDna(raw: string | null | undefined): BotlingConfig |
       else if (field === 's') out[`${slot}Scale`] = snapStep(val, BOTLING_ITEM_SCALE_STEPS, out[`${slot}Scale`])
       else out[slot] = slotToken(key, val) || out[slot]
     } else if (k === 'e') out.eyeSize = snapStep(val, BOTLING_EYE_SIZE_STEPS, out.eyeSize)
-    else if (k === 'es') out.eyeShape = oneOf(EYE_SHAPES, val, out.eyeShape)
-    else if (k === 'em') out.feeling = oneOf(EMOTIONS, val, out.feeling)
+    else if (k === 'es') out.eyeShape = oneOf(BOTLING_EYE_SHAPES, val, out.eyeShape)
     else if (k === 'c') out.color = normalizeHex(val) ?? out.color
     else if (k === 'hw') out.topperWisdom = val === '1'
     else if (k === 'fw') out.flairWisdom = val === '1'
-    else if (k === 'gt') out.glassesTint = oneOf(TINTS, val, out.glassesTint)
+    else if (k === 'gt') out.glassesTint = oneOf(BOTLING_GLASSES_TINTS, val, out.glassesTint)
   }
   return out
 }
@@ -133,8 +122,6 @@ export function botlingFromSeed(seed: string): BotlingConfig {
   }
 }
 
-const RANDOM_FEELINGS: readonly BotlingEmotionMode[] = ['auto', 'none', 'wink', 'curious', 'sleepy']
-
 /** Generate a curated random Botling configuration using the given RNG. */
 export function randomBotlingConfig(rng: () => number = Math.random): BotlingConfig {
   const pick = <T,>(arr: readonly T[]): T => arr[clamp(Math.floor(rng() * arr.length), 0, arr.length - 1)]
@@ -151,7 +138,6 @@ export function randomBotlingConfig(rng: () => number = Math.random): BotlingCon
     color: pick(BODY_PRESETS).hex,
     eyeSize: pick(BOTLING_EYE_SIZE_STEPS.slice(1, 6)),
     eyeShape: pick(BOTLING_EYE_SHAPES),
-    feeling: rng() < 0.65 ? 'auto' : pick(RANDOM_FEELINGS),
     topper,
     topperColor: col(topper, 0.45),
     glasses,

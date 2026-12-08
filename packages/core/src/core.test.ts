@@ -3,6 +3,7 @@ import {
   BOTLING_FLAIRS,
   BOTLING_HAIR_TOPPERS,
   BOTLING_GLASSES,
+  BOTLING_MOODS,
   BOTLING_NECKS,
   BOTLING_TOPPERS,
   BOTLING_VARIANTS,
@@ -64,8 +65,9 @@ describe('@botlings/core DNA codec', () => {
     expect(svgSun).toContain('fill="url(#ln-sunr)"')
     const beardLayer = svgSun.split('data-layer="flair"')[1].split('data-layer="eyes"')[0]
     expect(beardLayer).not.toContain('<circle')
-    expect(beardLayer).toContain('M18.6 ')
-    expect(beardLayer).toContain(' 25.4 ')
+    expect(beardLayer).not.toContain('M18.6 ')
+    const longBeardLayer = renderBotlingSvg({ flair: 'long-beard' }, { idPrefix: 'lbrd' }).split('data-layer="flair"')[1].split('data-layer="eyes"')[0]
+    expect(longBeardLayer).not.toContain('M18.6 ')
 
     const clearWayfarer = encodeBotlingDna({ glasses: 'shades', glassesTint: 'clear' })
     expect(clearWayfarer).toContain('gt=clear')
@@ -128,7 +130,6 @@ describe('@botlings/core DNA codec', () => {
     for (let n = 0; n < 12; n++) {
       const cfg = randomBotlingConfig(rng)
       expect(cfg).toEqual(sanitizeBotlingConfig(cfg))
-      expect(cfg.feeling).not.toBe('happy')
       const parsed = parseBotlingDna(encodeBotlingDna(cfg))
       expect(parsed).toEqual(cfg)
     }
@@ -312,42 +313,56 @@ describe('@botlings/core SVG renderer & pack registry', () => {
     expect(renderEyeGlyphSvg('star')).toContain('<svg ')
   })
 
-  it('renders static SVG feelings and moods accurately while keeping idle/none neutral', () => {
+  it('renders static SVG moods accurately with eyelid shaping while keeping idle/none neutral', () => {
     const parse = (svg: string) => {
       const host = document.createElement('div')
       host.innerHTML = svg
       return host.querySelector('svg') as SVGSVGElement
     }
 
-    const idleSvg = renderBotlingSvg({ variant: 'pebble', feeling: 'auto' }, { animated: false, idPrefix: 'st' })
-    const noneSvg = renderBotlingSvg({ variant: 'pebble', feeling: 'none' }, { animated: false, idPrefix: 'st' })
+    const idleSvg = renderBotlingSvg({ variant: 'pebble' }, { animated: false, mood: 'idle', idPrefix: 'st' })
+    const noneSvg = renderBotlingSvg({ variant: 'pebble' }, { animated: false, mood: 'none', idPrefix: 'st' })
     expect(idleSvg).toBe(noneSvg)
     const idleDoc = parse(idleSvg)
     const baseEyeH = Number(idleDoc.querySelector('[data-el]')?.getAttribute('height'))
     const baseEyeW = Number(idleDoc.querySelector('[data-er]')?.getAttribute('width'))
     const baseBodyD = idleDoc.querySelector('[data-b]')?.getAttribute('d')
+    const baseClipL = idleDoc.querySelector('[data-cll]')?.getAttribute('d')
 
-    const happyDoc = parse(renderBotlingSvg({ variant: 'pebble', feeling: 'happy' }, { animated: false, idPrefix: 'st' }))
+    const happyDoc = parse(renderBotlingSvg({ variant: 'pebble' }, { animated: false, mood: 'happy', idPrefix: 'st' }))
     expect(happyDoc.querySelector('[data-eye]')?.getAttribute('opacity')).toBe('0')
-    expect(happyDoc.querySelector('[data-arcl]')?.getAttribute('opacity')).toBe('1')
-    expect(happyDoc.querySelector('[data-arcr]')?.getAttribute('opacity')).toBe('1')
+    expect(happyDoc.querySelector('[data-arcl]')?.getAttribute('opacity')).toBe('1.00')
+    expect(happyDoc.querySelector('[data-arcr]')?.getAttribute('opacity')).toBe('1.00')
 
-    const winkDoc = parse(renderBotlingSvg({ variant: 'pebble', feeling: 'wink' }, { animated: false, idPrefix: 'st' }))
+    const winkDoc = parse(renderBotlingSvg({ variant: 'pebble' }, { animated: false, mood: 'wink', idPrefix: 'st' }))
     expect(winkDoc.querySelector('[data-eye]')?.getAttribute('opacity')).toBe('1')
     expect(winkDoc.querySelector('[data-el]')?.getAttribute('opacity')).toBeNull()
-    expect(winkDoc.querySelector('[data-er]')?.getAttribute('opacity')).toBe('0')
-    expect(winkDoc.querySelector('[data-arcl]')?.getAttribute('opacity')).toBe('0')
-    expect(winkDoc.querySelector('[data-arcr]')?.getAttribute('opacity')).toBe('1')
+    expect(winkDoc.querySelector('[data-er]')?.getAttribute('opacity')).toBe('0.00')
+    expect(winkDoc.querySelector('[data-arcl]')?.getAttribute('opacity')).toBe('0.00')
+    expect(winkDoc.querySelector('[data-arcr]')?.getAttribute('opacity')).toBe('1.00')
 
-    const sleepyDoc = parse(renderBotlingSvg({ variant: 'pebble', feeling: 'sleepy' }, { animated: false, idPrefix: 'st' }))
-    expect(Number(sleepyDoc.querySelector('[data-el]')?.getAttribute('height'))).toBeLessThan(baseEyeH * 0.65)
-    expect(sleepyDoc.querySelector('[data-h]')?.getAttribute('transform')).toBe('translate(0 0.80)')
+    const sleepyDoc = parse(renderBotlingSvg({ variant: 'pebble' }, { animated: false, mood: 'sleepy', idPrefix: 'st' }))
+    expect(sleepyDoc.querySelector('[data-cll]')?.getAttribute('d')).not.toBe(baseClipL)
+    expect(sleepyDoc.querySelector('[data-h]')?.getAttribute('transform')).toBe('translate(0.00 0.98)')
 
-    const curiousDoc = parse(renderBotlingSvg({ variant: 'pebble', feeling: 'curious' }, { animated: false, idPrefix: 'st' }))
-    expect(Number(curiousDoc.querySelector('[data-er]')?.getAttribute('width'))).toBeGreaterThan(baseEyeW * 1.08)
+    const asleepDoc = parse(renderBotlingSvg({ variant: 'pebble' }, { animated: false, mood: 'asleep', idPrefix: 'st' }))
+    expect(asleepDoc.querySelector('[data-eye]')?.getAttribute('opacity')).toBe('0')
+    expect(asleepDoc.querySelector('[data-zzz]')?.getAttribute('opacity')).toBe('1')
+    expect(asleepDoc.querySelectorAll('[data-z]')).toHaveLength(3)
+
+    const curiousDoc = parse(renderBotlingSvg({ variant: 'pebble' }, { animated: false, mood: 'curious', idPrefix: 'st' }))
+    expect(Number(curiousDoc.querySelector('[data-er]')?.getAttribute('width'))).toBeGreaterThan(baseEyeW * 1.05)
     expect(curiousDoc.querySelector('[data-b]')?.getAttribute('d')).not.toBe(baseBodyD)
 
     const alertDoc = parse(renderBotlingSvg({ variant: 'pebble' }, { animated: false, mood: 'alert', idPrefix: 'st' }))
     expect(Number(alertDoc.querySelector('[data-el]')?.getAttribute('height'))).toBeGreaterThan(baseEyeH * 1.1)
+
+    const bashfulDoc = parse(renderBotlingSvg({ variant: 'pebble' }, { animated: false, mood: 'bashful', idPrefix: 'st' }))
+    expect(Number(bashfulDoc.querySelector('[data-blush]')?.getAttribute('opacity'))).toBeGreaterThan(0.5)
+
+    for (const mood of BOTLING_MOODS) {
+      const svg = renderBotlingSvg({ variant: 'pebble' }, { animated: false, mood, idPrefix: `m-${mood}` })
+      expect(svg).not.toContain('NaN')
+    }
   })
 })

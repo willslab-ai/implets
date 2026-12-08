@@ -35,10 +35,10 @@ export const BOTLING_EYE_SHAPE_ASPECT: Record<BotlingEyeShape, { w: number; h: n
   star: { w: 1.24, h: 1.08, rxRatio: 0.5 }
 }
 
-export const BOTLING_EMOTION_MODES = ['auto', 'none', 'happy', 'wink', 'curious', 'sleepy'] as const
-export type BotlingEmotionMode = (typeof BOTLING_EMOTION_MODES)[number]
-
-export const BOTLING_MOODS = ['idle', 'think', 'work', 'happy', 'alert', 'wink', 'curious', 'sleepy', 'none'] as const
+export const BOTLING_MOODS = [
+  'idle', 'happy', 'cozy', 'wink', 'curious', 'think', 'work',
+  'sleepy', 'asleep', 'alert', 'worried', 'skeptical', 'mischievous', 'deadpan', 'bashful', 'none'
+] as const
 export type BotlingMood = (typeof BOTLING_MOODS)[number]
 
 export const BOTLING_HAIR_TOPPERS = ['tuft', 'quiff', 'curly', 'mohawk', 'bob', 'pigtails', 'ponytail', 'bow-hair', 'updo', 'side-part'] as const
@@ -74,7 +74,6 @@ export interface BotlingConfig extends SlotFields {
   color: string
   eyeSize: number
   eyeShape: BotlingEyeShape
-  feeling: BotlingEmotionMode
   topperWisdom: boolean
   flairWisdom: boolean
   glassesTint: BotlingGlassesTint
@@ -131,7 +130,7 @@ export const CUTE_BOTLING_NAMES: readonly string[] =
   'Mochi,Pip,Bloop,Noodle,Kip,Waffle,Sprout,Gizmo,Cosmo,Biscuit,Tofu,Pixel,Luma,Fig,Ollie,Puff,Zuzu,Clover,Milo,Poppy,Nibbles,Bean,Pebble,Bramble,Tango,Juniper,Sable,Ziggy,Puddles,Vesper'.split(',')
 
 export const DEFAULT_BOTLING_CONFIG: BotlingConfig = {
-  variant: 'pebble', finish: 'clay', color: '#8b5cf6', eyeSize: BOTLING_EYE_SIZE_DEFAULT, eyeShape: 'pill', feeling: 'auto',
+  variant: 'pebble', finish: 'clay', color: '#8b5cf6', eyeSize: BOTLING_EYE_SIZE_DEFAULT, eyeShape: 'pill',
   topper: '', topperColor: 'auto', topperWisdom: false, topperScale: BOTLING_ITEM_SCALE_DEFAULT,
   glasses: '', glassesColor: 'auto', glassesScale: BOTLING_ITEM_SCALE_DEFAULT, glassesTint: 'auto',
   neck: '', neckColor: 'auto', neckScale: BOTLING_ITEM_SCALE_DEFAULT,

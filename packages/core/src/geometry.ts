@@ -212,8 +212,8 @@ export function starEyePath(cx: number, cy: number, rx: number, ry: number): str
   return `M${pts.join('L')}Z`
 }
 
-export function happyArcPath(cx: number, cy: number, w: number, h: number): string {
+export function happyArcPath(cx: number, cy: number, w: number, h: number, flip = 1): string {
   const hw = w * 0.56
-  const lift = h * 0.44
+  const lift = h * (flip > 0 ? 0.44 : -0.36)
   return `M${xy(cx - hw, cy + lift * 0.35)} Q${xy(cx, cy - lift * 1.15)} ${xy(cx + hw, cy + lift * 0.35)}`
 }

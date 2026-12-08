@@ -1,6 +1,6 @@
 {
   "name": "@botlings/web-component",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "Zero-framework <botling-face> Custom Element for plain HTML, Vue, Svelte, Electron, Gradio, and Streamlit.",
   "license": "MIT",
   "author": "Will Cunningham (WillsLab)",
@@ -46,7 +46,7 @@
     "README.md"
   ],
   "dependencies": {
-    "@botlings/core": "^0.2.2"
+    "@botlings/core": "^0.3.0"
   },
   "scripts": {
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
