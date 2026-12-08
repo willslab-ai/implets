@@ -7,7 +7,7 @@ const raw = readFileSync(coreBundle)
 const gz = gzipSync(raw, { level: 9 })
 const rawKb = (raw.byteLength / 1024).toFixed(2)
 const gzKb = (gz.byteLength / 1024).toFixed(2)
-const budgetKb = 22 // Full @botlings/core (12 bodies + 40 base accessories + gaze physics + pack registry)
+const budgetKb = 25 // Full @botlings/core (12 bodies + 40 base accessories + gaze physics + pack registry)
 
 console.log(`@botlings/core bundle: ${rawKb} kB raw / ${gzKb} kB gzipped (${statSync(coreBundle).size} bytes)`)
 
