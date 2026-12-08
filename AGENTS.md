@@ -15,7 +15,7 @@ This repository owns **`Implets`** (`github.com/willslab-ai/implets` · `https:/
 - `packages/core` (`@implets/core`) — Geometry, WCAG shading palettes, gaze physics, SVG renderer, versioned DNA codec, pack registry, animation runtime.
 - `packages/react` (`@implets/react`) — `<Implet />` (with `lookAt`, `shy`, `exploded`, and lighting props), `<ImpletStudio />`.
 - `packages/web-component` (`@implets/web-component`) — Zero-framework `<implet-face>` custom element (shared-core npm entry + standalone CDN bundle).
-- `apps/playground` — Hosted interactive studio + demos (`willslab.ai/implets/`).
+- `apps/playground` — Hosted interactive studio + demos (`willslab.ai/implets/`). Deployment: after CI passes on `main`, `.github/workflows/sync-site.yml` rebuilds it for `/implets/` (`scripts/sync-site.mjs`) and opens or refreshes one sync PR in the host site repo; merging that PR deploys it. The live build commit is at `/implets/build.json`.
 - `packages/passport` (`@implets/passport`) — Implet Passport booklet, share card, save adapters and playground Studio integration. Follow [`docs/PASSPORT.md`](docs/PASSPORT.md) with the comps in `docs/comps/passport/`.
 
 ## Verification Gates

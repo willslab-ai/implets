@@ -1,0 +1,100 @@
+name: Sync playground to site
+
+# After CI passes on main, rebuild the playground for /implets/ and open (or
+# refresh) one pull request in the host site repo. Merging that PR deploys it.
+# Setup: repository secrets SITE_REPO ("owner/name") and SITE_SYNC_TOKEN (a
+# fine-grained token for that repo only: Contents + Pull requests read/write).
+# SITE_REPO is a secret so the private repo name stays masked in public logs.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-site
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    # Only pushes to this repo's own main. A fork PR from a branch named "main" also
+    # reports head_branch main, so check the event and head repository too.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    env:
+      SITE_REPO: ${{ secrets.SITE_REPO }}
+      SOURCE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - name: Check configuration
+        id: config
+        run: |
+          if [ -z "$SITE_REPO" ]; then echo "SITE_REPO is not set; skipping."; echo "ready=false" >> "$GITHUB_OUTPUT"; else echo "ready=true" >> "$GITHUB_OUTPUT"; fi
+
+      - uses: actions/checkout@v4
+        if: steps.config.outputs.ready == 'true'
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        if: steps.config.outputs.ready == 'true'
+        with:
+          node-version: 22
+          cache: npm
+
+      # Build before the site token is ever on disk.
+      - name: Build playground for /implets/
+        if: steps.config.outputs.ready == 'true'
+        env:
+          # The Passport flow stays off on the hosted site until its host preload ships.
+          VITE_PASSPORT: 'off'
+        run: |
+          npm ci
+          npm run build:packages
+          npm --workspace @implets/playground run build -- --base /implets/
+
+      - uses: actions/checkout@v4
+        if: steps.config.outputs.ready == 'true'
+        with:
+          repository: ${{ secrets.SITE_REPO }}
+          token: ${{ secrets.SITE_SYNC_TOKEN }}
+          path: site
+
+      - name: Copy build into the site
+        if: steps.config.outputs.ready == 'true'
+        run: node scripts/sync-site.mjs apps/playground/dist site/public/implets "$SOURCE_SHA"
+
+      - name: Open or update the sync pull request
+        if: steps.config.outputs.ready == 'true'
+        working-directory: site
+        env:
+          GH_TOKEN: ${{ secrets.SITE_SYNC_TOKEN }}
+        run: |
+          if [ -z "$(git status --porcelain -- public/implets ':(exclude)public/implets/build.json')" ]; then
+            echo "The live playground already matches this build."
+            exit 0
+          fi
+          base=$(git rev-parse --abbrev-ref HEAD)
+          short=${SOURCE_SHA::7}
+          source_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$SOURCE_SHA"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C implets-sync
+          git add public/implets
+          git commit -q -m "Sync Implets playground ($short)" -m "Source: $source_url"
+          git push -q --force origin implets-sync
+          body="Automated rebuild of the Implets playground for /implets/ from $source_url (CI passed). Only /implets/assets/ tags in index.html change; the site header is kept. Merging deploys it."
+          if [ "$(gh pr view implets-sync --repo "$SITE_REPO" --json state -q .state 2>/dev/null)" = "OPEN" ]; then
+            gh pr edit implets-sync --repo "$SITE_REPO" --title "Sync Implets playground ($short)" --body "$body"
+          else
+            gh pr create --repo "$SITE_REPO" --base "$base" --head implets-sync --title "Sync Implets playground ($short)" --body "$body"
+          fi

@@ -10,7 +10,7 @@ afterEach(() => {
 it('rejects DNA without a finish segment and the retired brand prefix', () => {
   expect(parseImpletDna('v1:squircle')).toBeNull()
   expect(parseImpletDna('implet:squircle')).toBeNull()
-  expect(parseImpletDna('botling:squircle:clay')).toBeNull()
+  expect(parseImpletDna('implet:squircle:clay')).toBeNull()
 })
 
 it('schedules frames only for intersecting avatars in visible tabs with motion enabled', () => {
