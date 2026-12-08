@@ -33,7 +33,7 @@ export function hashSeed(name: string): number {
 }
 
 export function botPhaseOffset(seed: string): number {
-  return (hashSeed(seed || 'botling') % 1000) / 100
+  return (hashSeed(seed || 'implet') % 1000) / 100
 }
 
 function aimVector(dx: number, dy: number, radius: number, gain = 1): GazeAim {
@@ -51,7 +51,7 @@ export function stepPointerGaze(input: PointerTargetInput): PointerStepResult {
   return { x: input.prevX + (tx - input.prevX) * k, y: input.prevY + (ty - input.prevY) * k, tx, ty, snapped }
 }
 
-/** Compute normalized gaze vector from a Botling bounding box toward any target point/rect. */
+/** Compute normalized gaze vector from an Implet bounding box toward any target point/rect. */
 export function computeLookAtAim(from: { cx: number; cy: number; radius: number }, target: GazeAim): GazeAim {
   return aimVector(target.x - from.cx, target.y - from.cy, from.radius)
 }

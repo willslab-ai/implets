@@ -2,8 +2,8 @@ import { StrictMode, act, type ReactNode } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { registerPack, unregisterPack } from '@botlings/core'
-import { Botling, BotlingDnaBar, BotlingStudio } from './index.js'
+import { registerPack, unregisterPack } from '@implets/core'
+import { Implet, ImpletDnaBar, ImpletStudio } from './index.js'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -33,20 +33,20 @@ afterEach(async () => {
   vi.unstubAllGlobals()
 })
 
-describe('@botlings/react', () => {
+describe('@implets/react', () => {
   it('embeds a 260px stage without renaming the host agent', () => {
     const host = document.createElement('div')
-    host.innerHTML = renderToString(<BotlingStudio stageSize={260} showNameInput={false} />)
+    host.innerHTML = renderToString(<ImpletStudio stageSize={260} showNameInput={false} />)
     expect(host.querySelector('.bs-stage-bot svg')?.getAttribute('width')).toBe('260')
     expect(host.querySelector('.bs-br')).toBeNull()
-    host.innerHTML = renderToString(<BotlingStudio />)
+    host.innerHTML = renderToString(<ImpletStudio />)
     expect(host.querySelector('.bs-stage-bot svg')?.getAttribute('width')).toBe('436')
     expect(host.querySelector('.bs-name-input')).toBeTruthy()
   })
 
-  it('hydrates SSR <Botling /> without SVG ID mismatch', async () => {
+  it('hydrates SSR <Implet /> without SVG ID mismatch', async () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
-    const element = <Botling dna="v1:pebble:clay:t=bow-hair,c=8b5cf6" animated={false} size={64} />
+    const element = <Implet dna="v1:pebble:clay:t=bow-hair,c=8b5cf6" animated={false} size={64} />
     const html = renderToString(element)
     const container = document.createElement('div')
     container.innerHTML = html
@@ -65,7 +65,7 @@ describe('@botlings/react', () => {
 
     const container = await mount(
       <StrictMode>
-        <BotlingStudio onChange={onChange} />
+        <ImpletStudio onChange={onChange} />
       </StrictMode>
     )
 
@@ -86,7 +86,7 @@ describe('@botlings/react', () => {
     host.append(textarea, studioHost)
     document.body.appendChild(host)
 
-    await mount(<BotlingStudio onChange={onChange} />, studioHost)
+    await mount(<ImpletStudio onChange={onChange} />, studioHost)
 
     const randomizeBtn = studioHost.querySelector('button[title="Randomize unlocked slots"]') as HTMLButtonElement
     await click(randomizeBtn)
@@ -104,7 +104,7 @@ describe('@botlings/react', () => {
 
   it('toggles hair and facial Wisdom separately on the stage and in thumbnails', async () => {
     const changes = vi.fn()
-    const container = await mount(<BotlingStudio defaultValue="orb:clay:t=side-part,f=beard" onChange={changes} />)
+    const container = await mount(<ImpletStudio defaultValue="orb:clay:t=side-part,f=beard" onChange={changes} />)
     const click = async (label: string) => {
       const button = [...container.querySelectorAll('button')].find(b => b.textContent?.trim() === label)!
       await act(async () => button.click())
@@ -127,7 +127,7 @@ describe('@botlings/react', () => {
       { ...item, id: 'hood', label: 'Hood' }
     ] })
     try {
-      const host = await mount(<BotlingStudio />)
+      const host = await mount(<ImpletStudio />)
       const button = (label: string) => [...host.querySelectorAll('button')].find(b => b.textContent === label)
       await click(button('Head')!)
       await click(button('Hair (11)')!)
@@ -143,7 +143,7 @@ describe('@botlings/react', () => {
   })
 
   it('does not preview option tiles on hover until clicked', async () => {
-    const container = await mount(<BotlingStudio defaultValue="v1:pebble:clay:c=8b5cf6" />)
+    const container = await mount(<ImpletStudio defaultValue="v1:pebble:clay:c=8b5cf6" />)
 
     const stageSvg = () => container.querySelector('.bs-stage svg[data-bot]') as SVGSVGElement
     expect(stageSvg().dataset.v).toBe('pebble')
@@ -161,7 +161,7 @@ describe('@botlings/react', () => {
   })
 
   it('keeps the Eyes tab focused on eye size and shape without static feeling pills or audition bar', async () => {
-    const container = await mount(<BotlingStudio defaultValue="v1:pebble:clay:c=8b5cf6" />)
+    const container = await mount(<ImpletStudio defaultValue="v1:pebble:clay:c=8b5cf6" />)
 
     expect(container.querySelector('.bs-audition')).toBeNull()
 
@@ -174,12 +174,12 @@ describe('@botlings/react', () => {
   it('syncs controlled name prop into the viewport name input', async () => {
     const onNameChange = vi.fn()
 
-    const container = await mount(<BotlingStudio name="Poppy" onNameChange={onNameChange} />)
+    const container = await mount(<ImpletStudio name="Poppy" onNameChange={onNameChange} />)
 
     const input = container.querySelector('.bs-name-input') as HTMLInputElement
     expect(input.value).toBe('Poppy')
 
-    await act(() => root!.render(<BotlingStudio name="Mochi" onNameChange={onNameChange} />))
+    await act(() => root!.render(<ImpletStudio name="Mochi" onNameChange={onNameChange} />))
     expect(input.value).toBe('Mochi')
 
     const dice = container.querySelector('.bs-name-dice') as HTMLButtonElement
@@ -188,7 +188,7 @@ describe('@botlings/react', () => {
     expect(onNameChange.mock.calls[0]?.[0]).not.toBe('Mochi')
   })
 
-  it('supports showDnaBar={false} and standalone <BotlingDnaBar /> paste-to-load and copy actions', async () => {
+  it('supports showDnaBar={false} and standalone <ImpletDnaBar /> paste-to-load and copy actions', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     vi.stubGlobal('navigator', { clipboard: { writeText } })
 
@@ -198,12 +198,12 @@ describe('@botlings/react', () => {
 
     const container = await mount(
       <>
-        <BotlingStudio defaultValue={initialDna} showDnaBar={false} />
-        <BotlingDnaBar dna={initialDna} name="Mochi" onDnaChange={onDnaChange} />
+        <ImpletStudio defaultValue={initialDna} showDnaBar={false} />
+        <ImpletDnaBar dna={initialDna} name="Mochi" onDnaChange={onDnaChange} />
       </>
     )
 
-    expect(container.querySelector('.botling-studio .bs-dna-bar')).toBeNull()
+    expect(container.querySelector('.implet-studio .bs-dna-bar')).toBeNull()
     const standaloneBar = container.querySelector('.bs-dna-bar')!
     expect(standaloneBar).not.toBeNull()
 

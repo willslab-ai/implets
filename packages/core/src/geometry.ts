@@ -1,9 +1,9 @@
-import { BOTLING_EYE_SIZE_DEFAULT, BOTLING_EYE_SIZE_MAX, BOTLING_EYE_SIZE_MIN, type BotlingVariant, type VariantMetrics } from './types.js'
+import { IMPLET_EYE_SIZE_DEFAULT, IMPLET_EYE_SIZE_MAX, IMPLET_EYE_SIZE_MIN, type ImpletVariant, type VariantMetrics } from './types.js'
 
 export type FacePoint = [number, number]
 
-export const BOTLING_CX = 22
-export const BOTLING_CY = 21
+export const IMPLET_CX = 22
+export const IMPLET_CY = 21
 
 export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value))
@@ -20,15 +20,15 @@ export function nearestStepIndex(value: number, steps: readonly number[]): numbe
   return best
 }
 
-export function botlingEyeScale(eyeSize: number = BOTLING_EYE_SIZE_DEFAULT): { w: number; h: number; sep: number } {
-  const s = clamp(Number.isFinite(eyeSize) ? eyeSize : BOTLING_EYE_SIZE_DEFAULT, BOTLING_EYE_SIZE_MIN, BOTLING_EYE_SIZE_MAX)
+export function impletEyeScale(eyeSize: number = IMPLET_EYE_SIZE_DEFAULT): { w: number; h: number; sep: number } {
+  const s = clamp(Number.isFinite(eyeSize) ? eyeSize : IMPLET_EYE_SIZE_DEFAULT, IMPLET_EYE_SIZE_MIN, IMPLET_EYE_SIZE_MAX)
   if (s > 1) return { w: s, h: 1 + (s - 1) * 0.94, sep: 1 + (s - 1) * 0.24 }
-  const t = (s - BOTLING_EYE_SIZE_MIN) / (1 - BOTLING_EYE_SIZE_MIN)
+  const t = (s - IMPLET_EYE_SIZE_MIN) / (1 - IMPLET_EYE_SIZE_MIN)
   return { w: s, h: 0.75 + 0.25 * t, sep: 0.96 + 0.04 * t }
 }
 
 const METRIC_KEYS = 'eyeSep eyeY eyeW eyeH faceRx faceRy crownY crownScale chinY sideRx earY'.split(' ')
-const RAW_METRICS: Record<BotlingVariant, number[]> = {
+const RAW_METRICS: Record<ImpletVariant, number[]> = {
   pebble: [4.9, 19.6, 3.3, 5.5, 12.2, 11.4, 5.4, 1.0, 36.2, 16.8, 20.4],
   orb: [5.0, 19.8, 3.3, 5.6, 12.6, 12.4, 4.8, 1.0, 36.8, 16.8, 20.6],
   squircle: [5.2, 19.8, 3.3, 5.5, 13.0, 12.6, 4.8, 1.1, 36.8, 16.9, 20.5],
@@ -45,9 +45,9 @@ const RAW_METRICS: Record<BotlingVariant, number[]> = {
 
 export const VARIANT_METRICS = Object.fromEntries(
   Object.entries(RAW_METRICS).map(([variant, row]) => [variant, Object.fromEntries(row.map((n, i) => [METRIC_KEYS[i], n]))])
-) as Record<BotlingVariant, VariantMetrics>
+) as Record<ImpletVariant, VariantMetrics>
 
-export function variantMetrics(variant: BotlingVariant): VariantMetrics {
+export function variantMetrics(variant: ImpletVariant): VariantMetrics {
   return VARIANT_METRICS[variant]
 }
 
@@ -68,7 +68,7 @@ const superellipse = (r: number, n: number, squash = 1) => (_a: number, c: numbe
   r / ((Math.abs(c) ** n + Math.abs(s / squash) ** n) ** (1 / n) || 1)
 
 /** Polar outlines: radius (or `[rx, ry, cy]`) for angle `a`, with `c`/`s` its cosine/sine. */
-const RADIAL: Partial<Record<BotlingVariant, (a: number, c: number, s: number) => number | [number, number, number?]>> = {
+const RADIAL: Partial<Record<ImpletVariant, (a: number, c: number, s: number) => number | [number, number, number?]>> = {
   orb: () => 16.9,
   pebble: a => [17.1 * (1 + 0.065 * Math.sin(2 * a + 0.45) + 0.042 * Math.cos(3 * a - 0.35)), 16.1 * (1 - 0.03 * Math.cos(2 * a) + 0.025 * Math.sin(a))],
   squircle: superellipse(16.8, 4.4),
@@ -89,7 +89,7 @@ const RADIAL: Partial<Record<BotlingVariant, (a: number, c: number, s: number) =
 
 const ringCache = new Map<string, FacePoint[]>()
 
-export function sampleBotlingRing(variant: BotlingVariant, steps = 60): FacePoint[] {
+export function sampleImpletRing(variant: ImpletVariant, steps = 60): FacePoint[] {
   const cacheKey = `${variant}:${steps}`
   let pts = ringCache.get(cacheKey)
   if (pts) return pts
@@ -112,7 +112,7 @@ export function sampleBotlingRing(variant: BotlingVariant, steps = 60): FacePoin
   } else if (variant === 'dome') {
     const arch = Math.max(24, Math.floor(steps * 0.65))
     pts = [
-      ...span(arch, t => [BOTLING_CX + 15.6 * Math.cos(Math.PI + t * Math.PI), 24.5 + 18.8 * Math.sin(Math.PI + t * Math.PI)]),
+      ...span(arch, t => [IMPLET_CX + 15.6 * Math.cos(Math.PI + t * Math.PI), 24.5 + 18.8 * Math.sin(Math.PI + t * Math.PI)]),
       ...bezier([
         [[37.6, 24.5], [37.6, 33.8], [34.4, 36.4], [28.0, 36.4]],
         [[28.0, 36.4], [24.0, 36.6], [20.0, 36.6], [16.0, 36.4]],
@@ -125,8 +125,8 @@ export function sampleBotlingRing(variant: BotlingVariant, steps = 60): FacePoin
       const c = Math.cos(a)
       const s = Math.sin(a)
       const r = RADIAL[variant]?.(a, c, s) ?? 16.8
-      const [rx, ry, cy = BOTLING_CY] = typeof r === 'number' ? [r, r] : r
-      return [BOTLING_CX + rx * c, cy + ry * s]
+      const [rx, ry, cy = IMPLET_CY] = typeof r === 'number' ? [r, r] : r
+      return [IMPLET_CX + rx * c, cy + ry * s]
     })
   }
 
@@ -134,7 +134,7 @@ export function sampleBotlingRing(variant: BotlingVariant, steps = 60): FacePoin
   return pts
 }
 
-export function projectBotlingRing(pts: FacePoint[], turn: number, tilt: number, roll: number): FacePoint[] {
+export function projectImpletRing(pts: FacePoint[], turn: number, tilt: number, roll: number): FacePoint[] {
   const deg = Math.PI / 180
   const cr = Math.cos(roll * deg)
   const sr = Math.sin(roll * deg)
@@ -144,9 +144,9 @@ export function projectBotlingRing(pts: FacePoint[], turn: number, tilt: number,
   const shiftY = Math.sin(tilt * deg) * 0.7
 
   return pts.map(([x, y]) => {
-    const dx = x - BOTLING_CX
-    const dy = y - BOTLING_CY
-    return [BOTLING_CX + (dx * cr - dy * sr) * sx + shiftX, BOTLING_CY + (dx * sr + dy * cr) * sy + shiftY]
+    const dx = x - IMPLET_CX
+    const dy = y - IMPLET_CY
+    return [IMPLET_CX + (dx * cr - dy * sr) * sx + shiftX, IMPLET_CY + (dx * sr + dy * cr) * sy + shiftY]
   })
 }
 
@@ -168,13 +168,13 @@ const MAX_YAW_RAD = 0.56
 const MAX_PITCH_RAD = 0.44
 const LIMB_LIMIT = 0.92
 
-export function projectBotlingEye(
-  side: -1 | 1, variant: BotlingVariant, aimX: number, aimY: number, eyeSize: number = BOTLING_EYE_SIZE_DEFAULT
+export function projectImpletEye(
+  side: -1 | 1, variant: ImpletVariant, aimX: number, aimY: number, eyeSize: number = IMPLET_EYE_SIZE_DEFAULT
 ): ProjectedEye {
   const m = variantMetrics(variant)
   // Rest position on a unit sphere, then rotate by yaw (aimX) and pitch (aimY).
-  const nx = clamp((side * m.eyeSep * botlingEyeScale(eyeSize).sep) / m.faceRx, -0.82, 0.82)
-  const ny = clamp((m.eyeY - BOTLING_CY) / m.faceRy, -0.82, 0.82)
+  const nx = clamp((side * m.eyeSep * impletEyeScale(eyeSize).sep) / m.faceRx, -0.82, 0.82)
+  const ny = clamp((m.eyeY - IMPLET_CY) / m.faceRy, -0.82, 0.82)
   const nz = Math.sqrt(Math.max(0.05, 1 - nx * nx - ny * ny))
   const yaw = clamp(aimX, -1, 1) * MAX_YAW_RAD
   const pitch = clamp(aimY, -1, 1) * MAX_PITCH_RAD
@@ -191,8 +191,8 @@ export function projectBotlingEye(
   const py = y2 * clampFactor
   const pz = overLimb ? Math.sqrt(1 - LIMB_LIMIT * LIMB_LIMIT) : z2
   return {
-    cx: BOTLING_CX + px * m.faceRx,
-    cy: BOTLING_CY + py * m.faceRy,
+    cx: IMPLET_CX + px * m.faceRx,
+    cy: IMPLET_CY + py * m.faceRy,
     sx: clamp(Math.sqrt(Math.max(0.12, 1 - px * px)) / Math.sqrt(Math.max(0.15, 1 - nx * nx)), 0.48, 1),
     sy: clamp(Math.sqrt(Math.max(0.18, 1 - py * py)) / Math.sqrt(Math.max(0.2, 1 - ny * ny)), 0.62, 1),
     tiltDeg: clamp((pz - 1) * px * py * 18, -7, 7)

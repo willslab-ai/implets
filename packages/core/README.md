@@ -1,14 +1,14 @@
-# @botlings/core
+# @implets/core
 
-Zero-dependency 3D SVG Botlings engine, WCAG palettes, spherical eye projection, gaze physics, versioned `v1:` DNA codec, and lazy-loaded accessory pack registry.
+Zero-dependency 3D SVG Implets engine, WCAG palettes, spherical eye projection, gaze physics, versioned `v1:` DNA codec, and lazy-loaded accessory pack registry.
 
-See the main repository at [github.com/willslab-ai/botlings](https://github.com/willslab-ai/botlings) and live playground at [willslab.ai/botlings](https://willslab.ai/botlings/).
+See the main repository at [github.com/willslab-ai/implets](https://github.com/willslab-ai/implets) and live playground at [willslab.ai/implets](https://willslab.ai/implets/).
 
 ```ts
-import { botlingFromSeed, renderBotlingSvg } from '@botlings/core'
+import { impletFromSeed, renderImpletSvg } from '@implets/core'
 
-const config = botlingFromSeed('my-research-agent')
-const svg = renderBotlingSvg(config, { size: 128 })
+const config = impletFromSeed('my-research-agent')
+const svg = renderImpletSvg(config, { size: 128 })
 ```
 
 ## License

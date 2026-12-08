@@ -19,6 +19,6 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run check:size
-      - run: npm run check:botport-consumer
+      - run: npm run check:passport-consumer
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run test:e2e

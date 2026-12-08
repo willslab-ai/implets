@@ -3,20 +3,20 @@ import { clamp, nearestStepIndex } from './geometry.js'
 import { BODY_PRESETS, ITEM_PRESETS, canonicalItemColor, normalizeHex } from './palette.js'
 import { isPackToken } from './packs.js'
 import {
-  BOTLING_EYE_SHAPES, BOTLING_EYE_SIZE_DEFAULT, BOTLING_EYE_SIZE_STEPS, BOTLING_FINISHES,
-  BOTLING_FLAIRS, BOTLING_GLASSES, BOTLING_GLASSES_TINTS, BOTLING_ITEM_SCALE_DEFAULT, BOTLING_ITEM_SCALE_STEPS,
-  BOTLING_NECKS, BOTLING_TOPPERS, BOTLING_VARIANTS, DEFAULT_BOTLING_CONFIG, type BotlingConfig, type BotlingSlot
+  IMPLET_EYE_SHAPES, IMPLET_EYE_SIZE_DEFAULT, IMPLET_EYE_SIZE_STEPS, IMPLET_FINISHES,
+  IMPLET_FLAIRS, IMPLET_GLASSES, IMPLET_GLASSES_TINTS, IMPLET_ITEM_SCALE_DEFAULT, IMPLET_ITEM_SCALE_STEPS,
+  IMPLET_NECKS, IMPLET_TOPPERS, IMPLET_VARIANTS, DEFAULT_IMPLET_CONFIG, type ImpletConfig, type ImpletSlot
 } from './types.js'
 
 const oneOf = <T extends string>(list: readonly T[], val: unknown, fallback: T): T =>
   typeof val === 'string' && (list as readonly string[]).includes(val) ? (val as T) : fallback
 
 /** DNA key letter and built-in item whitelist for each accessory slot. */
-const SLOTS: Record<string, [BotlingSlot, readonly string[]]> = {
-  t: ['topper', BOTLING_TOPPERS],
-  g: ['glasses', BOTLING_GLASSES],
-  n: ['neck', BOTLING_NECKS],
-  f: ['flair', BOTLING_FLAIRS]
+const SLOTS: Record<string, [ImpletSlot, readonly string[]]> = {
+  t: ['topper', IMPLET_TOPPERS],
+  g: ['glasses', IMPLET_GLASSES],
+  n: ['neck', IMPLET_NECKS],
+  f: ['flair', IMPLET_FLAIRS]
 }
 const SLOT_ENTRIES = Object.entries(SLOTS)
 
@@ -31,35 +31,35 @@ function snapStep(val: unknown, steps: readonly number[], fallback: number): num
   return Number.isFinite(n) ? steps[nearestStepIndex(n, steps)] : fallback
 }
 
-/** Strictly whitelist and normalize any untrusted partial BotlingConfig object. */
-export function sanitizeBotlingConfig(input?: Partial<BotlingConfig> | null): BotlingConfig {
-  const raw: Partial<BotlingConfig> = input && typeof input === 'object' ? input : {}
+/** Strictly whitelist and normalize any untrusted partial ImpletConfig object. */
+export function sanitizeImpletConfig(input?: Partial<ImpletConfig> | null): ImpletConfig {
+  const raw: Partial<ImpletConfig> = input && typeof input === 'object' ? input : {}
   const out = {
-    variant: oneOf(BOTLING_VARIANTS, raw.variant, DEFAULT_BOTLING_CONFIG.variant),
+    variant: oneOf(IMPLET_VARIANTS, raw.variant, DEFAULT_IMPLET_CONFIG.variant),
     finish: raw.finish === 'gloss' ? 'gloss' : 'clay',
-    color: (typeof raw.color === 'string' ? normalizeHex(raw.color) : null) ?? DEFAULT_BOTLING_CONFIG.color,
-    eyeSize: snapStep(raw.eyeSize, BOTLING_EYE_SIZE_STEPS, BOTLING_EYE_SIZE_DEFAULT),
-    eyeShape: oneOf(BOTLING_EYE_SHAPES, raw.eyeShape, DEFAULT_BOTLING_CONFIG.eyeShape)
-  } as BotlingConfig
+    color: (typeof raw.color === 'string' ? normalizeHex(raw.color) : null) ?? DEFAULT_IMPLET_CONFIG.color,
+    eyeSize: snapStep(raw.eyeSize, IMPLET_EYE_SIZE_STEPS, IMPLET_EYE_SIZE_DEFAULT),
+    eyeShape: oneOf(IMPLET_EYE_SHAPES, raw.eyeShape, DEFAULT_IMPLET_CONFIG.eyeShape)
+  } as ImpletConfig
   for (const [key, [slot]] of SLOT_ENTRIES) {
     const color = raw[`${slot}Color`]
     out[slot] = slotToken(key, raw[slot])
     if (slot === 'topper' || slot === 'flair') out[`${slot}Wisdom`] = raw[`${slot}Wisdom`] === true
     out[`${slot}Color`] = typeof color === 'string' ? canonicalItemColor(color) : 'auto'
-    out[`${slot}Scale`] = snapStep(raw[`${slot}Scale`], BOTLING_ITEM_SCALE_STEPS, BOTLING_ITEM_SCALE_DEFAULT)
-    if (slot === 'glasses') out.glassesTint = oneOf(BOTLING_GLASSES_TINTS, raw.glassesTint, 'auto')
+    out[`${slot}Scale`] = snapStep(raw[`${slot}Scale`], IMPLET_ITEM_SCALE_STEPS, IMPLET_ITEM_SCALE_DEFAULT)
+    if (slot === 'glasses') out.glassesTint = oneOf(IMPLET_GLASSES_TINTS, raw.glassesTint, 'auto')
   }
   return out
 }
 
-export function isBotlingDna(value: string | null | undefined): boolean {
-  return !!parseBotlingDna(value)
+export function isImpletDna(value: string | null | undefined): boolean {
+  return !!parseImpletDna(value)
 }
 
-export function encodeBotlingDna(cfg: Partial<BotlingConfig>, opts: { versionPrefix?: boolean } = {}): string {
-  const full = sanitizeBotlingConfig(cfg)
+export function encodeImpletDna(cfg: Partial<ImpletConfig>, opts: { versionPrefix?: boolean } = {}): string {
+  const full = sanitizeImpletConfig(cfg)
   const parts: string[] = []
-  if (full.eyeSize !== BOTLING_EYE_SIZE_DEFAULT) parts.push(`e=${full.eyeSize}`)
+  if (full.eyeSize !== IMPLET_EYE_SIZE_DEFAULT) parts.push(`e=${full.eyeSize}`)
   if (full.eyeShape !== 'pill') parts.push(`es=${full.eyeShape}`)
   if (full.topperWisdom) parts.push('hw=1')
   if (full.flairWisdom) parts.push('fw=1')
@@ -67,21 +67,20 @@ export function encodeBotlingDna(cfg: Partial<BotlingConfig>, opts: { versionPre
     if (!full[slot]) continue
     parts.push(`${key}=${full[slot]}`)
     if (full[`${slot}Color`] !== 'auto') parts.push(`${key}c=${full[`${slot}Color`]}`)
-    if (full[`${slot}Scale`] !== BOTLING_ITEM_SCALE_DEFAULT) parts.push(`${key}s=${full[`${slot}Scale`]}`)
+    if (full[`${slot}Scale`] !== IMPLET_ITEM_SCALE_DEFAULT) parts.push(`${key}s=${full[`${slot}Scale`]}`)
     if (slot === 'glasses' && full.glassesTint !== 'auto') parts.push(`gt=${full.glassesTint}`)
   }
   parts.push(`c=${full.color.slice(1)}`)
   return `${opts.versionPrefix !== false ? 'v1:' : ''}${full.variant}:${full.finish}:${parts.join(',')}`
 }
 
-/** Strict whitelist parser for Botling DNA (`v1:...`, `botling:...`, or bare `variant:finish:...`). */
-export function parseBotlingDna(raw: string | null | undefined): BotlingConfig | null {
+/** Strict whitelist parser for Implet DNA (`v1:...` or bare `variant:finish:...`). */
+export function parseImpletDna(raw: string | null | undefined): ImpletConfig | null {
   if (!raw || typeof raw !== 'string') return null
-  const segs = raw.trim().replace(/^(?:v1:|botling:)/, '').split(':')
-  if (segs.length === 1 && raw.trim().startsWith('botling:')) segs.push('clay')
-  if (segs.length < 2 || !(BOTLING_VARIANTS as readonly string[]).includes(segs[0]) || !(BOTLING_FINISHES as readonly string[]).includes(segs[1])) return null
+  const segs = raw.trim().replace(/^v1:/, '').split(':')
+  if (segs.length < 2 || !(IMPLET_VARIANTS as readonly string[]).includes(segs[0]) || !(IMPLET_FINISHES as readonly string[]).includes(segs[1])) return null
 
-  const out = { ...DEFAULT_BOTLING_CONFIG, variant: segs[0], finish: segs[1] } as BotlingConfig
+  const out = { ...DEFAULT_IMPLET_CONFIG, variant: segs[0], finish: segs[1] } as ImpletConfig
   for (const kv of (segs[2] ?? '').split(',')) {
     const eq = kv.indexOf('=')
     const k = kv.slice(0, eq)
@@ -91,53 +90,53 @@ export function parseBotlingDna(raw: string | null | undefined): BotlingConfig |
     if (key) {
       const slot = SLOTS[key][0]
       if (field === 'c') out[`${slot}Color`] = canonicalItemColor(val)
-      else if (field === 's') out[`${slot}Scale`] = snapStep(val, BOTLING_ITEM_SCALE_STEPS, out[`${slot}Scale`])
+      else if (field === 's') out[`${slot}Scale`] = snapStep(val, IMPLET_ITEM_SCALE_STEPS, out[`${slot}Scale`])
       else out[slot] = slotToken(key, val) || out[slot]
-    } else if (k === 'e') out.eyeSize = snapStep(val, BOTLING_EYE_SIZE_STEPS, out.eyeSize)
-    else if (k === 'es') out.eyeShape = oneOf(BOTLING_EYE_SHAPES, val, out.eyeShape)
+    } else if (k === 'e') out.eyeSize = snapStep(val, IMPLET_EYE_SIZE_STEPS, out.eyeSize)
+    else if (k === 'es') out.eyeShape = oneOf(IMPLET_EYE_SHAPES, val, out.eyeShape)
     else if (k === 'c') out.color = normalizeHex(val) ?? out.color
     else if (k === 'hw') out.topperWisdom = val === '1'
     else if (k === 'fw') out.flairWisdom = val === '1'
-    else if (k === 'gt') out.glassesTint = oneOf(BOTLING_GLASSES_TINTS, val, out.glassesTint)
+    else if (k === 'gt') out.glassesTint = oneOf(IMPLET_GLASSES_TINTS, val, out.glassesTint)
   }
   return out
 }
 
-/** Deterministic Botling generator from any seed (agent name, username, repo slug). */
-export function botlingFromSeed(seed: string): BotlingConfig {
-  const key = (seed || 'botling').trim().toLowerCase()
+/** Deterministic Implet generator from any seed (agent name, username, repo slug). */
+export function impletFromSeed(seed: string): ImpletConfig {
+  const key = (seed || 'implet').trim().toLowerCase()
   const h1 = hashSeed(key)
   const h2 = hashSeed(`${key}:style`)
   const h3 = hashSeed(`${key}:gear`)
   return {
-    ...DEFAULT_BOTLING_CONFIG,
-    variant: BOTLING_VARIANTS[h1 % BOTLING_VARIANTS.length],
+    ...DEFAULT_IMPLET_CONFIG,
+    variant: IMPLET_VARIANTS[h1 % IMPLET_VARIANTS.length],
     finish: (h2 & 3) === 0 ? 'gloss' : 'clay',
     color: BODY_PRESETS[(h1 >>> 4) % (BODY_PRESETS.length - 1)].hex,
-    eyeShape: BOTLING_EYE_SHAPES[(h2 >>> 2) % BOTLING_EYE_SHAPES.length],
-    topper: (h3 & 7) < 5 ? BOTLING_TOPPERS[(h3 >>> 3) % BOTLING_TOPPERS.length] : '',
-    glasses: (h3 >>> 8) % 3 === 0 ? BOTLING_GLASSES[(h3 >>> 10) % BOTLING_GLASSES.length] : '',
-    neck: (h3 >>> 14) % 3 === 0 ? BOTLING_NECKS[(h3 >>> 16) % BOTLING_NECKS.length] : '',
-    flair: (h3 >>> 20) % 4 === 0 ? BOTLING_FLAIRS[(h3 >>> 22) % BOTLING_FLAIRS.length] : ''
+    eyeShape: IMPLET_EYE_SHAPES[(h2 >>> 2) % IMPLET_EYE_SHAPES.length],
+    topper: (h3 & 7) < 5 ? IMPLET_TOPPERS[(h3 >>> 3) % IMPLET_TOPPERS.length] : '',
+    glasses: (h3 >>> 8) % 3 === 0 ? IMPLET_GLASSES[(h3 >>> 10) % IMPLET_GLASSES.length] : '',
+    neck: (h3 >>> 14) % 3 === 0 ? IMPLET_NECKS[(h3 >>> 16) % IMPLET_NECKS.length] : '',
+    flair: (h3 >>> 20) % 4 === 0 ? IMPLET_FLAIRS[(h3 >>> 22) % IMPLET_FLAIRS.length] : ''
   }
 }
 
-/** Generate a curated random Botling configuration using the given RNG. */
-export function randomBotlingConfig(rng: () => number = Math.random): BotlingConfig {
+/** Generate a curated random Implet configuration using the given RNG. */
+export function randomImpletConfig(rng: () => number = Math.random): ImpletConfig {
   const pick = <T,>(arr: readonly T[]): T => arr[clamp(Math.floor(rng() * arr.length), 0, arr.length - 1)]
-  // The order of rng() draws below is part of the contract: a seeded RNG must keep producing the same Botling.
-  const topper = rng() < 0.85 ? pick(BOTLING_TOPPERS) : ''
-  const glasses = rng() < 0.55 ? pick(BOTLING_GLASSES) : ''
-  const flair = rng() < 0.55 ? pick(BOTLING_FLAIRS) : ''
-  const neck = rng() < 0.6 ? pick(BOTLING_NECKS) : ''
+  // The order of rng() draws below is part of the contract: a seeded RNG must keep producing the same Implet.
+  const topper = rng() < 0.85 ? pick(IMPLET_TOPPERS) : ''
+  const glasses = rng() < 0.55 ? pick(IMPLET_GLASSES) : ''
+  const flair = rng() < 0.55 ? pick(IMPLET_FLAIRS) : ''
+  const neck = rng() < 0.6 ? pick(IMPLET_NECKS) : ''
   const col = (on: string, p: number) => (on && rng() >= p ? pick(ITEM_PRESETS).id : 'auto')
   return {
-    ...DEFAULT_BOTLING_CONFIG,
-    variant: pick(BOTLING_VARIANTS),
+    ...DEFAULT_IMPLET_CONFIG,
+    variant: pick(IMPLET_VARIANTS),
     finish: rng() < 0.35 ? 'gloss' : 'clay',
     color: pick(BODY_PRESETS).hex,
-    eyeSize: pick(BOTLING_EYE_SIZE_STEPS.slice(1, 6)),
-    eyeShape: pick(BOTLING_EYE_SHAPES),
+    eyeSize: pick(IMPLET_EYE_SIZE_STEPS.slice(1, 6)),
+    eyeShape: pick(IMPLET_EYE_SHAPES),
     topper,
     topperColor: col(topper, 0.45),
     glasses,
@@ -150,6 +149,6 @@ export function randomBotlingConfig(rng: () => number = Math.random): BotlingCon
   }
 }
 
-export function resolveBotlingInput(input: string | Partial<BotlingConfig>): BotlingConfig {
-  return typeof input === 'string' ? (parseBotlingDna(input) ?? botlingFromSeed(input)) : sanitizeBotlingConfig(input)
+export function resolveImpletInput(input: string | Partial<ImpletConfig>): ImpletConfig {
+  return typeof input === 'string' ? (parseImpletDna(input) ?? impletFromSeed(input)) : sanitizeImpletConfig(input)
 }

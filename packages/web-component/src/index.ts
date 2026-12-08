@@ -1,12 +1,12 @@
 import {
   botPhaseOffset,
   listPacks,
-  mountBotlingSvg,
+  mountImpletSvg,
   registerPack,
-  renderBotlingSvg,
+  renderImpletSvg,
   unregisterPack,
-  type BotlingMood
-} from '@botlings/core'
+  type ImpletMood
+} from '@implets/core'
 
 export { listPacks, registerPack, unregisterPack }
 
@@ -21,7 +21,7 @@ function parseFiniteAttr(el: HTMLElement, name: string): number | undefined {
   return Number.isFinite(n) ? n : undefined
 }
 
-export class BotlingFaceElement extends BaseHTMLElement {
+export class ImpletFaceElement extends BaseHTMLElement {
   static observedAttributes = ['dna', 'seed', 'mood', 'size', 'static', 'shy', 'wave-delay', 'light-x', 'light-y', 'aria-label']
 
   private cleanup: (() => void) | null = null
@@ -48,7 +48,7 @@ export class BotlingFaceElement extends BaseHTMLElement {
     if (this.isConnected) this.render()
   }
 
-  /** Point this Botling's gaze at any DOM element (pass null to resume pointer tracking). */
+  /** Point this Implet's gaze at any DOM element (pass null to resume pointer tracking). */
   lookAt(target: Element | null) {
     this.lookTargetEl = target
   }
@@ -64,8 +64,8 @@ export class BotlingFaceElement extends BaseHTMLElement {
     if (!this.shadowRoot) return
 
     const dna = this.getAttribute('dna')
-    const seed = this.getAttribute('seed') || 'botling'
-    const mood = (this.getAttribute('mood') as BotlingMood | null) ?? undefined
+    const seed = this.getAttribute('seed') || 'implet'
+    const mood = (this.getAttribute('mood') as ImpletMood | null) ?? undefined
     const parsedSize = parseFiniteAttr(this, 'size')
     const size = Math.max(16, parsedSize ?? 64)
     const isStatic = this.hasAttribute('static')
@@ -74,7 +74,7 @@ export class BotlingFaceElement extends BaseHTMLElement {
     const lightY = parseFiniteAttr(this, 'light-y')
     const ariaLabel = this.getAttribute('aria-label') ?? undefined
 
-    const svgHtml = renderBotlingSvg(dna || seed, {
+    const svgHtml = renderImpletSvg(dna || seed, {
       size,
       mood,
       animated: !isStatic,
@@ -89,7 +89,7 @@ export class BotlingFaceElement extends BaseHTMLElement {
     if (!isStatic) {
       const svg = this.shadowRoot.querySelector('svg[data-bot]') as SVGSVGElement | null
       if (svg) {
-        this.cleanup = mountBotlingSvg(svg, {
+        this.cleanup = mountImpletSvg(svg, {
           waveDelayMs,
           sleepOnTabBlur: true,
           getShy: () => this.shyOverride || this.hasAttribute('shy'),
@@ -104,10 +104,10 @@ export class BotlingFaceElement extends BaseHTMLElement {
   }
 }
 
-export function defineBotlingElement(tagName = 'botling-face') {
+export function defineImpletElement(tagName = 'implet-face') {
   if (typeof HTMLElement !== 'undefined' && typeof customElements !== 'undefined' && !customElements.get(tagName)) {
-    customElements.define(tagName, BotlingFaceElement)
+    customElements.define(tagName, ImpletFaceElement)
   }
 }
 
-defineBotlingElement()
+defineImpletElement()

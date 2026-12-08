@@ -1,9 +1,9 @@
 import {
-  botlingEyeScale, clamp, happyArcPath, pointsToSvgPath, projectBotlingEye, projectBotlingRing, sampleBotlingRing,
+  impletEyeScale, clamp, happyArcPath, pointsToSvgPath, projectImpletEye, projectImpletRing, sampleImpletRing,
   starEyePath, variantMetrics
 } from './geometry.js'
 import {
-  BOTLING_EYE_SHAPE_ASPECT, BOTLING_MOODS, type BotlingEyeShape, type BotlingVariant, type VariantMetrics
+  IMPLET_EYE_SHAPE_ASPECT, IMPLET_MOODS, type ImpletEyeShape, type ImpletVariant, type VariantMetrics
 } from './types.js'
 
 const f2 = (n: number) => n.toFixed(2)
@@ -15,7 +15,7 @@ const N = [0, 0, 0, 0, 1, 0]
 const SMILE = [0, 0, 0.25, 0.2]
 type Row = [number, number, number, number, number, number[]?, number[]?]
 
-// Parallel to BOTLING_MOODS; flags: 1=arcL, 2=arcR, 4=slp, 8=blush, 16=directedGaze, 32=workScan
+// Parallel to IMPLET_MOODS; flags: 1=arcL, 2=arcR, 4=slp, 8=blush, 16=directedGaze, 32=workScan
 const ROWS: (Row | 0)[] = [
   0,
   [0, 0, 0, -0.3, 3], // happy
@@ -34,7 +34,7 @@ const ROWS: (Row | 0)[] = [
   [-0.25, 0.15, 4.5, 0.2, 24, [0.1, -0.1, 0.25, 0.2]] // bashful
 ]
 
-const rowOf = (mood: string): Row | 0 => ROWS[(BOTLING_MOODS as readonly string[]).indexOf(mood)] || 0
+const rowOf = (mood: string): Row | 0 => ROWS[(IMPLET_MOODS as readonly string[]).indexOf(mood)] || 0
 
 export function moodGaze(mood: string, t: number, phase: number): { x: number; y: number } | null {
   const r = rowOf(mood)
@@ -65,16 +65,16 @@ export type EyeFrame = [
 
 /** Compute body silhouette + both eyes' complete eyelid/arc/star/glint geometry (shared by SSR & 60fps runtime). */
 export function computePoseFrame(
-  v: BotlingVariant, es: number, esh: BotlingEyeShape,
+  v: ImpletVariant, es: number, esh: ImpletEyeShape,
   ax: number, ay: number, roll: number, buf: number[], blink: number, expressive: boolean
 ): [VariantMetrics, number, string, boolean, boolean, [EyeFrame, EyeFrame]] {
   const m = variantMetrics(v)
-  const esc = botlingEyeScale(es)
-  const ea = BOTLING_EYE_SHAPE_ASPECT[esh] ?? BOTLING_EYE_SHAPE_ASPECT.pill
-  const ring = sampleBotlingRing(v)
+  const esc = impletEyeScale(es)
+  const ea = IMPLET_EYE_SHAPE_ASPECT[esh] ?? IMPLET_EYE_SHAPE_ASPECT.pill
+  const ring = sampleImpletRing(v)
   const turn = clamp(ax * 14, -14, 14)
   const tilt = clamp(ay * 11, -11, 11)
-  const bodyD = pointsToSvgPath(turn || tilt || roll ? projectBotlingRing(ring, turn, tilt, roll) : ring)
+  const bodyD = pointsToSvgPath(turn || tilt || roll ? projectImpletRing(ring, turn, tilt, roll) : ring)
 
   const mSlp = buf[4]
   const forceHappy = expressive && esh === 'happy' && mSlp < 0.5
@@ -91,7 +91,7 @@ export function computePoseFrame(
     const side: 'l' | 'r' = idx ? 'r' : 'l'
     const o = idx ? 12 : 6
     const arcVal = idx ? arcR : arcL
-    const pos = projectBotlingEye(sideSign, v, ax, ay, es)
+    const pos = projectImpletEye(sideSign, v, ax, ay, es)
     const td = buf[o] * lidMix, tt = buf[o + 1] * lidMix, br = buf[o + 2] * lidMix, bc = buf[o + 3] * lidMix
     const sc = buf[o + 4], ey = pos.cy + buf[o + 5]
     const ew = baseW * pos.sx * sc * (1 + buf[o + 3] * 0.65)

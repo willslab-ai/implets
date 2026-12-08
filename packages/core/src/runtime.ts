@@ -1,14 +1,14 @@
 import { blinkOpenness, computeLookAtAim, idleAmbientAim, idleMicroEmotion, stepPointerGaze, type GazeAim } from './gaze.js'
 import { clamp, smoothstep } from './geometry.js'
 import { computePoseFrame, moodGaze, moodTarget, zzzFrame } from './moods.js'
-import { BOTLING_EYE_SHAPE_ASPECT, BOTLING_MOODS, BOTLING_VARIANTS, type BotlingEyeShape, type BotlingMood, type BotlingVariant } from './types.js'
+import { IMPLET_EYE_SHAPE_ASPECT, IMPLET_MOODS, IMPLET_VARIANTS, type ImpletEyeShape, type ImpletMood, type ImpletVariant } from './types.js'
 
-/** Where a shy Botling looks while its eyes are shut. */
+/** Where a shy Implet looks while its eyes are shut. */
 const SHY_AIM: GazeAim = { x: -0.78, y: -0.32 }
 const f2 = (n: number) => n.toFixed(2)
 const num = (raw: string | undefined, fallback: number) => (Number.isFinite(Number(raw)) ? Number(raw) : fallback)
 
-export interface BotlingPoseState {
+export interface ImpletPoseState {
   ax: number
   ay: number
   blink: number
@@ -20,7 +20,7 @@ export interface BotlingPoseState {
   _m?: number[]
 }
 
-export interface MountBotlingOptions {
+export interface MountImpletOptions {
   /** Override gaze target (element or viewport point). */
   getLookTarget?: () => { x: number; y: number } | null
   /** Close eyes & look away (e.g., shy password-field buddy). */
@@ -32,15 +32,15 @@ export interface MountBotlingOptions {
   /** Disable pointer tracking. */
   interactive?: boolean
   /** Optional mutable pose object preserved across SVG re-mounts (prevents gaze/blink/morph reset). */
-  poseState?: BotlingPoseState
+  poseState?: ImpletPoseState
 }
 
-export function applyBotlingPose(svg: SVGSVGElement, st: BotlingPoseState, t: number, dtMs?: number): void {
+export function applyImpletPose(svg: SVGSVGElement, st: ImpletPoseState, t: number, dtMs?: number): void {
   const data = svg.dataset
-  const v = ((BOTLING_VARIANTS as readonly string[]).includes(data.v ?? '') ? data.v : 'pebble') as BotlingVariant
+  const v = ((IMPLET_VARIANTS as readonly string[]).includes(data.v ?? '') ? data.v : 'pebble') as ImpletVariant
   const es = num(data.es, 0) > 0 ? Number(data.es) : 1.48
-  const esh = (data.esh && data.esh in BOTLING_EYE_SHAPE_ASPECT ? data.esh : 'pill') as BotlingEyeShape
-  const mood = ((BOTLING_MOODS as readonly string[]).includes(data.mood ?? '') ? data.mood : 'idle') as BotlingMood
+  const esh = (data.esh && data.esh in IMPLET_EYE_SHAPE_ASPECT ? data.esh : 'pill') as ImpletEyeShape
+  const mood = ((IMPLET_MOODS as readonly string[]).includes(data.mood ?? '') ? data.mood : 'idle') as ImpletMood
   const phase = num(data.phase, 0.4)
 
   const forced = st.asleep ? 'asleep' : st.startled ? 'alert' : null
@@ -120,8 +120,8 @@ export function applyBotlingPose(svg: SVGSVGElement, st: BotlingPoseState, t: nu
 
 interface MountedEntry {
   svg: SVGSVGElement
-  state: BotlingPoseState
-  opts: MountBotlingOptions
+  state: ImpletPoseState
+  opts: MountImpletOptions
 }
 
 const entries = new Set<MountedEntry>()
@@ -167,7 +167,7 @@ function onVisibilityChange() {
     if (!opts.sleepOnTabBlur) continue
     state.asleep = docHidden
     state.startled = !docHidden
-    applyBotlingPose(svg, state, performance.now() / 1000)
+    applyImpletPose(svg, state, performance.now() / 1000)
   }
   syncClock()
 }
@@ -197,7 +197,7 @@ function stepAll(now: number) {
       continue
     }
     if (observer && !visible.has(svg)) continue
-    const mood = (svg.dataset.mood as BotlingMood) || 'idle'
+    const mood = (svg.dataset.mood as ImpletMood) || 'idle'
     const phase = Number(svg.dataset.phase) || 0.4
     const rect = svg.getBoundingClientRect()
     const center = { cx: rect.left + rect.width / 2, cy: rect.top + rect.height / 2, radius: rect.width / 2 }
@@ -229,7 +229,7 @@ function stepAll(now: number) {
     state.shyMix = curShy + ((shyNow ? 1 : 0) - curShy) * (1 - Math.exp(-dtMs / 75))
     state.asleep = Boolean(opts.sleepOnTabBlur && docHidden)
     state.startled = Boolean(opts.sleepOnTabBlur && !docHidden && now < wakeUntilMs)
-    applyBotlingPose(svg, state, t, dtMs)
+    applyImpletPose(svg, state, t, dtMs)
   }
 
   syncClock()
@@ -246,7 +246,7 @@ function syncClock() {
   if (!entries.size) unbindGlobalListeners()
 }
 
-export function mountBotlingSvg(svg: SVGSVGElement, opts: MountBotlingOptions = {}): () => void {
+export function mountImpletSvg(svg: SVGSVGElement, opts: MountImpletOptions = {}): () => void {
   if (typeof window === 'undefined') return () => {}
   if (!listenersBound) {
     docHidden = typeof document !== 'undefined' ? document.hidden : false
@@ -265,7 +265,7 @@ export function mountBotlingSvg(svg: SVGSVGElement, opts: MountBotlingOptions = 
     }
     listenersBound = true
   }
-  const state: BotlingPoseState = opts.poseState ?? { ax: 0, ay: 0, blink: 1 }
+  const state: ImpletPoseState = opts.poseState ?? { ax: 0, ay: 0, blink: 1 }
   state.shy = opts.getShy?.() ?? false
   if (typeof state.shyMix !== 'number') state.shyMix = state.shy ? 1 : 0
   if (state.shy && state.ax === 0 && state.ay === 0) {
@@ -274,7 +274,7 @@ export function mountBotlingSvg(svg: SVGSVGElement, opts: MountBotlingOptions = 
   }
   const entry: MountedEntry = { svg, state, opts }
   entries.add(entry)
-  applyBotlingPose(svg, state, performance.now() / 1000, state._m ? 1 : undefined)
+  applyImpletPose(svg, state, performance.now() / 1000, state._m ? 1 : undefined)
   observer?.observe(svg)
   syncClock()
   return () => {

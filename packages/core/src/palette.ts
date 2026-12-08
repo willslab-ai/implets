@@ -1,7 +1,7 @@
 import { clamp } from './geometry.js'
 import {
-  BOTLING_FLAIRS, BOTLING_HAIR_TOPPERS, type BotlingAccessoryPalette, type BotlingConfig, type BotlingFinish,
-  type BotlingPalette, type BotlingSlot
+  IMPLET_FLAIRS, IMPLET_HAIR_TOPPERS, type ImpletAccessoryPalette, type ImpletConfig, type ImpletFinish,
+  type ImpletPalette, type ImpletSlot
 } from './types.js'
 
 export interface Rgb {
@@ -129,7 +129,7 @@ export function buildShadeRamp(baseHex: string): ShadeRamp {
   }
 }
 
-export function buildBotlingPalette(color: string, finish: BotlingFinish = 'clay'): BotlingPalette {
+export function buildImpletPalette(color: string, finish: ImpletFinish = 'clay'): ImpletPalette {
   const rgb = parseCssColor(color)
   const { h, s, l } = rgbToHsl(rgb)
   const isDarkBody = needsLightEyes(color)
@@ -159,11 +159,11 @@ export function buildBotlingPalette(color: string, finish: BotlingFinish = 'clay
 }
 
 export function isFacialHair(flair: string): boolean {
-  return (BOTLING_FLAIRS as readonly string[]).indexOf(flair) >= 4
+  return (IMPLET_FLAIRS as readonly string[]).indexOf(flair) >= 4
 }
 
 export function isHairTopper(topper: string): boolean {
-  return (BOTLING_HAIR_TOPPERS as readonly string[]).includes(topper)
+  return (IMPLET_HAIR_TOPPERS as readonly string[]).includes(topper)
 }
 
 function autoBase(bodyColor: string) {
@@ -181,7 +181,7 @@ const AUTO_SLOT_HEX: Record<string, string> = Object.fromEntries(
     .map(([k, hex]) => [k, `#${hex}`])
 )
 
-export function autoColorForSlot(slot: BotlingSlot, bodyColor: string, cfg: Pick<BotlingConfig, 'topper' | 'topperColor' | 'glasses' | 'neck' | 'flair'>): string {
+export function autoColorForSlot(slot: ImpletSlot, bodyColor: string, cfg: Pick<ImpletConfig, 'topper' | 'topperColor' | 'glasses' | 'neck' | 'flair'>): string {
   const { isDark, autoAccent, autoHair } = autoBase(bodyColor)
   const item = cfg[slot]
   if (slot === 'topper' && isHairTopper(item)) return autoHair
@@ -194,8 +194,8 @@ export function autoColorForSlot(slot: BotlingSlot, bodyColor: string, cfg: Pick
 
 export function buildAccessoryPalette(
   bodyColor: string,
-  cfg: Pick<BotlingConfig, 'topper' | 'topperColor' | 'glassesColor' | 'neckColor' | 'flairColor'>
-): BotlingAccessoryPalette {
+  cfg: Pick<ImpletConfig, 'topper' | 'topperColor' | 'glassesColor' | 'neckColor' | 'flairColor'>
+): ImpletAccessoryPalette {
   const { isDark, autoAccent, autoHair } = autoBase(bodyColor)
   const tc = itemColorHex(cfg.topperColor)
   const gc = itemColorHex(cfg.glassesColor)
@@ -217,5 +217,5 @@ export function buildAccessoryPalette(
     freckle: fc ?? (isDark ? 'rgba(245,215,175,0.68)' : 'rgba(138,68,36,0.65)'),
     goldLit: '#fde047',
     goldShadow: '#ca8a04'
-  } as BotlingAccessoryPalette
+  } as ImpletAccessoryPalette
 }

@@ -1,19 +1,19 @@
 ﻿import { isFacialHair, isHairTopper } from './palette.js'
-import { botlingEyeScale, scaleAround, variantMetrics } from './geometry.js'
+import { impletEyeScale, scaleAround, variantMetrics } from './geometry.js'
 import { resolvePackItem } from './packs.js'
-import type { BotlingAccessoryAnchors, BotlingAccessoryPalette, BotlingConfig, BotlingPalette, BotlingSlot } from './types.js'
+import type { ImpletAccessoryAnchors, ImpletAccessoryPalette, ImpletConfig, ImpletPalette, ImpletSlot } from './types.js'
 
 export interface RenderedAccessoryParts { back: string; flair: string; glasses: string; topper: string; neck: string }
 
 const f2 = (n: number) => n.toFixed(2), f1 = (n: number) => n.toFixed(1)
 const wrap = (inner: string, xf: string) => (inner && xf ? `<g transform="${xf}">${inner}</g>` : inner)
 
-export function renderAccessoryParts(cfg: BotlingConfig, uid: string, p: BotlingPalette, acc: BotlingAccessoryPalette): RenderedAccessoryParts {
+export function renderAccessoryParts(cfg: ImpletConfig, uid: string, p: ImpletPalette, acc: ImpletAccessoryPalette): RenderedAccessoryParts {
   const m = variantMetrics(cfg.variant), { crownScale: s, crownY: cy, sideRx: side, chinY: chin, eyeY } = m
-  const es = botlingEyeScale(cfg.eyeSize), sep = m.eyeSep * es.sep
+  const es = impletEyeScale(cfg.eyeSize), sep = m.eyeSep * es.sep
   const lensR = Math.min(sep * 0.92, Math.max(3.6, Math.min(6.4, m.eyeH * es.h * 0.58)))
   const lx = 22 - sep, rx = 22 + sep, cheekY = Math.min(chin - 2.4, eyeY + m.eyeH * es.h * 0.56 + 1.8)
-  const anchors: BotlingAccessoryAnchors = { metrics: m, eyeSep: sep, eyeY, lensR, cheekY, uid }
+  const anchors: ImpletAccessoryAnchors = { metrics: m, eyeSep: sep, eyeY, lensR, cheekY, uid }
 
   const topXf = scaleAround(22, cy + 2, cfg.topperScale || 1), glXf = scaleAround(22, eyeY, cfg.glassesScale || 1)
   const nkXf = scaleAround(22, cfg.neck === 'headphones' ? m.earY : chin, cfg.neckScale || 1)
@@ -25,7 +25,7 @@ export function renderAccessoryParts(cfg: BotlingConfig, uid: string, p: Botling
   const hatF = u('ht'), glF = u('gl'), nkF = u('nk'), gF = u('gd'), lF = u('lt'), lnF = u('ln'), prF = u('pr')
   const px = (dx: number) => f2(22 + dx * s), py = (dy: number) => f2(cy + dy)
   const crownXf = `translate(22 ${cy}) scale(${s} 1)`, cg = (inner: string) => `<g transform="${crownXf}">${inner}</g>`
-  const pack = (slot: BotlingSlot, tok: string) => resolvePackItem(slot, tok)?.draw(anchors, p, acc)
+  const pack = (slot: ImpletSlot, tok: string) => resolvePackItem(slot, tok)?.draw(anchors, p, acc)
 
   let backHp = '', backTop = '', backFlair = '', backGl = ''
   if (cfg.neck === 'headphones') {
@@ -186,7 +186,7 @@ export function renderAccessoryParts(cfg: BotlingConfig, uid: string, p: Botling
     }
   }
 
-  const drawSlot = (slot: BotlingSlot, map: Record<string, () => string>, onBack: (b: string) => void) => {
+  const drawSlot = (slot: ImpletSlot, map: Record<string, () => string>, onBack: (b: string) => void) => {
     const tok = cfg[slot]
     if (!tok || (slot === 'topper' && tok === 'cat-ears')) return ''
     if (map[tok]) return map[tok]()

@@ -1,5 +1,5 @@
 {
-  "name": "@botlings/playground",
+  "name": "@implets/playground",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -10,11 +10,11 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@botlings/core": "*",
-    "@botlings/react": "*",
+    "@implets/core": "*",
+    "@implets/react": "*",
     "lucide-react": "^0.475.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "@botlings/botport": "*"
+    "@implets/passport": "*"
   }
 }

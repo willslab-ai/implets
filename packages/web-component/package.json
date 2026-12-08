@@ -1,20 +1,20 @@
 {
-  "name": "@botlings/web-component",
-  "version": "0.3.0",
-  "description": "Zero-framework <botling-face> Custom Element for plain HTML, Vue, Svelte, Electron, Gradio, and Streamlit.",
+  "name": "@implets/web-component",
+  "version": "0.4.0",
+  "description": "Zero-framework <implet-face> Custom Element for plain HTML, Vue, Svelte, Electron, Gradio, and Streamlit.",
   "license": "MIT",
   "author": "Will Cunningham (WillsLab)",
-  "homepage": "https://willslab.ai/botlings/",
+  "homepage": "https://willslab.ai/implets/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/willslab-ai/botlings.git",
+    "url": "git+https://github.com/willslab-ai/implets.git",
     "directory": "packages/web-component"
   },
   "bugs": {
-    "url": "https://github.com/willslab-ai/botlings/issues"
+    "url": "https://github.com/willslab-ai/implets/issues"
   },
   "keywords": [
-    "botlings",
+    "implets",
     "web-component",
     "custom-element",
     "avatar",
@@ -46,11 +46,11 @@
     "README.md"
   ],
   "dependencies": {
-    "@botlings/core": "^0.3.0"
+    "@implets/core": "^0.4.0"
   },
   "scripts": {
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
-    "build": "npm run clean && esbuild src/index.ts --bundle --format=esm --platform=browser --target=es2022 --external:@botlings/core --minify --sourcemap --outfile=dist/index.js && esbuild src/index.ts --bundle --format=esm --platform=browser --target=es2022 --minify --sourcemap --outfile=dist/standalone.js && tsc -p tsconfig.build.json --emitDeclarationOnly",
+    "build": "npm run clean && esbuild src/index.ts --bundle --format=esm --platform=browser --target=es2022 --external:@implets/core --minify --sourcemap --outfile=dist/index.js && esbuild src/index.ts --bundle --format=esm --platform=browser --target=es2022 --minify --sourcemap --outfile=dist/standalone.js && tsc -p tsconfig.build.json --emitDeclarationOnly",
     "prepack": "npm run build",
     "typecheck": "tsc --noEmit"
   }

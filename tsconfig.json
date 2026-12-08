@@ -14,7 +14,7 @@
       "path": "apps/playground"
     },
     {
-      "path": "packages/botport"
+      "path": "packages/passport"
     }
   ]
 }

@@ -1,22 +1,22 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Download, Layers, Link2, Sun } from 'lucide-react'
-import { Botling, BotlingDnaBar, BotlingStudio } from '@botlings/react'
+import { Implet, ImpletDnaBar, ImpletStudio } from '@implets/react'
 import {
-  CUTE_BOTLING_NAMES,
-  botlingFromSeed,
-  encodeBotlingDna,
-  parseBotlingDna,
-  randomBotlingConfig,
-  renderBotlingSvg,
-  type BotlingMood
-} from '@botlings/core'
+  CUTE_IMPLET_NAMES,
+  impletFromSeed,
+  encodeImpletDna,
+  parseImpletDna,
+  randomImpletConfig,
+  renderImpletSvg,
+  type ImpletMood
+} from '@implets/core'
 import { AdoptionWall, HandleLookup, LoginBuddy, normalizeHandle } from './Demos'
 
-import { bootstrap, workingEvents } from './botport-session'
-import { useBotport } from './useBotport'
+import { bootstrap, workingEvents } from './passport-session'
+import { usePassport } from './usePassport'
 
 const randomCuteName = () =>
-  CUTE_BOTLING_NAMES[Math.max(0, Math.min(CUTE_BOTLING_NAMES.length - 1, Math.floor(Math.random() * CUTE_BOTLING_NAMES.length)))] ?? 'Poppy'
+  CUTE_IMPLET_NAMES[Math.max(0, Math.min(CUTE_IMPLET_NAMES.length - 1, Math.floor(Math.random() * CUTE_IMPLET_NAMES.length)))] ?? 'Poppy'
 
 function downloadBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob)
@@ -75,18 +75,18 @@ export function App() {
   const [initialState] = useState(() => {
     const params = new URLSearchParams(window.location.search)
     const handle = normalizeHandle(params.get('u') ?? '')
-    const parsed = parseBotlingDna(params.get('dna'))
-    if (parsed) return { handle, dna: encodeBotlingDna(parsed), name: boot.saved?.botport.displayName ?? randomCuteName() }
-    if (handle) return { handle, dna: encodeBotlingDna(botlingFromSeed(handle)), name: boot.saved?.botport.displayName ?? handle }
-    if (boot.saved) return { handle: '', dna: boot.saved.botport.dna, name: boot.saved.botport.displayName }
-    return { handle: '', dna: encodeBotlingDna(randomBotlingConfig()), name: randomCuteName() }
+    const parsed = parseImpletDna(params.get('dna'))
+    if (parsed) return { handle, dna: encodeImpletDna(parsed), name: boot.saved?.passport.displayName ?? randomCuteName() }
+    if (handle) return { handle, dna: encodeImpletDna(impletFromSeed(handle)), name: boot.saved?.passport.displayName ?? handle }
+    if (boot.saved) return { handle: '', dna: boot.saved.passport.dna, name: boot.saved.passport.displayName }
+    return { handle: '', dna: encodeImpletDna(randomImpletConfig()), name: randomCuteName() }
   })
 
   const [dna, setDna] = useState(initialState.dna)
-  const [botlingName, setBotlingName] = useState(initialState.name)
+  const [impletName, setImpletName] = useState(initialState.name)
   const canonicalDna = useMemo(() => {
-    const parsed = parseBotlingDna(dna)
-    return parsed ? encodeBotlingDna(parsed) : initialState.dna
+    const parsed = parseImpletDna(dna)
+    return parsed ? encodeImpletDna(parsed) : initialState.dna
   }, [dna, initialState.dna])
 
   const [events] = useState(workingEvents)
@@ -94,10 +94,10 @@ export function App() {
   const notify = (look:string, name:string) => {
     if (boot.mode === 'standalone' || boot.mode === 'hosted') events.change(look,name)
   }
-  const changeDna = (look:string) => { setDna(look); notify(look,botlingName) }
-  const changeName = (name:string) => { setBotlingName(name); notify(canonicalDna,name) }
-  const botport = useBotport(boot, canonicalDna, botlingName, (look,name) => {
-    events.cancel(); setDna(look); setBotlingName(name)
+  const changeDna = (look:string) => { setDna(look); notify(look,impletName) }
+  const changeName = (name:string) => { setImpletName(name); notify(canonicalDna,name) }
+  const passport = usePassport(boot, canonicalDna, impletName, (look,name) => {
+    events.cancel(); setDna(look); setImpletName(name)
   })
 
   const [exploded, setExploded] = useState(false)
@@ -106,7 +106,7 @@ export function App() {
   const [pngError, setPngError] = useState('')
   const [copiedMsg, setCopiedMsg] = useState('')
   const [shareMsg, setShareMsg] = useState('')
-  const [demoMood, setDemoMood] = useState<BotlingMood>('idle')
+  const [demoMood, setDemoMood] = useState<ImpletMood>('idle')
   const [demoShy, setDemoShy] = useState(false)
 
   const lightRad = lightAngle === null ? null : (lightAngle * Math.PI) / 180
@@ -114,7 +114,7 @@ export function App() {
   const lightY = lightRad === null ? undefined : Math.sin(lightRad) * 0.72
 
   const svgMetrics = useMemo(() => {
-    const svg = renderBotlingSvg(canonicalDna, { size: 256, animated: false })
+    const svg = renderImpletSvg(canonicalDna, { size: 256, animated: false })
     return {
       nodes: (svg.match(/<(path|circle|ellipse|rect|line)\b/g) || []).length,
       kb: (new Blob([svg]).size / 1024).toFixed(1)
@@ -138,15 +138,15 @@ export function App() {
 
   const snippet =
     codeTab === 'react'
-      ? `import { Botling } from '@botlings/react'\n\n<Botling dna="${canonicalDna}" mood="idle" size={64} />`
+      ? `import { Implet } from '@implets/react'\n\n<Implet dna="${canonicalDna}" mood="idle" size={64} />`
       : codeTab === 'html'
-        ? `<script type="module" src="https://cdn.jsdelivr.net/npm/@botlings/web-component@0.3.0/dist/standalone.js"></script>\n<botling-face dna="${canonicalDna}" mood="idle" size="64"></botling-face>`
-        : `import { renderBotlingSvg } from '@botlings/core'\n\nconst svg = renderBotlingSvg("${canonicalDna}", { size: 128 })`
+        ? `<script type="module" src="https://cdn.jsdelivr.net/npm/@implets/web-component@0.3.0/dist/standalone.js"></script>\n<implet-face dna="${canonicalDna}" mood="idle" size="64"></implet-face>`
+        : `import { renderImpletSvg } from '@implets/core'\n\nconst svg = renderImpletSvg("${canonicalDna}", { size: 128 })`
 
   const useCases = [
     {
       cls: 'pg-mock-web',
-      mood: 'happy' as BotlingMood,
+      mood: 'happy' as ImpletMood,
       pill: 'LIVE WIDGET',
       head: 'Welcome back!',
       sub: 'Need help getting started?',
@@ -156,7 +156,7 @@ export function App() {
     },
     {
       cls: 'pg-mock-chat',
-      mood: 'think' as BotlingMood,
+      mood: 'think' as ImpletMood,
       pill: 'THINKING…',
       pulse: true,
       head: 'Custom AI & Open-Source UIs',
@@ -167,7 +167,7 @@ export function App() {
     },
     {
       cls: 'pg-mock-doc',
-      mood: 'idle' as BotlingMood,
+      mood: 'idle' as ImpletMood,
       pill: 'README.md',
       head: 'my-cool-project',
       sub: `${svgMetrics.kb} kB vector · crisp at any zoom`,
@@ -177,7 +177,7 @@ export function App() {
     },
     {
       cls: 'pg-mock-profile',
-      mood: 'idle' as BotlingMood,
+      mood: 'idle' as ImpletMood,
       profile: true,
       pill: '512×512 PNG',
       head: '@your-handle',
@@ -192,8 +192,8 @@ export function App() {
     <div className="pg-wrap">
       <header className="pg-nav">
         <div className="pg-brand">
-          <Botling dna={canonicalDna} size={60} mood="idle" />
-          <span className="pg-brand-title">Botlings</span>
+          <Implet dna={canonicalDna} size={60} mood="idle" />
+          <span className="pg-brand-title">Implets</span>
           <span className="pg-badge">v0.2 · pure SVG · 0 WebGL</span>
         </div>
         <nav className="pg-nav-links">
@@ -201,14 +201,14 @@ export function App() {
           <a href="#gallery">Adopt</a>
           <a href="#moods">Moods</a>
           <a href="#embed">Embed</a>
-          {botport.nav}
+          {passport.nav}
         </nav>
       </header>
 
-      <section id="builder" aria-label="Botling builder">
-        <BotlingStudio
+      <section id="builder" aria-label="Implet builder">
+        <ImpletStudio
           value={canonicalDna}
-          name={botlingName}
+          name={impletName}
           onChange={changeDna}
           onNameChange={changeName}
           showDnaBar={false}
@@ -238,7 +238,7 @@ export function App() {
                   </label>
                 )}
               </div>
-              {botport.footer}
+              {passport.footer}
               <span className="pg-stat">
                 {svgMetrics.nodes} SVG nodes · {svgMetrics.kb} kB raw SVG{copiedMsg ? ` · ${copiedMsg}` : ''}
               </span>
@@ -247,11 +247,11 @@ export function App() {
         />
       </section>
 
-      {botport.surface}
+      {passport.surface}
       <section id="use-cases" className="pg-section">
         <div className="pg-sec-head">
           <div>
-            <h2 className="pg-sec-title">Where Your Botling Can Live</h2>
+            <h2 className="pg-sec-title">Where Your Implet Can Live</h2>
             <p className="pg-sec-sub">
               Everything you tweak above updates these mockups live — embed interactively in your own site or software, or export SVG/PNG anywhere images are supported.
             </p>
@@ -263,11 +263,11 @@ export function App() {
               <div className={`pg-use-mock ${c.cls}`}>
                 {c.profile ? (
                   <div className="pg-mock-avatar">
-                    <Botling dna={canonicalDna} size={98} mood={c.mood} />
+                    <Implet dna={canonicalDna} size={98} mood={c.mood} />
                     <span className="pg-online-dot" aria-hidden="true" />
                   </div>
                 ) : (
-                  <Botling dna={canonicalDna} size={110} mood={c.mood} />
+                  <Implet dna={canonicalDna} size={110} mood={c.mood} />
                 )}
                 <div className="pg-mock-copy">
                   <span className={`pg-mock-pill${c.pulse ? ' pg-pill-pulse' : ''}`}>{c.pill}</span>
@@ -285,14 +285,14 @@ export function App() {
             </div>
           ))}
         </div>
-        <BotlingDnaBar
+        <ImpletDnaBar
           dna={canonicalDna}
-          name={botlingName}
+          name={impletName}
           onDnaChange={changeDna}
           toast={shareMsg}
           extraExportActions={({ dna: curDna, name, svg }) => (
             <>
-              <button type="button" className="bs-btn" onClick={() => downloadBlob(new Blob([svg], { type: 'image/svg+xml' }), `${name || 'botling'}.svg`)}>
+              <button type="button" className="bs-btn" onClick={() => downloadBlob(new Blob([svg], { type: 'image/svg+xml' }), `${name || 'implet'}.svg`)}>
                 <Download size={13} /> SVG
               </button>
               <button
@@ -301,7 +301,7 @@ export function App() {
                 onClick={async () => {
                   setPngError('')
                   try {
-                    await downloadPngFromSvg(svg, `${name || 'botling'}.png`)
+                    await downloadPngFromSvg(svg, `${name || 'implet'}.png`)
                   } catch {
                     setPngError('PNG export failed. Try again or download the SVG.')
                   }
@@ -336,8 +336,8 @@ export function App() {
       <AdoptionWall
         onAdopt={(nextDna, nextName) => {
           setDna(nextDna)
-          if (boot.mode === 'off') setBotlingName(nextName)
-          notify(nextDna,botlingName)
+          if (boot.mode === 'off') setImpletName(nextName)
+          notify(nextDna,impletName)
         }}
       />
 
@@ -350,7 +350,7 @@ export function App() {
             </div>
           </div>
           <div className="pg-shy-card">
-            <Botling dna={canonicalDna} size={216} mood={demoMood} shy={demoShy} sleepOnTabBlur />
+            <Implet dna={canonicalDna} size={216} mood={demoMood} shy={demoShy} sleepOnTabBlur />
             <div className="pg-toggles" style={{ flexWrap: 'wrap' }}>
               {MOOD_ITEMS.map(([id, label]) => {
                 const isShy = id === 'shy'

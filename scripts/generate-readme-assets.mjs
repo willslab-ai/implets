@@ -2,17 +2,17 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { JSDOM } from 'jsdom'
-import { applyBotlingPose, renderBotlingSvg } from '../packages/core/dist/index.js'
+import { applyImpletPose, renderImpletSvg } from '../packages/core/dist/index.js'
 
 const { document } = new JSDOM('<!doctype html><body></body>').window
 
 // Bake a runtime pose (gaze, body turn, mood eyes) into static SVG markup.
 // t = 2 s is a calm moment with no idle micro-expression (no stray winks).
-function posedBotlingSvg(dna, { size, mood, idPrefix, ax = 0, ay = 0, t = 2 }) {
+function posedImpletSvg(dna, { size, mood, idPrefix, ax = 0, ay = 0, t = 2 }) {
   const host = document.createElement('div')
-  host.innerHTML = renderBotlingSvg(dna, { size, mood, animated: true, idPrefix })
+  host.innerHTML = renderImpletSvg(dna, { size, mood, animated: true, idPrefix })
   const svg = host.querySelector('svg')
-  applyBotlingPose(svg, { ax, ay, blink: 1 }, t)
+  applyImpletPose(svg, { ax, ay, blink: 1 }, t)
   return svg.outerHTML
 }
 
@@ -29,8 +29,8 @@ function stripOuterSvg(svg) {
   return match ? match[1] : svg
 }
 
-function embedBotling(dna, { x, y, size, idPrefix, mood = 'idle', cls = '', ax = 0, ay = 0 }) {
-  const raw = posedBotlingSvg(dna, { size, mood, idPrefix, ax, ay })
+function embedImplet(dna, { x, y, size, idPrefix, mood = 'idle', cls = '', ax = 0, ay = 0 }) {
+  const raw = posedImpletSvg(dna, { size, mood, idPrefix, ax, ay })
   const inner = stripOuterSvg(raw)
   const scale = size / 60
   return `
@@ -72,12 +72,12 @@ const heroBots = HERO_CAST.map((bot, idx) => {
   return `
   <g class="${glanceCls}" style="--bob-delay:${bot.delay};--blink-delay:${bot.blinkDelay};--glance-delay:${(-idx * 1.15).toFixed(2)}s">
     ${bot.featured ? `<circle cx="${cx}" cy="136" r="64" fill="url(#cobalt-glow)" />` : ''}
-    ${embedBotling(bot.dna, { x, y, size, idPrefix: `hc${idx}`, cls: `bot-${idx}`, ...heroAim(idx) })}
+    ${embedImplet(bot.dna, { x, y, size, idPrefix: `hc${idx}`, cls: `bot-${idx}`, ...heroAim(idx) })}
     <text x="${cx}" y="${labelY}" text-anchor="middle" fill="${bot.featured ? '#93c5fd' : '#8499b5'}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="${bot.featured ? '700' : '500'}" letter-spacing="0.06em">${escapeXmlText(bot.name.toUpperCase())}</text>
   </g>`
 }).join('\n')
 
-const heroSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="264" viewBox="0 0 960 264" role="img" aria-label="Botlings 3D SVG avatar cast">
+const heroSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="264" viewBox="0 0 960 264" role="img" aria-label="Implets 3D SVG avatar cast">
   <defs>
     <pattern id="dot-grid" width="20" height="20" patternUnits="userSpaceOnUse">
       <circle cx="2" cy="2" r="1" fill="#1e293b" opacity="0.85" />
@@ -155,7 +155,7 @@ const heroSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="264
 
   <!-- Top chrome strip -->
   <circle cx="22" cy="24" r="4" fill="#3b82f6" />
-  <text x="34" y="28" fill="#eef2ff" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700" letter-spacing="0.08em">BOTLINGS</text>
+  <text x="34" y="28" fill="#eef2ff" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700" letter-spacing="0.08em">IMPLETS</text>
   <text x="114" y="28" fill="#60a5fa" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" letter-spacing="0.06em">PURE 3D SVG · 0 WEBGL · ~22 KB CORE</text>
   <text x="938" y="28" text-anchor="end" fill="#60a5fa" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" letter-spacing="0.06em">CLICK TO PLAY IN LIVE STUDIO ↗</text>
   <line x1="16" y1="44" x2="944" y2="44" stroke="#1e293b" stroke-width="1" />
@@ -189,13 +189,13 @@ const moodCardsSvg = MOOD_CARDS.map((card, i) => {
   return `
   <g class="mood-${card.id}" style="--bob-delay:${(-i * 0.45).toFixed(2)}s;--blink-delay:${(0.5 + i * 0.85).toFixed(2)}s">
     <rect x="${startX}" y="14" width="${cardW}" height="156" rx="6" fill="#0e1420" stroke="#1e293b" stroke-width="1.2" />
-    ${embedBotling(card.dna, { x: bx, y: by, size, idPrefix: `md${i}`, mood: card.mood, ax: card.ax ?? 0, ay: card.ay ?? 0 })}
+    ${embedImplet(card.dna, { x: bx, y: by, size, idPrefix: `md${i}`, mood: card.mood, ax: card.ax ?? 0, ay: card.ay ?? 0 })}
     <text x="${cx}" y="136" text-anchor="middle" fill="#60a5fa" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700" letter-spacing="0.08em">${escapeXmlText(card.label)}</text>
     <text x="${cx}" y="154" text-anchor="middle" fill="#94a3b8" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5">${escapeXmlText(card.sub)}</text>
   </g>`
 }).join('\n')
 
-const moodsSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="184" viewBox="0 0 960 184" role="img" aria-label="Seven Botlings showing the idle, happy, thinking, working, alert, wink and sleepy moods">
+const moodsSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="184" viewBox="0 0 960 184" role="img" aria-label="Seven Implets showing the idle, happy, thinking, working, alert, wink and sleepy moods">
   <style>
     @keyframes moodBob {
       0%, 100% { transform: translateY(0px); }

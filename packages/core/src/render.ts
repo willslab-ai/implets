@@ -1,13 +1,13 @@
 import { renderAccessoryParts } from './accessories.js'
-import { encodeBotlingDna, resolveBotlingInput, sanitizeBotlingConfig } from './dna.js'
+import { encodeImpletDna, resolveImpletInput, sanitizeImpletConfig } from './dna.js'
 import { hashSeed } from './gaze.js'
 import { clamp, happyArcPath, starEyePath } from './geometry.js'
 import { computePoseFrame, moodTarget, zzzFrame } from './moods.js'
 import { resolvePackItem } from './packs.js'
-import { buildAccessoryPalette, buildBotlingPalette, isHairTopper, isFacialHair } from './palette.js'
+import { buildAccessoryPalette, buildImpletPalette, isHairTopper, isFacialHair } from './palette.js'
 import {
-  BOTLING_EYE_SHAPE_ASPECT, BOTLING_MOODS, type BotlingConfig, type BotlingEyeShape,
-  type BotlingMood, type BotlingSlot
+  IMPLET_EYE_SHAPE_ASPECT, IMPLET_MOODS, type ImpletConfig, type ImpletEyeShape,
+  type ImpletMood, type ImpletSlot
 } from './types.js'
 
 const f2 = (n: number) => n.toFixed(2)
@@ -51,13 +51,13 @@ function sanitizeViewBox(raw: string | undefined, fallback = DEFAULT_VIEWBOX): s
 const ESC: Record<string, string> = { '&': '&amp;', '"': '&quot;', "'": '&#39;', '<': '&lt;', '>': '&gt;' }
 const escapeAttr = (raw: string) => raw.replace(/[&"'<>]/g, ch => ESC[ch])
 
-export interface RenderBotlingSvgOptions {
+export interface RenderImpletSvgOptions {
   size?: number
   viewBox?: string
   animated?: boolean
   /** 'readme' emits a zero-JS CSS-keyframe animated SVG safe for GitHub READMEs. */
   mode?: 'default' | 'readme'
-  mood?: BotlingMood
+  mood?: ImpletMood
   phase?: number
   mutedBody?: boolean
   hideEyes?: boolean
@@ -70,8 +70,8 @@ export interface RenderBotlingSvgOptions {
   ariaLabel?: string
 }
 
-export function renderBotlingSvg(input: string | Partial<BotlingConfig>, opts: RenderBotlingSvgOptions = {}): string {
-  const cfg = resolveBotlingInput(input)
+export function renderImpletSvg(input: string | Partial<ImpletConfig>, opts: RenderImpletSvgOptions = {}): string {
+  const cfg = resolveImpletInput(input)
   const rawSize = Number(opts.size)
   const size = Number.isFinite(rawSize) ? Math.round(clamp(rawSize, 8, 2048)) : 128
   const viewBox = sanitizeViewBox(opts.viewBox)
@@ -82,16 +82,16 @@ export function renderBotlingSvg(input: string | Partial<BotlingConfig>, opts: R
   const lx = clamp(finite(opts.lightX, -0.35), -1, 1)
   const ly = clamp(finite(opts.lightY, -0.45), -1, 1)
 
-  const moodAttr: BotlingMood = typeof opts.mood === 'string' && (BOTLING_MOODS as readonly string[]).includes(opts.mood) ? opts.mood : 'idle'
+  const moodAttr: ImpletMood = typeof opts.mood === 'string' && (IMPLET_MOODS as readonly string[]).includes(opts.mood) ? opts.mood : 'idle'
   const mood = mutedBody || hideEyes ? '' : moodAttr
   const [ax, ay, mv] = moodTarget(mood)
   const [mRoll, mDropY, , , mSlp, mBlush] = mv
   const useSleep = mSlp > 0.5
 
   const moodKey = mood && mood !== 'idle' && mood !== 'none' ? `|${mood}` : ''
-  const uid = sanitizeIdPrefix(opts.idPrefix, `${encodeBotlingDna(cfg)}|${viewBox}|${f2(lx)}|${f2(ly)}|${+mutedBody}|${+isReadme}${moodKey}`)
+  const uid = sanitizeIdPrefix(opts.idPrefix, `${encodeImpletDna(cfg)}|${viewBox}|${f2(lx)}|${f2(ly)}|${+mutedBody}|${+isReadme}${moodKey}`)
 
-  const p = buildBotlingPalette(cfg.color, cfg.finish)
+  const p = buildImpletPalette(cfg.color, cfg.finish)
   const acc = buildAccessoryPalette(cfg.color, cfg)
   const [m, baseW, path, poseHide, poseStars, eyes] = computePoseFrame(cfg.variant, cfg.eyeSize, cfg.eyeShape, ax, ay, mRoll, mv, 1, true)
   const parts = renderAccessoryParts(cfg, uid, p, acc)
@@ -104,7 +104,7 @@ export function renderBotlingSvg(input: string | Partial<BotlingConfig>, opts: R
   const specCx = f2(22 + lx * 14)
   const specCy = f2(21 + ly * 16)
 
-  const label = typeof opts.ariaLabel === 'string' && opts.ariaLabel.trim() ? opts.ariaLabel.trim() : 'Botling avatar'
+  const label = typeof opts.ariaLabel === 'string' && opts.ariaLabel.trim() ? opts.ariaLabel.trim() : 'Implet avatar'
   const a11yAttrs = mutedBody ? 'aria-hidden="true"' : `role="img" aria-label="${escapeAttr(label)}"`
   const dataAttrs = animated
     ? ` data-bot="1" data-v="${cfg.variant}" data-es="${cfg.eyeSize}" data-esh="${cfg.eyeShape}" data-mood="${moodAttr}" data-phase="${f2(finite(opts.phase, 0.4))}" data-spx="${specCx}" data-spy="${specCy}"`
@@ -149,8 +149,8 @@ export function renderBotlingSvg(input: string | Partial<BotlingConfig>, opts: R
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="${viewBox}" ${a11yAttrs}${dataAttrs}>${readmeStyle}${defs}${groundShadow}<g data-h="1"${headAttrs}><g data-layer="back">${parts.back}</g>${bodyMarkup}<g data-face="1"${faceAttrs}>${moodBlush}<g data-layer="flair">${parts.flair}</g>${eyesMarkup}<g data-layer="glasses">${parts.glasses}</g></g><g data-layer="topper">${parts.topper}</g><g data-layer="neck">${parts.neck}</g></g>${busyDots}${zzzMarkup}</svg>`
 }
 
-export function renderEyeGlyphSvg(shape: BotlingEyeShape): string {
-  const ea = BOTLING_EYE_SHAPE_ASPECT[shape] ?? BOTLING_EYE_SHAPE_ASPECT.pill
+export function renderEyeGlyphSvg(shape: ImpletEyeShape): string {
+  const ea = IMPLET_EYE_SHAPE_ASPECT[shape] ?? IMPLET_EYE_SHAPE_ASPECT.pill
   const w = 4.6 * ea.w
   const h = 7.4 * ea.h
   const isAnime = shape === 'anime'
@@ -171,14 +171,14 @@ const THUMB_VB: Record<string, string> = {
   headphones: '-2 -6 48 44', sparkle: '14 -2 32 28', 'long-beard': '2 16 40 32',
   sideburns: SIDE_VB, earrings: SIDE_VB, beard: BEARD_VB, goatee: BEARD_VB
 }
-const SLOT_VB: Record<BotlingSlot, string> = { topper: '2 -13 40 32', glasses: '5 8 34 24', neck: '2 22 40 30', flair: '4 14 36 26' }
+const SLOT_VB: Record<ImpletSlot, string> = { topper: '2 -13 40 32', glasses: '5 8 34 24', neck: '2 22 40 30', flair: '4 14 36 26' }
 
 export function renderAccessoryThumbSvg(
-  slot: BotlingSlot, itemId: string, cfg: Partial<BotlingConfig> = {}, size = 32, idPrefix?: string
+  slot: ImpletSlot, itemId: string, cfg: Partial<ImpletConfig> = {}, size = 32, idPrefix?: string
 ): string {
-  const c = sanitizeBotlingConfig(cfg)
+  const c = sanitizeImpletConfig(cfg)
   const matchHair = slot === 'flair' && isFacialHair(itemId) && isHairTopper(c.topper) && c.flairColor === 'auto'
-  const base = sanitizeBotlingConfig({
+  const base = sanitizeImpletConfig({
     ...c, variant: 'orb', eyeSize: 1, topper: '', glasses: '', neck: '', flair: '',
     topperScale: 1, glassesScale: 1, neckScale: 1, flairScale: 1,
     flairColor: matchHair ? c.topperColor : c.flairColor,
@@ -186,5 +186,5 @@ export function renderAccessoryThumbSvg(
   })
   const packViewBox = resolvePackItem(slot, itemId)?.thumbViewBox
   const viewBox = packViewBox ? sanitizeViewBox(packViewBox, '0 0 44 44') : (THUMB_VB[itemId] ?? SLOT_VB[slot] ?? '0 0 44 44')
-  return renderBotlingSvg(base, { size, viewBox, animated: false, mutedBody: true, hideEyes: true, idPrefix: idPrefix ?? `th-${slot}-${itemId}` })
+  return renderImpletSvg(base, { size, viewBox, animated: false, mutedBody: true, hideEyes: true, idPrefix: idPrefix ?? `th-${slot}-${itemId}` })
 }

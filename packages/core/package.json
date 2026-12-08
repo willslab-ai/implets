@@ -1,20 +1,20 @@
 {
-  "name": "@botlings/core",
-  "version": "0.3.0",
-  "description": "Zero-dependency 3D SVG Botlings engine, gaze physics, WCAG palettes, DNA codec, and accessory pack registry.",
+  "name": "@implets/core",
+  "version": "0.4.0",
+  "description": "Zero-dependency 3D SVG Implets engine, gaze physics, WCAG palettes, DNA codec, and accessory pack registry.",
   "license": "MIT",
   "author": "Will Cunningham (WillsLab)",
-  "homepage": "https://willslab.ai/botlings/",
+  "homepage": "https://willslab.ai/implets/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/willslab-ai/botlings.git",
+    "url": "git+https://github.com/willslab-ai/implets.git",
     "directory": "packages/core"
   },
   "bugs": {
-    "url": "https://github.com/willslab-ai/botlings/issues"
+    "url": "https://github.com/willslab-ai/implets/issues"
   },
   "keywords": [
-    "botlings",
+    "implets",
     "avatar",
     "svg",
     "3d",

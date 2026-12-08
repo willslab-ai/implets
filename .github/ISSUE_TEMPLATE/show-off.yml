@@ -1,5 +1,5 @@
-name: Show off your Botling
-description: Share a Botling you made or a place you're using Botlings
+name: Show off your Implet
+description: Share an Implet you made or a place you're using Implets
 title: "Show off: "
 labels: ["showcase"]
 body:
@@ -23,4 +23,4 @@ body:
     attributes:
       label: Permission
       options:
-        - label: It's OK to feature this Botling in the README or on willslab.ai
+        - label: It's OK to feature this Implet in the README or on willslab.ai

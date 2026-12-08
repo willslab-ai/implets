@@ -1,20 +1,20 @@
 {
-  "name": "@botlings/react",
-  "version": "0.3.0",
-  "description": "React <Botling /> avatar component and drop-in <BotlingStudio /> customizer.",
+  "name": "@implets/react",
+  "version": "0.4.0",
+  "description": "React <Implet /> avatar component and drop-in <ImpletStudio /> customizer.",
   "license": "MIT",
   "author": "Will Cunningham (WillsLab)",
-  "homepage": "https://willslab.ai/botlings/",
+  "homepage": "https://willslab.ai/implets/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/willslab-ai/botlings.git",
+    "url": "git+https://github.com/willslab-ai/implets.git",
     "directory": "packages/react"
   },
   "bugs": {
-    "url": "https://github.com/willslab-ai/botlings/issues"
+    "url": "https://github.com/willslab-ai/implets/issues"
   },
   "keywords": [
-    "botlings",
+    "implets",
     "react",
     "avatar",
     "svg",
@@ -36,11 +36,11 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./studio.css": "./src/botling-studio.css"
+    "./studio.css": "./src/implet-studio.css"
   },
   "files": [
     "dist",
-    "src/botling-studio.css",
+    "src/implet-studio.css",
     "LICENSE",
     "README.md"
   ],
@@ -48,12 +48,12 @@
     "react": ">=18.0.0"
   },
   "dependencies": {
-    "@botlings/core": "^0.3.0",
+    "@implets/core": "^0.4.0",
     "lucide-react": "^0.475.0"
   },
   "scripts": {
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
-    "build": "npm run clean && esbuild src/index.ts --bundle --format=esm --platform=browser --target=es2022 --external:react --external:react/jsx-runtime --external:lucide-react --external:@botlings/core --sourcemap --outfile=dist/index.js && tsc -p tsconfig.build.json --emitDeclarationOnly",
+    "build": "npm run clean && esbuild src/index.ts --bundle --format=esm --platform=browser --target=es2022 --external:react --external:react/jsx-runtime --external:lucide-react --external:@implets/core --sourcemap --outfile=dist/index.js && tsc -p tsconfig.build.json --emitDeclarationOnly",
     "prepack": "npm run build",
     "typecheck": "tsc --noEmit"
   }
