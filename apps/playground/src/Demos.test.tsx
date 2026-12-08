@@ -72,10 +72,11 @@ it('randomizes initial Botling on load without query params while preserving ?dn
   const moodButtons = [...host.querySelectorAll('#moods .pg-chip-btn')].map(b => b.textContent?.trim())
   expect(moodButtons).toContain('Alert')
 
-  // Clicking an Adoption Wall character updates the Studio viewport name input
+  // Adopting a look preserves the working Botport callsign.
+  const initialName = (host.querySelector('.bs-name-input') as HTMLInputElement).value
   const adoptGizmo = host.querySelector('#gallery button[aria-label="Adopt Gizmo"]') as HTMLButtonElement
   await act(async () => { adoptGizmo.click() })
-  expect((host.querySelector('#builder .bs-name-input') as HTMLInputElement).value).toBe('Gizmo')
+  expect((host.querySelector('#builder .bs-name-input') as HTMLInputElement).value).toBe(initialName)
 
   // Remount with a different RNG output produces a different randomized initial Botling
   await act(async () => root.unmount())

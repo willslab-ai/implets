@@ -7,8 +7,17 @@
     "rootDir": "src"
   },
   "references": [
-    { "path": "../../packages/core" },
-    { "path": "../../packages/react" }
+    {
+      "path": "../../packages/core"
+    },
+    {
+      "path": "../../packages/react"
+    },
+    {
+      "path": "../../packages/botport"
+    }
   ],
-  "include": ["src"]
+  "include": [
+    "src"
+  ]
 }

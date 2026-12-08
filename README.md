@@ -179,6 +179,7 @@ Accessory packs, bug reports and new ideas are all welcome. Start with [CONTRIBU
 |---|---|
 | `packages/core` (`@botlings/core`) | Zero-dependency 3D geometry, WCAG shading palettes, spherical eye projection, gaze physics, versioned DNA codec, SVG renderer, pack registry |
 | `packages/react` (`@botlings/react`) | `<Botling />` animated avatar (`lookAt`, `shy`, `exploded`, 3D lighting) and the `<BotlingStudio />` drop-in customizer |
+| `packages/botport` (`@botlings/botport`) | Portable passport booklet, 1080 × 1350 Character Poster, identity validation and standalone or hosted saves. [Package guide](packages/botport/README.md) |
 | `packages/web-component` (`@botlings/web-component`) | Zero-framework `<botling-face>` custom element, plus a standalone CDN bundle |
 | `apps/playground` | Botling Studio, deployed at [willslab.ai/botlings](https://willslab.ai/botlings/) |
 

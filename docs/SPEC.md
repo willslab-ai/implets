@@ -83,8 +83,11 @@
 5. **`lookAt` + Shy Login Buddy:** Tracks email input & approval button, turns shy on password focus, and sleeps on tab blur.
 6. **Zero-JS README SVG Mode:** `renderBotlingSvg(dna, { mode: 'readme' })` emits CSS-keyframe animated SVG without scripts.
 
+### Botport
+
+The playground integrates Create → Issue and Edit → Update through the Studio footer slot. The framework-agnostic `@botlings/botport` package renders a fixed-format passport and exports its public Character Poster. Standalone identities are SELF-ISSUED. An optional validated host preload supplies owner authority and registry-resolved stamps. [Package guide](../packages/botport/README.md) · [Format and integration contract](BOTPORT.md)
+
 ### Planned Roadmap (Post-v0.1)
-- **`@botlings/botport` — Official Botling Passport:** A framework-agnostic booklet renderer with a core peer dependency, a 1080×1350 public share card, and the Studio Create → Issue / Edit → Update flow. Works standalone (`SELF-ISSUED`) or through an optional host preload. Design locked; build spec in [`docs/BOTPORT.md`](BOTPORT.md).
 - **Umbrella `botlings` package** re-exporting core & React once `@botlings/*` `0.1.0` is published.
 - **Studio Redo** and color-drag undo debouncing.
 - **CSS Custom-Properties Pose Engine:** Drive poses via CSS custom properties (`--turn`, `--tilt`, `--roll`, `--eye-x`, `--eye-y`, `--blink`) to scale smoothly to hundreds of simultaneous animated Botlings.
