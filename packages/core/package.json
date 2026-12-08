@@ -1,6 +1,6 @@
 {
   "name": "@botlings/core",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Zero-dependency 3D SVG Botlings engine, gaze physics, WCAG palettes, DNA codec, and accessory pack registry.",
   "license": "MIT",
   "author": "Will Cunningham (WillsLab)",
