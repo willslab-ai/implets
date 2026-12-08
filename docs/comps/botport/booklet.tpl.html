@@ -4,32 +4,34 @@
 <style>
 /*SHARED_CSS*/
 body{background:#111722}.wrap{max-width:1120px}
+/* Every leaf, cover included, is one fixed passport page (TD3 booklet, 88 x 125 mm portrait). Spreads show two pages side by side; the whole book scales as one. */
+:root{--pw:400px;--ph:568px}
 header,nav,.tools,.actions,.head,.folio{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
 header{justify-content:space-between}h1,h2,h3,p{margin:0}h1{font:700 28px var(--disp);letter-spacing:-.05em}
 .tools{padding:14px 0}.tools label,.styles label{display:grid;gap:4px;font:600 10px var(--mono)}
 button,select,.actions a{background:#202c3c;color:#ecf2fa;border:1px solid #46566b;border-radius:6px;padding:7px 10px;font:600 12px var(--body);cursor:pointer}
 button:disabled{opacity:.45;cursor:default}button[aria-current="page"]{background:#dbeafe;color:#172841}
 .desk{background:radial-gradient(ellipse at 50% 28%,#66738c,#4a556b 52%,#384256);border:1px solid #788597;border-radius:14px;padding:clamp(12px,3vw,38px);margin:12px 0}
-#spread{display:flex;justify-content:center;align-items:stretch;min-height:445px}
-.leaf{width:50%;min-width:0;position:relative;display:flex;flex-direction:column;gap:18px;padding:clamp(16px,2.3vw,30px);border-radius:4px 12px 12px 4px;box-shadow:1px 7px 14px #16223455}
+#stage{position:relative;overflow:hidden;margin-bottom:-24px}#spread{position:absolute;top:0;left:50%;display:flex;justify-content:center;height:var(--ph);transform-origin:top center}
+.leaf{flex:none;width:var(--pw);height:var(--ph);overflow:hidden;position:relative;display:flex;flex-direction:column;gap:16px;padding:22px 24px;border-radius:4px 12px 12px 4px;box-shadow:1px 7px 14px #16223455}
 .leaf:first-child:has(+.leaf){border-radius:12px 3px 3px 12px;box-shadow:inset -6px 0 9px #131d3015,0 7px 14px #16223455}
 .head,.folio{justify-content:space-between;color:var(--ip-muted);font:600 9px var(--mono);letter-spacing:.12em}
 .head{padding-bottom:9px;border-bottom:1px solid var(--ip-rule)}.folio{margin-top:auto;padding-top:9px;border-top:1px solid var(--ip-border)}
-.leaf h2{font:600 clamp(24px,3vw,36px) var(--disp);letter-spacing:-.055em;line-height:1.05}.proclamation{max-width:34ch;font:500 15px/1.6 var(--body)}
+.leaf h2{font:600 30px var(--disp);letter-spacing:-.055em;line-height:1.05}.proclamation{max-width:34ch;font:500 15px/1.6 var(--body)}
 .imprint{display:flex;align-items:center;gap:12px;color:var(--ip-accent);font:700 11px var(--mono)}
 .styles{display:flex;align-items:end;gap:5px;flex-wrap:wrap;padding:10px;border-radius:8px;background:#556174;color:white}
 .styles select{max-width:115px;font-size:10px}.actions{gap:8px}.actions a{font-size:11px}.actions button{font-size:11px}
-.data .bp-bio{background:none;border:none;padding:0;box-shadow:none;overflow:visible}.data .bp-body{grid-template-columns:minmax(92px,32%) 1fr;align-items:start;margin:25px 0}.data .bp-fields{grid-template-columns:minmax(0,1fr);gap:8px}.data .bp-mrz{margin:0;padding:8px 0;text-align:center}.data .bp-sigrow .bp-pill{display:none}
-.data .bp-photo .seal{width:48px;height:48px}.data .bp-photo{height:150px}.data .bp-photo .portrait{max-width:100%}
+.data .bp-bio{flex:1;background:none;border:none;padding:0;box-shadow:none;overflow:visible}.data .bp-body{grid-template-columns:minmax(92px,36%) 1fr;align-items:start;margin:25px 0}.data .bp-fields{grid-template-columns:minmax(0,1fr);gap:8px}.data .bp-mrz{margin:auto 0 0;padding:8px 0;text-align:center}.data .bp-sigrow .bp-pill{display:none}
+.data .bp-photo .seal{width:48px;height:48px}.data .bp-photo{height:170px}.data .bp-photo .portrait{width:126px;height:126px;max-width:100%}
 .visas{display:grid;grid-template-columns:1fr 1fr;align-content:start;justify-items:center;gap:20px 4px}.stamp svg{display:block;max-width:100%;height:auto}.stamp{max-width:93%}
 .entries{margin:0}.entries dt{font:600 10px var(--mono);letter-spacing:.08em;color:var(--ip-accent);margin:15px 0 4px}.entries dd{margin:0;padding-bottom:9px;border-bottom:1px solid var(--ip-border)}
-#spread>.bp-cover{max-width:100%}.bp-cover .title{font-size:32px}.bp-cover .org{font-size:13px}.bp-cover .reg,.bp-cover .sub,.bp-cover .ser{font-size:9px}
+#spread>.bp-cover{flex:none;width:var(--pw)!important;height:var(--ph)}.bp-cover .title{font-size:32px}.bp-cover .org{font-size:13px}.bp-cover .reg,.bp-cover .sub,.bp-cover .ser{font-size:9px}
 nav{justify-content:center}#jump{display:flex;flex-wrap:wrap;gap:4px}#position{font:600 11px var(--mono);color:#afc0d7;text-align:center;margin-top:10px}
 dialog{background:#172031;color:white;border:1px solid #506076;border-radius:12px;width:min(410px,94vw)}dialog::backdrop{background:#070e17bb}dialog button{margin-top:12px}
-@media(max-width:640px){.wrap{padding:10px}.tools{gap:6px}.tools select{max-width:115px;font-size:11px}.desk{padding:10px}.leaf{width:100%;max-height:68dvh;overflow:auto}.data .bp-fields{gap:7px}.head,.folio{font-size:8px}#spread{min-height:365px}nav button{font-size:11px;padding:7px}.bp-cover{min-height:360px!important}}
+@media(max-width:640px){.wrap{padding:10px}.tools{gap:6px}.tools select{max-width:115px;font-size:11px}.desk{padding:10px}nav button{font-size:11px;padding:7px}}
 </style></head><body><main class="wrap"><header><h1>Botport</h1><span id="bearer"></span></header>
 <section class="tools" aria-label="Booklet demo controls" id="controls"></section>
-<div class="desk"><div id="spread" aria-label="Booklet pages"></div></div>
+<div class="desk"><div id="stage"><div id="spread" aria-label="Booklet pages"></div></div></div>
 <nav aria-label="Booklet navigation"><button id="prev">← Prev</button><div id="jump"></div><button id="next">Next →</button></nav>
 <p id="position" aria-live="polite"></p></main>
 <dialog id="poster"><div class="sc-fit"></div><button onclick="this.closest('dialog').close()">Close card preview</button></dialog>
@@ -170,7 +172,7 @@ function render() {
   $('bearer').textContent = bot.name + ' · ' + bot.pid.slice(0, 3);
   function leaf(id) {
     if (id === 'cover')
-      return coverHtml(s.cover, { w: 306, h: 445, crestW: 145 }).replace(
+      return coverHtml(s.cover, { w: 400, h: 568, crestW: 190 }).replace(
         '<div class="bp-cover',
         '<div id="cover" class="bp-cover',
       );
@@ -302,7 +304,20 @@ function render() {
       fitCards(document.body);
     };
   mountLive($('spread'), live);
+  fit();
 }
+// Scale the book as one object so every page keeps the same size as you turn pages.
+const PAGE_W = 400,
+  PAGE_H = 568;
+function fit() {
+  const stage = $('stage'),
+    width = (narrow.matches ? 1 : 2) * PAGE_W,
+    k = Math.min(1, stage.clientWidth / width);
+  $('spread').style.width = width + 'px';
+  $('spread').style.transform = 'translateX(-50%) scale(' + k + ')';
+  stage.style.height = PAGE_H * k + 24 + 'px'; // room for the page shadow
+}
+new ResizeObserver(fit).observe($('stage'));
 narrow.onchange = render;
 reduce.onchange = render;
 window.onhashchange = () => go(location.hash.slice(1));
