@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Download, Layers, Link2, Sun } from 'lucide-react'
 import { Botling, BotlingDnaBar, BotlingStudio } from '@botlings/react'
 import {
@@ -11,6 +11,9 @@ import {
   type BotlingMood
 } from '@botlings/core'
 import { AdoptionWall, HandleLookup, LoginBuddy, normalizeHandle } from './Demos'
+
+import { bootstrap, workingEvents } from './botport-session'
+import { useBotport } from './useBotport'
 
 const randomCuteName = () =>
   CUTE_BOTLING_NAMES[Math.max(0, Math.min(CUTE_BOTLING_NAMES.length - 1, Math.floor(Math.random() * CUTE_BOTLING_NAMES.length)))] ?? 'Poppy'
@@ -68,12 +71,14 @@ const CODE_TABS = [
 ] as const
 
 export function App() {
+  const [boot] = useState(bootstrap)
   const [initialState] = useState(() => {
     const params = new URLSearchParams(window.location.search)
     const handle = normalizeHandle(params.get('u') ?? '')
     const parsed = parseBotlingDna(params.get('dna'))
-    if (parsed) return { handle, dna: encodeBotlingDna(parsed), name: randomCuteName() }
-    if (handle) return { handle, dna: encodeBotlingDna(botlingFromSeed(handle)), name: handle }
+    if (parsed) return { handle, dna: encodeBotlingDna(parsed), name: boot.saved?.botport.displayName ?? randomCuteName() }
+    if (handle) return { handle, dna: encodeBotlingDna(botlingFromSeed(handle)), name: boot.saved?.botport.displayName ?? handle }
+    if (boot.saved) return { handle: '', dna: boot.saved.botport.dna, name: boot.saved.botport.displayName }
     return { handle: '', dna: encodeBotlingDna(randomBotlingConfig()), name: randomCuteName() }
   })
 
@@ -83,6 +88,17 @@ export function App() {
     const parsed = parseBotlingDna(dna)
     return parsed ? encodeBotlingDna(parsed) : initialState.dna
   }, [dna, initialState.dna])
+
+  const [events] = useState(workingEvents)
+  useEffect(() => () => events.cancel(), [events])
+  const notify = (look:string, name:string) => {
+    if (boot.mode === 'standalone' || boot.mode === 'hosted') events.change(look,name)
+  }
+  const changeDna = (look:string) => { setDna(look); notify(look,botlingName) }
+  const changeName = (name:string) => { setBotlingName(name); notify(canonicalDna,name) }
+  const botport = useBotport(boot, canonicalDna, botlingName, (look,name) => {
+    events.cancel(); setDna(look); setBotlingName(name)
+  })
 
   const [exploded, setExploded] = useState(false)
   const [lightAngle, setLightAngle] = useState<number | null>(null)
@@ -185,6 +201,7 @@ export function App() {
           <a href="#gallery">Adopt</a>
           <a href="#moods">Moods</a>
           <a href="#embed">Embed</a>
+          {botport.nav}
         </nav>
       </header>
 
@@ -192,8 +209,8 @@ export function App() {
         <BotlingStudio
           value={canonicalDna}
           name={botlingName}
-          onChange={setDna}
-          onNameChange={setBotlingName}
+          onChange={changeDna}
+          onNameChange={changeName}
           showDnaBar={false}
           exploded={exploded}
           lightX={lightX}
@@ -221,6 +238,7 @@ export function App() {
                   </label>
                 )}
               </div>
+              {botport.footer}
               <span className="pg-stat">
                 {svgMetrics.nodes} SVG nodes · {svgMetrics.kb} kB raw SVG{copiedMsg ? ` · ${copiedMsg}` : ''}
               </span>
@@ -229,6 +247,7 @@ export function App() {
         />
       </section>
 
+      {botport.surface}
       <section id="use-cases" className="pg-section">
         <div className="pg-sec-head">
           <div>
@@ -269,7 +288,7 @@ export function App() {
         <BotlingDnaBar
           dna={canonicalDna}
           name={botlingName}
-          onDnaChange={setDna}
+          onDnaChange={changeDna}
           toast={shareMsg}
           extraExportActions={({ dna: curDna, name, svg }) => (
             <>
@@ -307,7 +326,7 @@ export function App() {
         <HandleLookup
           initialHandle={initialState.handle}
           onEdit={next => {
-            setDna(next)
+            changeDna(next)
             document.getElementById('builder')?.scrollIntoView({ behavior: 'smooth' })
           }}
         />
@@ -317,7 +336,8 @@ export function App() {
       <AdoptionWall
         onAdopt={(nextDna, nextName) => {
           setDna(nextDna)
-          setBotlingName(nextName)
+          if (boot.mode === 'off') setBotlingName(nextName)
+          notify(nextDna,botlingName)
         }}
       />
 
