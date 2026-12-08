@@ -36,6 +36,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./unminified": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.unminified.js"
     }
   },
   "files": [
@@ -46,7 +50,7 @@
   "sideEffects": false,
   "scripts": {
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
-    "build": "npm run clean && esbuild src/index.ts --bundle --format=esm --platform=neutral --target=es2022 --sourcemap=inline --outfile=dist/index.js && terser dist/index.js --module --compress passes=3 --mangle --source-map \"content=inline,url=index.js.map\" --output dist/index.js && tsc -p tsconfig.build.json --emitDeclarationOnly",
+    "build": "npm run clean && esbuild src/index.ts --bundle --format=esm --platform=neutral --target=es2022 --outfile=dist/index.unminified.js && esbuild src/index.ts --bundle --format=esm --platform=neutral --target=es2022 --sourcemap=inline --outfile=dist/index.js && terser dist/index.js --module --compress passes=3 --mangle --source-map \"content=inline,url=index.js.map\" --output dist/index.js && tsc -p tsconfig.build.json --emitDeclarationOnly",
     "prepack": "npm run build",
     "typecheck": "tsc --noEmit"
   }
