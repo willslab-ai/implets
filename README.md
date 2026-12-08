@@ -80,7 +80,7 @@ Your Implet isn't just an avatar—take it into the **Implets Arcade** on willsl
 <p><a href="https://willslab.ai/games/implet-drop/"><strong>Implet Drop ↗</strong></a><br>Stack and merge squishy Implets inside a live laser chamber. Keep your stack clear of the Zap Line.</p>
 </td>
 <td width="33%" valign="top">
-<a href="https://willslab.ai/games/inside-job/"><img src="./docs/assets/play-inside-job.gif" alt="Inside Job gameplay: one Implet holds the door while the other grabs the donut and escapes" width="100%"></a>
+<a href="https://willslab.ai/games/inside-job/"><img src="./docs/assets/play-inside-job.gif" alt="Inside Job gameplay: one Implet holds the plate to kill the lasers while the other sneaks past the guard, grabs the loot and escapes" width="100%"></a>
 <p><a href="https://willslab.ai/games/inside-job/"><strong>Implets: Inside Job ↗</strong></a><br>One Implet holds the door, the other grabs the loot. Send one link to pull off the heist together.</p>
 </td>
 </tr>
