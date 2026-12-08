@@ -2,8 +2,8 @@
 // shared.css, and shared.js into each *.tpl.html template.
 //
 // Usage (from repo root, after `npm run build:packages`):
-//   node docs/comps/botport/build.mjs [path/to/core/dist/index.js] [share-cards] [studio-flow]
-// Outputs share-cards.html and studio-flow.html next to this script (git-ignored).
+//   node docs/comps/botport/build.mjs [path/to/core/dist/index.js] [booklet] [share-cards] [studio-flow]
+// Outputs one self-contained HTML comp per template next to this script (git-ignored).
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -27,9 +27,18 @@ const map = m[1]
 core = `(()=>{${core.slice(0, m.index)}\nwindow.BotlingsCore={${map.join(',')}};})();`
 if (/<\/script/i.test(core)) throw new Error('core bundle contains </script')
 
-const css = readFileSync(join(dir, 'shared.css'), 'utf8')
+const fonts = [
+  ['space-grotesk','Space Grotesk','500 700'], ['jetbrains-mono','JetBrains Mono','500 700'],
+  ['plus-jakarta-sans','Plus Jakarta Sans','400 700'], ['caveat','Caveat','600'],
+  ['sacramento','Sacramento','400'], ['herr-von-muellerhoff','Herr Von Muellerhoff','400']
+].map(([file,family,weight]) => {
+  const data = readFileSync(join(dir, 'fonts', file + '.woff2')).toString('base64')
+  const license = readFileSync(join(dir, 'fonts', file + '-OFL.txt'), 'utf8').replaceAll('*/', '* /')
+  return `/* ${family}\n${license}\n*/\n@font-face{font-family:'${family}';font-weight:${weight};font-display:swap;src:url(data:font/woff2;base64,${data}) format('woff2')}`
+}).join('\n')
+const css = fonts + '\n' + readFileSync(join(dir, 'shared.css'), 'utf8')
 const js = readFileSync(join(dir, 'shared.js'), 'utf8')
-for (const name of names.length ? names : ['share-cards', 'studio-flow']) {
+for (const name of names.length ? names : ['booklet', 'share-cards', 'studio-flow']) {
   const out = readFileSync(join(dir, `${name}.tpl.html`), 'utf8')
     .replace('/*SHARED_CSS*/', () => css)
     .replace('/*BOTLINGS_CORE*/', () => core)

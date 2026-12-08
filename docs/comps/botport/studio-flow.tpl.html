@@ -4,7 +4,6 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>Studio Botport Flow</title>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Herr+Von+Muellerhoff&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Sacramento&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 /*SHARED_CSS*/
 body{color:var(--foreground,#e5e7eb)}
@@ -153,229 +152,642 @@ body{color:var(--foreground,#e5e7eb)}
 .rules b{color:var(--foreground,#eee)}
 code{font-family:var(--mono);font-size:.92em}
 @media (max-width:640px){.sh-body,.lives,.btn-states,.places{grid-template-columns:1fr}.sh-form{border-left:0;border-top:1px solid #1e293b}.st-grid{grid-template-columns:1fr}.st-rail,.st-ed{display:none}}
-</style>
-</head>
-<body>
-<div class="wrap">
-  <div class="ctl">
-    <div class="row"><b>Where it runs</b><span id="c-mode"></span></div>
-    <div class="row"><b>Visitor has</b><span id="c-state"></span></div>
-    <div class="row"><b>Sheet step</b><span id="c-step"></span></div>
-  </div>
 
-  <div class="hd"><span class="badge">1 · ENTRY</span>Botlings Studio with the Botport entry points</div>
-  <div id="studio"></div>
-
-  <div class="hd"><span class="badge">1b · BUTTON</span>One footer button that changes with the visitor's state</div>
-  <div class="btn-states" id="btn-states"></div>
-
-  <div class="hd"><span class="badge">2 · SHEET</span><span id="sheet-title"></span></div>
-  <div id="sheet"></div>
-
-  <div class="hd"><span class="badge">3 · AFTERWARDS</span>Where the Botport lives, and how you get back to edit it</div>
-  <div class="lives">
-    <div id="menu"></div>
-    <div style="display:flex;flex-direction:column;gap:10px">
-      <div class="places" id="places"></div>
-    </div>
-  </div>
-  <div class="loop">
+[hidden]{display:none!important}body{margin:0}.wrap{max-width:1060px}.wrap h1{font:700 27px var(--disp);margin:0}.pg-nav,.st-foot{flex-wrap:wrap}.st-name{background:#131c2e;color:white}.st-stage button{cursor:pointer}
+#sheet{margin:auto;padding:0;border:1px solid #44536a;border-radius:14px;background:#0e1420;color:#eef2ff;width:min(880px,96vw);max-height:92dvh}
+#sheet::backdrop{background:#060b13ce}.sh-body{grid-template-columns:minmax(320px,.9fr) minmax(0,1fr);min-height:0}.sh-form{overflow:auto;max-height:72dvh}
+.sh-act{position:sticky;bottom:0;background:#0e1420;margin:0 -14px -12px;padding:10px 14px}.sh-act .btn{min-height:38px}
+.sh-prev summary{display:none}.prev-stage{padding:16px 0}.sh-prev .bp-bio{width:100%}.sh-prev .bp-body{grid-template-columns:94px minmax(0,1fr);gap:8px}.sh-prev .bp-photo .portrait{width:88px}
+.sh-prev .bp-fields{grid-template-columns:minmax(0,1fr)}.sh-prev .bp-photo .seal{width:48px;height:48px}
+.menu{max-width:410px}.menu a,.menu button{background:transparent;color:#dbeafe;text-decoration:underline;cursor:pointer}.sh-top button{margin-left:auto}
+@media(max-width:640px){
+ #sheet{position:fixed;inset:var(--visual-top,0px) 0 auto;margin:0;width:100%;max-width:100%;height:min(100dvh,var(--visual-height,100dvh));max-height:none;border-radius:0;overflow:hidden}
+ #sheet[open]{display:flex;flex-direction:column}.sh-top{padding:8px 12px}.sh-body{display:flex;flex-direction:column;min-height:0;flex:1}.sh-prev{padding:6px 12px;display:block;max-height:32%;overflow:auto}.sh-prev summary{display:list-item;cursor:pointer;font-size:12px}
+ .sh-prev .prev-stage{padding:4px;max-width:300px;margin:auto}.sh-form{min-height:0;max-height:none;flex:1;overflow:auto}.sh-act{margin-top:auto;padding-bottom:max(10px,env(safe-area-inset-bottom))}.inp input{font-size:16px}
+ .pg-nav .links{flex-wrap:wrap;gap:6px}.st-foot{row-gap:12px}.st-foot .stat{display:none}.st-foot>span:last-child{margin-left:0!important}.st-foot .chipbtn{font-size:9px}.sigs{gap:2px}
+}
+</style></head><body><main class="wrap"><h1>Botlings Studio</h1>
+<div class="ctl"><div class="row"><b>Deployment</b><span id="modes"></span></div><div class="row" id="visitors"><b>Visitor</b><span id="states"></span></div></div>
+<div id="studio"></div><div id="menu"></div><div id="feedback" role="status"></div>
+<section><h2 class="hd">One footer button, three states</h2>
+<div class="btn-states">
+  <div class="bs-card"><span class="k">No Botport</span><span class="bp-btn"><i data-icon="obsidian"></i>Create Botport</span><span class="muted">Choose a look and callsign, then Issue Botport.</span></div>
+  <div class="bs-card"><span class="k">Saved look matches</span><span class="bp-btn ghost"><i data-icon="navy-gold"></i>Edit Botport <small>· WILL · 7K4</small></span><span class="muted">The outline button carries the bearer’s own cover.</span></div>
+  <div class="bs-card"><span class="k">Look changed</span><span class="bp-btn"><i data-icon="navy-gold"></i>Edit Botport<span class="flag">LOOK CHANGED</span></span><span class="muted">Review the new look before choosing Update Botport.</span></div>
+</div></section>
+<section><h2 class="hd">Where the Botport lives &amp; how you edit it</h2>
+<div class="lives"><div><span class="bpchip"><i data-icon="navy-gold"></i>Will · 7K4 · R04</span>
+<div class="menu"><div class="menu-h"><i data-icon="navy-gold"></i><div><div class="nm">WILL <span>· 7K4</span></div><div class="meta">BP-7K4M-9P2Q · R04<br>EXAMPLE.COM · 14 STAMPS</div></div></div>
+<div class="mi warn">Revert Studio to my Botport look</div><div class="mi">Open my booklet</div><div class="mi">Edit Botport</div><div class="mi">Download share card <small>PNG</small></div><div class="mi">Copy public link</div></div>
+<p class="muted">The nav chip opens this owner menu. This example shows a hosted Botport with a changed look.</p></div>
+<div class="places">
+<div class="place"><h5>Botlings Studio</h5>Open the sheet from the footer or the owner menu.</div>
+<div class="place"><h5>The booklet</h5>Find the bearer’s bio, stamps and records together.</div>
+<div class="place"><h5>Games &amp; leaderboards <span class="tag t-host">HOSTED</span></h5>Players appear with their Botling, callsign and tag. Earned stamps appear in the booklet.</div>
+<div class="place"><h5>Share card &amp; public link</h5>Download the 1080 × 1350 card. Hosted bearers also have a public booklet link.</div>
+<div class="place"><h5>Other devices <span class="tag t-host">HOSTED</span></h5>The host handles pairing and restore for the same identity.</div>
+<div class="place"><h5>Customize in Botlings Studio ↗</h5>The owner’s booklet opens Studio with the saved Botport ready to edit.</div>
+</div></div>
+<div class="loop">
     <div class="lp"><h6>Play with looks</h6>Change body, accessories or colors in Studio. Nothing saves to the Botport yet, so experimenting is free.</div>
-    <div class="lp"><h6>Studio notices</h6>The look differs from the saved Botport, so the nav chip and footer button get an amber <b>Look changed</b> flag.</div>
+    <div class="lp"><h6>Studio notices</h6>The nav chip gains an amber dot and the footer shows <b>LOOK CHANGED</b>.</div>
     <div class="lp"><h6>Edit Botport</h6>The sheet opens with a before/after preview, your current cover and theme, and a locked pid and Registered At.</div>
     <div class="lp"><h6>Update Botport</h6>The revision goes up (R04 → R05). The pid, issue date and stamps stay the same, and the booklet and card update.</div>
   </div>
   <ul class="rules muted">
     <li><b>Studio never auto-saves</b> to the Botport. Opening a shared <code>?dna=</code> link or adopting a Botling from the wall just shows the Look changed flag.</li>
     <li><b>Changed your mind?</b> Use "Revert Studio to my Botport look" in the chip menu.</li>
-    <li><b>When Studio opens with no <code>?dna=</code></b>, it loads your Botport's look and name. Your Botport is your default Botling.</li>
+    <li><b>When Studio opens without a DNA or adoption link</b>, it loads your Botport's look and name. Your Botport is your default Botling.</li>
     <li><b>Cover, interior and signature</b> can be changed in the sheet or on the booklet page itself. These changes never bump the revision.</li>
   </ul>
-</div>
-<script>/*BOTLINGS_CORE*/</script>
-<script>
+</section>
+</main>
+<dialog id="sheet" aria-labelledby="sheet-title"></dialog>
+<script>/*BOTLINGS_CORE*/</script><script>
 /*SHARED_JS*/
-const STORED = { pid: '7K4M9P2Q8R', rev: 4, issued: '07 DEC 2026', yymmdd: '261207', total: 14, worlds: 3, theme: { cover: 'obsidian', page: 'cream', sig: 'flourish' } };
-const S = { mode: 'self', state: 'new', step: 'customize', prev: 'bio', cover: 'obsidian', page: 'cream', sig: 'clean', name: 'Will' };
-const baseCfg = BOTS[0].cfg;
-const changedCfg = { ...baseCfg, topper: 'tophat', color: '#6366f1' };
-const has = () => S.state !== 'new';
-const dirty = () => S.state === 'changed';
-const hosted = () => S.mode === 'host' || has();
-const studioCfg = () => (dirty() ? changedCfg : baseCfg);
-const themeChanged = () => has() && (S.cover !== STORED.theme.cover || S.page !== STORED.theme.page || S.sig !== STORED.theme.sig);
-let live = [];
-
-function draftBot() {
-  const done = S.step === 'issued';
-  const rev = has() ? (dirty() && done ? STORED.rev + 1 : STORED.rev) : 1;
-  return {
-    name: S.name, cfg: studioCfg(), reg: has() ? 'WILLSLAB.AI' : S.mode === 'host' ? 'WILLSLAB.AI' : 'SELF-ISSUED',
-    pid: has() || done ? STORED.pid : '', issued: has() || done ? STORED.issued : '', yymmdd: STORED.yymmdd, rev,
-    total: has() ? STORED.total : 0, worlds: has() ? STORED.worlds : 0, stamps: has() ? BOTS[0].stamps : []
-  };
+const {
+  B,
+  publicSnapshot,
+  readBackup,
+  demoSnapshot,
+  BOTS,
+  COVERS,
+  PAGES,
+  SIGS,
+  esc,
+  miniCover,
+  crest,
+  sigHtml,
+  botSvg,
+  pidFmt,
+  tagOf,
+  revStr,
+  coverHtml,
+  bioHtml,
+  cardB,
+  fitCards,
+  mountLive,
+  unmountLive,
+} = createBotportArt(window.BotlingsCore, 'studio');
+const $ = (id) => document.getElementById(id),
+  sheet = $('sheet');
+const compact = matchMedia('(max-width:640px)'),
+  live = [];
+document.querySelectorAll('[data-icon]').forEach(el => {
+  const size = el.closest('.bpchip') ? 13 : el.closest('.menu-h') ? 25 : 18;
+  el.innerHTML = miniCover(el.dataset.icon, size);
+});
+const base = BOTS[0],
+  changed = { ...base.cfg, topper: 'tophat', color: '#6366f1' };
+let menuOpen = false;
+let mode = 'standalone',
+  scenario = 'new',
+  saved = null,
+  look = base.cfg,
+  studioName = base.name,
+  draft,
+  step,
+  preview = 'bio',
+  expanded = false,
+  confirmation = '',
+  facsimile = null;
+sheet.addEventListener('close', () => document.querySelector('.st-foot [data-open]')?.focus());
+const enabled = () => mode !== 'off';
+const hosted = () => mode === 'hosted';
+const normalize = (value) =>
+  value
+    .replace(/[^A-Za-z0-9 _-]/g, '')
+    .trim()
+    .replace(/ +/g, ' ')
+    .slice(0, 14);
+const differentLook = () => saved && B.encodeBotlingDna(look) !== B.encodeBotlingDna(saved.cfg);
+const changedIdentity = () => saved && (differentLook() || normalize(draft.name) !== saved.name);
+const changedStyle = () => saved && ['cover', 'page', 'sig'].some((k) => draft[k] !== saved.theme[k]);
+const registrar = () => (hosted() ? 'EXAMPLE.COM' : 'SELF-ISSUED');
+function fixture(state) {
+  menuOpen = false;
+  scenario = state;
+  saved = state === 'new' ? null : { ...base, reg: registrar(), theme: { ...base.theme } };
+  studioName = saved?.name || base.name;
+  look = state === 'changed' ? changed : base.cfg;
+  facsimile = null;
+  confirmation = '';
+  $('feedback').textContent = '';
+  renderStudio();
 }
-const ctlPills = (el, items, key) => {
-  el.innerHTML = items.map(([id, l]) => `<button class="pill${S[key] === id ? ' on' : ''}" data-id="${id}">${l}</button>`).join(' ');
-  el.querySelectorAll('button').forEach(b => (b.onclick = () => {
-    S[key] = b.dataset.id;
-    if (key === 'state') { S.step = 'customize'; if (has()) { S.mode = 'host'; Object.assign(S, STORED.theme); } else Object.assign(S, { cover: 'obsidian', page: 'cream', sig: 'clean' }); }
-    render();
-  }));
-};
-
-/* footer button for a given state */
-function footBtn(state, cover) {
-  if (state === 'new') return `<span class="bp-btn">${miniCover('obsidian', 18)}Create Botport</span>`;
-  if (state === 'changed') return `<span class="bp-btn">${miniCover(cover, 18)}Edit Botport <small>WILL · 7K4</small><span class="flag">LOOK CHANGED</span></span>`;
-  return `<span class="bp-btn ghost">${miniCover(cover, 18)}Edit Botport <small>WILL · 7K4</small></span>`;
+function footer() {
+  const dirty = saved && (differentLook() || normalize(studioName) !== saved.name);
+  return (
+    '<button data-open class="bp-btn ' +
+    (saved && !dirty ? 'ghost' : '') +
+    '">' +
+    miniCover(saved?.theme.cover || 'obsidian', 18) +
+    (saved
+      ? 'Edit Botport' + (dirty ? '' : ' <small>· ' + esc(saved.name.toUpperCase()) + ' · ' + tagOf(saved.pid) + '</small>')
+      : 'Create Botport') +
+    (dirty ? '<span class="flag">LOOK CHANGED</span>' : '') +
+    '</button>'
+  );
 }
-function navChip() {
-  if (!has()) return `<span class="bpchip empty">${miniCover('obsidian', 13)}Botport</span>`;
-  return `<span class="bpchip">${miniCover(STORED.theme.cover, 13)}WILL · 7K4 <span style="opacity:.6">R04</span>${dirty() ? '<span class="dot"></span>' : ''}</span>`;
-}
-
 function studioHtml() {
-  const tiles = ['pebble', 'orb', 'squircle', 'pill', 'cloud', 'clover', 'star', 'gem', 'drop', 'hex', 'dome', 'wedge'].map(v => `<div class="${v === studioCfg().variant ? 'on' : ''}">${botSvg({ ...studioCfg(), variant: v, topper: '', glasses: '', eyeShape: 'pill', feeling: 'none' }, 30)}</div>`).join('');
+  const tiles = ['pebble', 'orb', 'squircle', 'pill', 'cloud', 'clover', 'star', 'gem', 'drop', 'hex', 'dome', 'wedge']
+    .map(
+      (v) =>
+        `<div class="${v === look.variant ? 'on' : ''}">${botSvg({ ...look, variant: v, topper: '', glasses: '', eyeShape: 'pill', feeling: 'none' }, 30)}</div>`,
+    )
+    .join('');
   return `<div class="pg">
-  <div class="pg-nav"><span style="width:26px;height:26px;display:block">${botSvg(studioCfg(), 26)}</span><span class="t">Botlings</span><span class="v">v0.2 · pure SVG</span>
-    <div class="links"><span>Use Cases</span><span>Adopt</span><span>Moods</span><span>Embed</span><span style="position:relative">${navChip()}<span class="n co" style="right:-6px;top:-10px">2</span></span></div></div>
+  <div class="pg-nav"><span style="width:26px;height:26px;display:block">${botSvg(look, 26)}</span><span class="t">Botlings</span><span class="v">pure SVG</span>
+    <div class="links"><span>Use Cases</span><span>Adopt</span><span>Moods</span><span>Embed</span><span style="position:relative">${enabled() ? '<button class="bpchip" data-chip>' + miniCover(saved?.theme.cover || 'obsidian', 13) + ' ' + esc(saved ? saved.name + ' · ' + tagOf(saved.pid) + ' · ' + revStr(saved.rev) : 'Botport') + (saved && (differentLook() || normalize(studioName) !== saved.name) ? ' <i class="dot" aria-label="Look changed"></i>' : '') + '</button>' : ''}</span></div></div>
   <div class="st-grid">
     <div class="st-rail"><span class="on">Body</span><span>Eyes</span><span>Head</span><span>Face</span><span>Neck</span></div>
-    <div class="st-stage"><div class="tr"><i></i><i></i><i></i></div><div data-live>${botSvg(studioCfg(), 182, true)}</div>
-      <div class="br"><span class="n" style="margin-right:2px">3</span><div class="st-name">${esc(S.name)}</div></div></div>
-    <div class="st-ed"><div class="h">Body <span>· ${B.BOTLING_VARIANT_LABELS[studioCfg().variant]}</span></div><div class="st-tiles">${tiles}</div></div>
+    <div class="st-stage"><div class="tr"><i></i><i></i><i></i></div><div data-live>${botSvg(look, 182, true)}</div>
+      <div class="br"><input class="st-name" aria-label="Studio name" maxlength="14" value="${esc(studioName)}"><button data-dice aria-label="Roll name">⚄</button></div></div>
+    <div class="st-ed"><div class="h">Body <span>· ${B.BOTLING_VARIANT_LABELS[look.variant]}</span></div><div class="st-tiles">${tiles}</div></div>
   </div>
   <div class="st-foot"><span class="chipbtn">Show me the SVG (Explode)</span><span class="chipbtn">3D Light Source</span><span class="stat">412 SVG nodes · 8.1 kB</span>
-    <span style="margin-left:auto;display:flex;align-items:center;gap:6px"><span class="n">1</span>${footBtn(S.state, STORED.theme.cover)}</span></div>
-</div>
-<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px" class="muted">
-  <div><span class="n">1</span> <b>Footer button</b>, passed in through the existing <code>footerSlot</code>. <code>&lt;BotlingStudio /&gt;</code> doesn't change.</div>
-  <div><span class="n">2</span> <b>Identity chip</b> in the nav. Click it for the Botport menu (section 3).</div>
-  <div><span class="n">3</span> <b>The name field is the callsign source.</b> The sheet pre-fills from it and syncs renames back.</div>
+    <span style="margin-left:auto;display:flex;align-items:center;gap:6px">${enabled() ? footer() : ''}</span></div>
 </div>`;
 }
 
-function btnStatesHtml() {
-  const rows = [
-    ['new', 'No Botport yet', 'Uses the Obsidian brand icon. Opens the Create sheet, and its last step is <b>Issue Botport</b>.'],
-    ['same', 'Has Botport · look matches', 'Quieter outline style and your own cover icon. Opens the Edit sheet for cover, interior or signature changes.'],
-    ['changed', 'Has Botport · look changed', 'Goes back to solid blue with an amber flag. Opens the Edit sheet, and its primary button is <b>Update Botport</b>.']
-  ];
-  return rows.map(([st, k, d]) => `<div class="bs-card${S.state === st ? ' on' : ''}"><span class="k">${k}</span><div style="padding-top:4px">${footBtn(st, STORED.theme.cover)}</div><span class="muted">${d}</span></div>`).join('');
+function pills(target, choices, selected, choose) {
+  target.innerHTML = choices
+    .map(
+      ([key, label]) =>
+        '<button class="pill ' + (selected === key ? 'on' : '') + '" data-value="' + key + '">' + label + '</button>',
+    )
+    .join(' ');
+  target.querySelectorAll('button').forEach((b) => (b.onclick = () => choose(b.dataset.value)));
 }
-
-function previewHtml(bot) {
-  const st = { cover: S.cover, page: S.page, sig: S.sig };
-  if (S.prev === 'cover') return `<div class="prev-stage">${coverHtml(S.cover, { w: 196, h: 286, crestW: 82 })}</div>`;
-  if (S.prev === 'card') return `<div class="prev-stage"><div style="width:236px"><div class="sc-fit">${cardB(bot.pid ? bot : { ...bot, pid: '··········', issued: 'ON ISSUE' }, st)}</div></div></div>`;
-  const word = has() ? 'AMENDED' : 'ISSUED';
-  const stamp = S.step === 'issued' && (!has() || dirty()) ? `<div class="issued-stamp"><svg viewBox="0 0 124 70" width="112" height="63" fill="none"><rect x="3" y="3" width="118" height="64" rx="8" stroke="currentColor" stroke-width="3"/><rect x="9" y="9" width="106" height="52" rx="4" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 2"/><text x="62" y="38" text-anchor="middle" fill="currentColor" font-family="Space Grotesk" font-weight="700" font-size="19" letter-spacing="2">${word}</text><text x="62" y="53" text-anchor="middle" fill="currentColor" font-family="JetBrains Mono" font-size="7.5" font-weight="700">${esc(bot.reg)} · ${revStr(bot.rev)}</text></svg></div>` : '';
-  return `<div class="prev-stage"><div style="width:420px;zoom:.728">${bioHtml(bot, st, { live: true })}</div>${stamp}</div>`;
+function bookletHref(owner) {
+  const q = new URLSearchParams({ view: owner ? 'owner' : 'public', sample: JSON.stringify(publicSnapshot(saved)) });
+  return 'booklet.html?' + esc(q.toString());
 }
-
-function formHtml(bot) {
-  const tag = bot.pid ? `· ${tagOf(bot.pid)}` : '· ···';
-  const covers = COVERS.map(([id, l]) => `<button class="cv-btn${S.cover === id ? ' on' : ''}" data-cover="${id}"><span class="mini cv-${id}">${crest(id, 26)}<b class="foil">BOTPORT</b></span>${l.split(' ')[0]}</button>`).join('');
-  const pages = PAGES.map(([id, l]) => `<button class="pg-btn${S.page === id ? ' on' : ''}" data-page="${id}"><div class="sw paper ip-${id}"></div><span>${l.split(' ')[0]}</span></button>`).join('');
-  const sigs = SIGS.map(([id, l]) => `<button class="sg-btn${S.sig === id ? ' on' : ''}" data-sig="${id}"><div class="pv paper ip-${S.page}">${sigHtml(id, S.name, id === 'scribble' ? 0.55 : id === 'flourish' ? 0.62 : 0.7)}</div><span>${l.split(' ')[id === 'flourish' ? 1 : 0] || l}</span></button>`).join('');
-  const regHelp = has() ? 'Recorded when this Botport was first issued. It never changes.'
-    : S.mode === 'host' ? 'Set by the hosting site. Locked once issued.' : 'No host site, so this Botport is SELF-ISSUED. Locked once issued.';
-  let notice = '', primary, disabled = false;
-  if (!has()) primary = 'Issue Botport';
-  else if (dirty()) {
-    notice = `<div class="diff"><b>LOOK CHANGED SINCE R04</b><div class="ba"><figure><div>${botSvg(baseCfg, 40)}</div>R04 · SAVED</figure><span style="color:#fbbf24">→</span><figure><div>${botSvg(changedCfg, 40)}</div>R05 · NEW</figure><span style="flex:1;font-size:9.5px">Head: Crown → Top hat<br>Body: Cobalt → Indigo</span></div></div>`;
-    primary = 'Update Botport · R04 → R05';
-  } else if (themeChanged()) { primary = 'Save style · stays R04'; notice = `<div class="diff blue"><b>STYLE ONLY</b><br>Cover, interior and signature changes don't bump the revision.</div>`; }
-  else { primary = 'No changes yet'; disabled = true; notice = `<div class="diff blue"><b>LOOK MATCHES YOUR BOTPORT</b><br>To change the look, close this sheet and edit your Botling in Studio. To change the style, pick a cover, interior or signature here.</div>`; }
-  const foot = has() ? `<span class="store">Saved through the host. Fires <code>botlings:botport-save</code> with reason '${dirty() ? 'update' : 'theme'}'.</span>`
-    : S.mode === 'host' ? `<span class="lnk">Already have a Botport? Pair or restore →</span><span class="store">WILLSLAB.AI assigns the Botport No. when you issue.</span>`
-    : `<span class="store">Stored in this browser only. No account and no network calls.</span>`;
-  return `
-  <div><div class="fl">Callsign <em>2–14 · A–Z 0–9 space _ -</em></div><div class="inp"><input value="${esc(S.name)}" maxlength="14" id="f-name" aria-label="Callsign"><span class="tg">${tag}</span></div>
-    ${bot.pid ? '' : `<div class="help">The 3-character tag comes from your Botport No., which is assigned when you issue.</div>`}</div>
-  <div><div class="fl">Cover <em>${COVERS.find(c => c[0] === S.cover)[1]}</em></div><div class="opt-tray tray"><div class="covers">${covers}</div></div></div>
-  <div><div class="fl">Interior pages <em>${PAGES.find(c => c[0] === S.page)[1]}</em></div><div class="opt-tray tray"><div class="pages">${pages}</div></div></div>
-  <div><div class="fl">Signature <em>${SIGS.find(c => c[0] === S.sig)[1]}</em></div><div class="opt-tray tray"><div class="sigs">${sigs}</div></div></div>
-  <div><div class="fl">Registered at <em>🔒 immutable</em></div><div class="inp locked"><span style="color:#cbd5e1"><i style="width:6px;height:6px;border-radius:50%;background:#3b82f6;display:inline-block;margin-right:6px"></i>${esc(bot.reg)}</span><span style="margin-left:auto" class="mode-tag ${bot.reg === 'SELF-ISSUED' ? 'self' : 'host'}">${bot.reg === 'SELF-ISSUED' ? 'STANDALONE' : 'HOSTED'}</span></div><div class="help">${regHelp}</div></div>
-  ${notice}
-  <div class="sh-act"><button class="btn pri" data-go="issued"${disabled ? ' disabled' : ''}>${primary}</button><button class="btn">Cancel</button>${foot}</div>`;
-}
-
-function issuedHtml(bot) {
-  const title = !has() ? `Welcome to the registry, ${esc(S.name)}!` : dirty() ? `Botport updated to ${revStr(bot.rev)}` : 'Style saved';
-  return `
-  <div><div class="fl">${has() ? 'Saved' : 'Issued'} <em>${esc(bot.reg)}</em></div><div class="ok-h">${title}</div><div class="ok-no">${pidFmt(bot.pid)} · ${esc(S.name.toUpperCase())} · ${tagOf(bot.pid)}</div></div>
-  <div class="acts">
-    <button class="btn pri">Download share card <small>1080×1350 PNG</small></button>
-    <button class="btn">Open my booklet <small>${hosted() ? 'willslab.ai/botport/ ↗' : 'opens in Studio'}</small></button>
-    ${hosted() ? `<button class="btn">Copy public link <small>/botport/?look=7K4M9P2Q8R</small></button>` : `<button class="btn">Download backup <small>${esc(S.name.toLowerCase())}.botport.json</small></button>`}
-    <button class="btn" data-go="customize">Back to Studio <small>keep playing with looks</small></button>
-  </div>
-  <div class="help">You can find it again from the <b style="color:#cbd5e1">${miniCover(STORED.theme.cover, 9).replace('display:block', 'display:inline-block;vertical-align:-2px')} WILL · 7K4</b> chip in the Studio nav${hosted() ? ', at willslab.ai/botport/, and in every game\'s leaderboard drawer' : ''}.</div>
-  ${!has() && S.mode === 'host' ? `<div class="diff blue"><b>NEXT (handled by the host)</b><br>WILLSLAB.AI asks you once to save a Recovery Key. That happens on the booklet's private back cover, not in Studio.</div>` : ''}`;
-}
-
-function sheetHtml() {
-  const bot = draftBot();
-  const title = S.step === 'issued' ? (!has() ? 'Botport issued' : 'Botport saved') : has() ? 'Edit your Botport' : 'Create your Botport';
-  const icon = has() ? STORED.theme.cover : 'obsidian';
-  return `<div class="sheet-bd"><div class="sheet" role="dialog" aria-label="${title}">
-  <div class="sh-top">${miniCover(icon, 30)}<div><h3>${title}</h3><div class="sub">OFFICIAL BOTLING PASSPORT · ${hosted() ? 'HOSTED BY WILLSLAB.AI' : 'STANDALONE · OFFLINE'}</div></div><span class="x">✕</span></div>
-  <div class="sh-body">
-    <div class="sh-prev tray"><div class="seg">${[['cover', 'Cover'], ['bio', 'Bio page'], ['card', 'Share card']].map(([id, l]) => `<button class="${S.prev === id ? 'on' : ''}" data-prev="${id}">${l}</button>`).join('')}</div>${previewHtml(bot)}<div class="prev-note">LIVE PREVIEW · UPDATES AS YOU EDIT</div></div>
-    <div class="sh-form">${S.step === 'issued' ? issuedHtml(bot) : formHtml(bot)}</div>
-  </div></div></div>`;
-}
-
-function menuHtml() {
-  const host = hosted() && has() ? true : S.mode === 'host';
-  return `<div class="menu">
-  <div class="menu-h">${miniCover(STORED.theme.cover, 30)}<div><div class="nm">WILL <span>· 7K4</span></div><div class="meta">BP-7K4M-9P2Q · R04<br>${host ? 'WILLSLAB.AI' : 'SELF-ISSUED'} · 14 STAMPS</div></div></div>
-  ${dirty() ? `<div class="mi warn"><span><span class="dot"></span>&nbsp; Update Botport to this look</span><small>R05</small></div><div class="mi warn"><span>↺ Revert Studio to my Botport look</span><small></small></div>` : ''}
-  <div class="mi"><span>Open my booklet</span><small>${host ? 'willslab.ai ↗' : 'viewer'}</small></div>
-  <div class="mi"><span>Edit Botport</span><small>style · name</small></div>
-  <div class="mi"><span>Download share card</span><small>PNG</small></div>
-  ${host ? `<div class="mi"><span>Copy public link</span><small>?look=</small></div>` : `<div class="mi"><span>Download backup</span><small>.json</small></div><div class="mi sec"><span>Import a Botport file</span><small></small></div>`}
-</div>
-<div class="muted" style="margin-top:6px;text-align:center">Clicking the nav chip opens this menu, shown here ${dirty() ? 'with the look changed' : 'with the look matching'}${host ? ', hosted' : ', standalone'}.</div>`;
-}
-
-function placesHtml() {
-  const P = [
-    ['Botlings Studio', 'both', 'The nav chip and footer button. Studio opens with your Botport\'s look and name by default, so it is home base for editing.'],
-    ['The booklet', 'both', 'Cover, bio page, visa pages and records. Hosted: <code>willslab.ai/botport/</code>. Standalone: a booklet viewer in Studio, rendered by <code>@botlings/botport</code> from local data.'],
-    ['Games & leaderboards', 'host', 'Your Botling is your avatar in Drop, Survivor and Inside Job. Leaderboard rows show WILL · 7K4, and stamps land in the booklet.'],
-    ['Share card & public link', 'both', 'The 1080×1350 PNG (option B) works anywhere. Hosted Botports also get a public <code>/botport/?look=</code> page that shows no private data.'],
-    ['Any other device', 'host', 'Pair a phone with a laptop, or restore with the Recovery Key. Both live on the booklet\'s private back cover.'],
-    ['Edit from anywhere', 'both', 'The booklet has a "Customize in Botlings Studio ↗" link that opens Studio with your Botport loaded and ready to edit.']
-  ];
-  return P.map(([h, t, d]) => `<div class="place"><h5>${h}<span class="tag ${t === 'host' ? 't-host' : 't-both'}">${t === 'host' ? 'HOSTED' : 'ALWAYS'}</span></h5>${d}</div>`).join('');
-}
-
-function render() {
+function renderStudio() {
   unmountLive(live);
-  ctlPills(document.getElementById('c-mode'), [['self', 'Standalone · github / localhost'], ['host', 'Hosted · willslab.ai/botlings/']], 'mode');
-  ctlPills(document.getElementById('c-state'), [['new', 'No Botport yet'], ['same', 'Botport · look matches'], ['changed', 'Botport · look changed']], 'state');
-  ctlPills(document.getElementById('c-step'), [['customize', has() ? 'Edit' : 'Create'], ['issued', has() ? 'After update' : 'After issue']], 'step');
-  document.getElementById('studio').innerHTML = studioHtml();
-  document.getElementById('btn-states').innerHTML = btnStatesHtml();
-  document.getElementById('sheet-title').textContent = has() ? 'Edit sheet: the primary button is Update Botport' : 'Create sheet: the final step is Issue Botport';
-  document.getElementById('sheet').innerHTML = sheetHtml();
-  document.getElementById('menu').innerHTML = menuHtml();
-  document.getElementById('places').innerHTML = placesHtml();
-  const sh = document.getElementById('sheet');
-  sh.querySelectorAll('[data-cover]').forEach(b => (b.onclick = () => { S.cover = b.dataset.cover; render(); }));
-  sh.querySelectorAll('[data-page]').forEach(b => (b.onclick = () => { S.page = b.dataset.page; render(); }));
-  sh.querySelectorAll('[data-sig]').forEach(b => (b.onclick = () => { S.sig = b.dataset.sig; render(); }));
-  sh.querySelectorAll('[data-prev]').forEach(b => (b.onclick = () => { S.prev = b.dataset.prev; render(); }));
-  sh.querySelectorAll('[data-go]').forEach(b => (b.onclick = () => { if (!b.disabled) { S.step = b.dataset.go; render(); } }));
-  const nm = document.getElementById('f-name');
-  if (nm) nm.onchange = () => { S.name = nm.value.replace(/[^A-Za-z0-9 _-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14) || 'Will'; render(); };
-  fitCards(document.body);
-  mountLive(document.body, live);
+  pills(
+    $('modes'),
+    [
+      ['standalone', 'Standalone'],
+      ['hosted', 'Hosted preload'],
+      ['off', 'Deployment off'],
+    ],
+    mode,
+    (v) => {
+      mode = v;
+      fixture('new');
+    },
+  );
+  $('visitors').hidden = !enabled();
+  pills(
+    $('states'),
+    [
+      ['new', 'First visit'],
+      ['same', 'Saved Botport'],
+      ['changed', 'Look changed'],
+    ],
+    scenario,
+    fixture,
+  );
+  $('studio').innerHTML = studioHtml();
+  $('studio')
+    .querySelectorAll('[data-open]')
+    .forEach((b) => (b.onclick = openSheet));
+  const chip = $('studio').querySelector('[data-chip]');
+  if (chip)
+    chip.onclick = () => {
+      if (!saved) {
+        openSheet();
+        return;
+      }
+      menuOpen = !menuOpen;
+      renderStudio();
+      $('studio').querySelector('[data-chip]').focus();
+    };
+  const input = $('studio').querySelector('.st-name');
+  input.onchange = () => {
+    studioName = normalize(input.value);
+    renderStudio();
+  };
+  $('studio').querySelector('[data-dice]').onclick = () => {
+    studioName = studioName === 'Poppy' ? 'Will' : 'Poppy';
+    renderStudio();
+  };
+  $('menu').innerHTML =
+    enabled() && saved && menuOpen
+      ? '<div class="menu"><div class="menu-h">' +
+        miniCover(saved.theme.cover, 25) +
+        '<div>' +
+        esc(saved.name) +
+        ' · ' +
+        tagOf(saved.pid) +
+        '<div class="meta">' +
+        pidFmt(saved.pid) +
+        ' · ' +
+        revStr(saved.rev) +
+        ' · ' +
+        saved.reg +
+        '</div></div></div><a class="mi" href="' +
+        bookletHref(true) +
+        '">Open my booklet ↗</a>' +
+        (hosted() ? '<a class="mi" href="' + bookletHref(false) + '">Public share link ↗</a>'
+          : '<button class="mi" id="menu-import">Import a Botport file</button><button class="mi" id="menu-backup">Download backup</button>') +
+        '<button class="mi" id="edit-menu">Edit Botport</button>' +
+        (differentLook() || normalize(studioName) !== saved.name
+          ? '<button class="mi" id="revert">Revert Studio to my Botport look</button>'
+          : '') +
+        '</div>'
+      : '';
+  if ($('menu-import')) $('menu-import').onclick = () => openSheet('import');
+  if ($('menu-backup')) $('menu-backup').onclick = downloadBackup;
+  if ($('edit-menu')) $('edit-menu').onclick = openSheet;
+  if ($('revert'))
+    $('revert').onclick = () => {
+      studioName = saved.name;
+      look = saved.cfg;
+      scenario = 'same';
+      renderStudio();
+    };
+  mountLive($('studio'), live);
 }
-render();
-</script>
-</body>
-</html>
+function openSheet(initialStep) {
+  draft = { ...(saved?.theme || { cover: 'obsidian', page: 'cream', sig: 'clean' }), name: studioName };
+  step = initialStep === 'import' ? 'import' : 'form';
+  preview = 'bio';
+  expanded = false;
+  facsimile = null;
+  confirmation = '';
+  renderSheet();
+  sheet.showModal();
+  fitCards(document.body);
+  ($('f-name') || $('file'))?.focus();
+}
+function draftBot() {
+  return {
+    ...(saved || { ...base, pid: '', reg: registrar(), rev: 1, total: 0, worlds: 0, stamps: [], records: [] }),
+    cfg: look,
+    name: draft.name,
+  };
+}
+function pickers() {
+  const covers = COVERS.map(
+    ([id, l]) =>
+      `<button class="cv-btn${draft.cover === id ? ' on' : ''}" data-cover="${id}"><span class="mini cv-${id}">${crest(id, 26)}<b class="foil">BOTPORT</b></span>${l.split(' ')[0]}</button>`,
+  ).join('');
+  const pages = PAGES.map(
+    ([id, l]) =>
+      `<button class="pg-btn${draft.page === id ? ' on' : ''}" data-page="${id}"><div class="sw paper ip-${id}"></div><span>${l.split(' ')[0]}</span></button>`,
+  ).join('');
+  const sigs = SIGS.map(
+    ([id, l]) =>
+      `<button class="sg-btn${draft.sig === id ? ' on' : ''}" data-sig="${id}"><div class="pv paper ip-${draft.page}">${sigHtml(id, draft.name, id === 'scribble' ? 0.55 : id === 'flourish' ? 0.62 : 0.7)}</div><span>${l.split(' ')[id === 'flourish' ? 1 : 0] || l}</span></button>`,
+  ).join('');
+
+  return [
+    ['Cover', covers, 'covers'],
+    ['Interior', pages, 'pages'],
+    ['Signature', sigs, 'sigs'],
+  ]
+    .map(
+      ([label, items, cls]) =>
+        '<div><div class="fl">' +
+        label +
+        '</div><div class="opt-tray tray"><div class="' +
+        cls +
+        '">' +
+        items +
+        '</div></div></div>',
+    )
+    .join('');
+}
+function previewBody() {
+  const bot = facsimile || draftBot();
+  const content =
+    preview === 'cover'
+      ? coverHtml(draft.cover, { w: 178, h: 240 })
+      : preview === 'card'
+        ? '<div style="width:min(100%,220px)"><div class="sc-fit">' + cardB(bot, draft) + '</div></div>'
+        : bioHtml(bot, draft, { live: false });
+  const mark =
+    preview === 'bio' && ['ISSUED', 'AMENDED'].includes(confirmation)
+      ? `<div class="issued-stamp"><svg viewBox="0 0 124 70" width="112" height="63" fill="none"><rect x="3" y="3" width="118" height="64" rx="8" stroke="currentColor" stroke-width="3"/><rect x="9" y="9" width="106" height="52" rx="4" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 2"/><text x="62" y="38" text-anchor="middle" fill="currentColor" font-family="Space Grotesk" font-weight="700" font-size="19" letter-spacing="2">${confirmation}</text><text x="62" y="53" text-anchor="middle" fill="currentColor" font-family="JetBrains Mono" font-size="7.5" font-weight="700">${esc(bot.reg)} · ${revStr(bot.rev)}</text></svg></div>`
+      : '';
+  if (facsimile) return '<div class="prev-stage">' + bioHtml(facsimile, draft) + '</div>';
+  return (
+    '<div class="seg">' +
+    ['cover', 'bio', 'card']
+      .map((id) => '<button data-prev="' + id + '" class="' + (id === preview ? 'on' : '') + '">' + id + '</button>')
+      .join('') +
+    '</div><div class="prev-stage">' +
+    content +
+    mark +
+    '</div>'
+  );
+}
+function diff() {
+  if (normalize(draft.name).length < 2) return '<p>Enter at least 2 characters.</p>';
+  if (!saved) return '';
+  let lines = [];
+  if (differentLook())
+    lines.push(
+      '<div class="ba"><figure>' +
+        botSvg(saved.cfg, 42) +
+        'Saved look</figure> → <figure>' +
+        botSvg(look, 42) +
+        'Studio look</figure></div>',
+    );
+  if (normalize(draft.name) !== saved.name) lines.push('Name: ' + esc(saved.name) + ' → ' + esc(normalize(draft.name)));
+  if (changedStyle())
+    lines.push(
+      'Style: ' +
+        ['cover', 'page', 'sig']
+          .filter((k) => draft[k] !== saved.theme[k])
+          .map((k) => saved.theme[k] + ' → ' + draft[k])
+          .join(' · '),
+    );
+  return lines.length
+    ? '<div class="diff ' + (changedIdentity() ? '' : 'blue') + '">' + lines.join('<br>') + '</div>'
+    : '';
+}
+function refreshAction() {
+  $('diff').innerHTML = diff();
+  $('save').disabled = normalize(draft.name).length < 2 || !!(saved && !changedIdentity() && !changedStyle());
+  $('save').textContent = !saved
+    ? 'Issue Botport'
+    : changedIdentity()
+      ? 'Update Botport · ' + revStr(saved.rev) + ' → ' + revStr(Math.min(9999, saved.rev + 1))
+      : changedStyle()
+        ? 'Save style · stays ' + revStr(saved.rev)
+        : 'No changes yet';
+}
+function formBody() {
+  return (
+    '<label><span class="fl">Callsign · 2–14 characters</span><span class="inp"><input id="f-name" maxlength="14" value="' +
+    esc(draft.name) +
+    '"><span class="tg">· ' +
+    tagOf(saved?.pid) +
+    '</span></span></label>' +
+    pickers() +
+    '<div><div class="fl">Registered at · locked</div><div class="inp locked">' +
+    (saved?.reg || registrar()) +
+    '</div></div><div id="diff"></div>' +
+    (!saved
+      ? hosted()
+        ? '<a class="lnk" href="/botport/#restore">Already have a Botport? Pair or restore →</a>'
+        : '<button class="btn" id="import">Import a Botport file</button>'
+      : '') +
+    '<div class="sh-act"><button class="btn pri" id="save"></button><button class="btn" data-close>Cancel</button></div>'
+  );
+}
+function save() {
+  const isNew = !saved,
+    change = changedIdentity();
+  const data = draftBot();
+  saved = {
+    ...data,
+    name: normalize(draft.name),
+    pid: saved?.pid || base.pid,
+    rev: isNew ? 1 : Math.min(9999, saved.rev + (change ? 1 : 0)),
+    theme: { cover: draft.cover, page: draft.page, sig: draft.sig },
+  };
+  confirmation = isNew ? 'ISSUED' : change ? 'AMENDED' : 'Style saved';
+  studioName = saved.name;
+  draft.name = saved.name;
+  scenario = 'same';
+  preview = 'bio';
+  step = 'saved';
+  renderStudio();
+  renderSheet();
+}
+function renderSheet() {
+  const title =
+    step === 'form'
+      ? saved
+        ? 'Edit Botport'
+        : 'Create Botport'
+      : step === 'import'
+        ? 'Import a Botport file'
+        : step === 'facsimile'
+          ? 'Read-only facsimile'
+          : confirmation;
+  let form;
+  if (step === 'form') form = formBody();
+  else if (step === 'import')
+    form =
+      '<label class="fl">Botport backup <input type="file" id="file" accept=".json,application/json"></label><p role="alert" id="file-error"></p><p>Or try a sample backup.</p><button class="btn" id="self-file">SELF-ISSUED backup</button><button class="btn" id="host-file">EXAMPLE.COM backup</button><button class="btn" data-close>Cancel</button>';
+  else if (step === 'facsimile')
+    form =
+      '<p>Issued by ' +
+      esc(facsimile.reg) +
+      '. Open it there to edit.</p><div>' +
+      facsimile.stamps.map((s) => '<p>' + esc(s.title) + ' · Unverified</p>').join('') +
+      '</div><button class="btn" data-close>Close facsimile</button>';
+  else
+    form =
+      '<strong>' +
+      esc(saved.name) +
+      ' · ' +
+      tagOf(saved.pid) +
+      ' · ' +
+      revStr(saved.rev) +
+      '</strong><a class="btn" href="' +
+      bookletHref(true) +
+      '">Open my booklet ↗</a><button class="btn" id="download-card">Download share card</button><span role="status" id="download-status"></span>' +
+      (hosted()
+        ? '<a class="btn" href="' + bookletHref(false) + '">Public share link ↗</a>'
+        : '<button class="btn" id="backup">Download backup</button>') +
+      '<button class="btn" data-close>Back to Studio</button>';
+  sheet.innerHTML =
+    '<div class="sh-top">' +
+    miniCover(saved?.theme.cover || 'obsidian', 30) +
+    '<div><h3 id="sheet-title">' +
+    title +
+    '</h3><div class="sub">' +
+    (hosted() ? 'HOSTED · EXAMPLE.COM' : 'STANDALONE') +
+    '</div></div><button class="btn" aria-label="Close" data-close>×</button></div><div class="sh-body"><details class="sh-prev tray" ' +
+    (!compact.matches || expanded ? 'open' : '') +
+    '><summary>Preview · ' +
+    preview +
+    '</summary>' +
+    previewBody() +
+    '</details><div class="sh-form">' +
+    form +
+    '</div></div>';
+  const details = sheet.querySelector('details');
+  details.ontoggle = () => {
+    if (compact.matches) expanded = details.open;
+    fitCards(document.body);
+  };
+  sheet.querySelectorAll('[data-close]').forEach((b) => (b.onclick = () => sheet.close()));
+  sheet.querySelectorAll('[data-prev]').forEach(
+    (b) =>
+      (b.onclick = () => {
+        preview = b.dataset.prev;
+        renderSheet();
+      }),
+  );
+  for (const key of ['cover', 'page', 'sig'])
+    sheet.querySelectorAll('[data-' + key + ']').forEach(
+      (b) =>
+        (b.onclick = () => {
+          draft[key] = b.dataset[key];
+          renderSheet();
+          sheet.querySelector('[data-' + key + '="' + draft[key] + '"]').focus();
+        }),
+    );
+  if (step === 'form') {
+    refreshAction();
+    $('f-name').oninput = (e) => {
+      draft.name = e.target.value;
+      refreshAction();
+      const holder = document.createElement('div');
+      holder.innerHTML = previewBody();
+      sheet.querySelector('.prev-stage').replaceWith(holder.lastElementChild);
+      const picks = document.createElement('div');
+      picks.innerHTML = pickers();
+      sheet
+        .querySelectorAll('[data-sig] .pv')
+        .forEach((el, i) => el.replaceChildren(...picks.querySelectorAll('[data-sig] .pv')[i].childNodes));
+      fitCards(document.body);
+    };
+    $('save').onclick = save;
+    if ($('import'))
+      $('import').onclick = () => {
+        step = 'import';
+        renderSheet();
+      };
+  }
+  if (step === 'import') {
+    $('file').onchange = async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        if (file.size > 256000) throw Error('File exceeds 256 KB.');
+        const imported = readBackup(JSON.parse(await file.text()));
+        if (!sheet.open || step !== 'import') return;
+        if (imported.reg !== 'SELF-ISSUED') {
+          facsimile = imported;
+          draft = { ...imported.theme, name: imported.name };
+          preview = 'bio';
+          step = 'facsimile';
+          renderSheet();
+          return;
+        }
+        if (saved && !window.confirm('Replace your saved Botport with this backup?')) return;
+        saved = imported;
+        studioName = saved.name;
+        look = saved.cfg;
+        scenario = 'same';
+        sheet.close();
+        renderStudio();
+        $('feedback').textContent = 'Imported editable SELF-ISSUED Botport';
+      } catch (error) {
+        if ($('file-error'))
+          $('file-error').textContent = error instanceof SyntaxError ? 'Invalid JSON backup.' : error.message;
+      }
+    };
+    $('self-file').onclick = () => {
+      if (saved && !window.confirm('Replace your saved Botport with this backup?')) return;
+      saved = { ...BOTS[2], theme: { ...BOTS[2].theme } };
+      studioName = saved.name;
+      look = saved.cfg;
+      scenario = 'same';
+      sheet.close();
+      renderStudio();
+      $('feedback').textContent = 'Imported editable SELF-ISSUED Botport';
+    };
+    $('host-file').onclick = () => {
+      facsimile = base;
+      draft = { ...base.theme, name: base.name };
+      preview = 'bio';
+      step = 'facsimile';
+      renderSheet();
+    };
+  }
+  if ($('download-card')) $('download-card').onclick = downloadCard;
+  if ($('backup')) $('backup').onclick = downloadBackup;
+  fitCards(document.body);
+}
+// Export the comp's self-contained poster. The package painter is specified in §3.4.
+async function downloadCard() {
+  const card = saved, button = $('download-card'), status = $('download-status');
+  button.disabled = true;
+  const stage = document.createElement('div');
+  stage.style.cssText = 'position:fixed;left:-12000px;top:0;width:1080px';
+  stage.innerHTML = '<div class="sc-fit">' + cardB(card, card.theme) + '</div>';
+  document.body.append(stage);
+  try {
+    await Promise.all([...document.fonts].map(face => face.load()));
+    await document.fonts.ready;
+    fitCards(document.body);
+    const serializer = new XMLSerializer();
+    const art = serializer.serializeToString(stage.querySelector('.sc'));
+    const css = serializer.serializeToString(document.querySelector('style'));
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350"><foreignObject width="1080" height="1350"><div xmlns="http://www.w3.org/1999/xhtml">${css}${art}</div></foreignObject></svg>`;
+    const image = new Image();
+    image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080;
+    canvas.height = 1350;
+    canvas.getContext('2d').drawImage(image, 0, 0);
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = card.name.toLowerCase().replace(/[^a-z0-9_-]+/g, '-') + '-botport.png';
+    a.click();
+  } catch {
+    status.textContent = 'This browser could not export the card.';
+  } finally {
+    stage.remove();
+    fitCards(document.body);
+    button.disabled = false;
+  }
+}
+function downloadBackup() {
+  const b = saved,
+    botport = publicSnapshot(b);
+  const url = URL.createObjectURL(
+    new Blob([JSON.stringify({ format: 'botport', v: 1, botport })], { type: 'application/json' }),
+  );
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = b.name.toLowerCase() + '.botport.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function sizeSheet() {
+  const vv = window.visualViewport;
+  if (!vv) return;
+  sheet.style.setProperty('--visual-height', vv.height + 'px');
+  sheet.style.setProperty('--visual-top', vv.offsetTop + 'px');
+  if (compact.matches && document.activeElement?.id === 'f-name') {
+    sheet.querySelector('details').open = false;
+    document.activeElement.scrollIntoView({ block: 'nearest' });
+  }
+}
+window.visualViewport?.addEventListener('resize', sizeSheet);
+window.visualViewport?.addEventListener('scroll', sizeSheet);
+compact.onchange = () => {
+  if (sheet.open) renderSheet();
+};
+sizeSheet();
+fixture('new');
+const url = new URL(location.href);
+if (url.searchParams.get('edit') === 'botport') {
+  const prior = demoSnapshot(url.searchParams);
+  const known = BOTS.find((b) => b.id === url.searchParams.get('fixture'));
+  const example = prior?.reg === 'SELF-ISSUED' ? prior : known;
+  if (example) {
+    // Demo-only fixture routing. Production mode comes from the validated preload.
+    mode = example.reg === 'SELF-ISSUED' ? 'standalone' : 'hosted';
+    saved = { ...example, theme: { ...example.theme } };
+    look = saved.cfg;
+    studioName = saved.name;
+    scenario = 'same';
+    renderStudio();
+  }
+  openSheet();
+  url.searchParams.delete('edit');
+  history.replaceState(null, '', url);
+}
+</script></body></html>

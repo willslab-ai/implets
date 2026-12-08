@@ -84,7 +84,7 @@
 6. **Zero-JS README SVG Mode:** `renderBotlingSvg(dna, { mode: 'readme' })` emits CSS-keyframe animated SVG without scripts.
 
 ### Planned Roadmap (Post-v0.1)
-- **`@botlings/botport` — Official Botling Passport:** A zero-dependency booklet renderer, a 1080×1350 public share card, and the Studio Create → Issue / Edit → Update flow. Works standalone (`SELF-ISSUED`) or through an optional host preload. Design locked; build spec in [`docs/BOTPORT.md`](BOTPORT.md).
+- **`@botlings/botport` — Official Botling Passport:** A framework-agnostic booklet renderer with a core peer dependency, a 1080×1350 public share card, and the Studio Create → Issue / Edit → Update flow. Works standalone (`SELF-ISSUED`) or through an optional host preload. Design locked; build spec in [`docs/BOTPORT.md`](BOTPORT.md).
 - **Umbrella `botlings` package** re-exporting core & React once `@botlings/*` `0.1.0` is published.
 - **Studio Redo** and color-drag undo debouncing.
 - **CSS Custom-Properties Pose Engine:** Drive poses via CSS custom properties (`--turn`, `--tilt`, `--roll`, `--eye-x`, `--eye-y`, `--blink`) to scale smoothly to hundreds of simultaneous animated Botlings.

@@ -1,3 +1,4 @@
 # Built comps (inline the local core bundle); regenerate with build.mjs
+/booklet.html
 /share-cards.html
 /studio-flow.html

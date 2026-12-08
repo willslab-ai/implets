@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Botport · Universal Registry</title>
+<style>
+/*SHARED_CSS*/
+body{background:#111722}.wrap{max-width:1120px}
+header,nav,.tools,.actions,.head,.folio{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
+header{justify-content:space-between}h1,h2,h3,p{margin:0}h1{font:700 28px var(--disp);letter-spacing:-.05em}
+.tools{padding:14px 0}.tools label,.styles label{display:grid;gap:4px;font:600 10px var(--mono)}
+button,select,.actions a{background:#202c3c;color:#ecf2fa;border:1px solid #46566b;border-radius:6px;padding:7px 10px;font:600 12px var(--body);cursor:pointer}
+button:disabled{opacity:.45;cursor:default}button[aria-current="page"]{background:#dbeafe;color:#172841}
+.desk{background:radial-gradient(ellipse at 50% 28%,#66738c,#4a556b 52%,#384256);border:1px solid #788597;border-radius:14px;padding:clamp(12px,3vw,38px);margin:12px 0}
+#spread{display:flex;justify-content:center;align-items:stretch;min-height:445px}
+.leaf{width:50%;min-width:0;position:relative;display:flex;flex-direction:column;gap:18px;padding:clamp(16px,2.3vw,30px);border-radius:4px 12px 12px 4px;box-shadow:1px 7px 14px #16223455}
+.leaf:first-child:has(+.leaf){border-radius:12px 3px 3px 12px;box-shadow:inset -6px 0 9px #131d3015,0 7px 14px #16223455}
+.head,.folio{justify-content:space-between;color:var(--ip-muted);font:600 9px var(--mono);letter-spacing:.12em}
+.head{padding-bottom:9px;border-bottom:1px solid var(--ip-rule)}.folio{margin-top:auto;padding-top:9px;border-top:1px solid var(--ip-border)}
+.leaf h2{font:600 clamp(24px,3vw,36px) var(--disp);letter-spacing:-.055em;line-height:1.05}.proclamation{max-width:34ch;font:500 15px/1.6 var(--body)}
+.imprint{display:flex;align-items:center;gap:12px;color:var(--ip-accent);font:700 11px var(--mono)}
+.styles{display:flex;align-items:end;gap:5px;flex-wrap:wrap;padding:10px;border-radius:8px;background:#556174;color:white}
+.styles select{max-width:115px;font-size:10px}.actions{gap:8px}.actions a{font-size:11px}.actions button{font-size:11px}
+.data .bp-bio{background:none;border:none;padding:0;box-shadow:none;overflow:visible}.data .bp-body{grid-template-columns:minmax(92px,32%) 1fr;align-items:start;margin:25px 0}.data .bp-fields{grid-template-columns:minmax(0,1fr);gap:8px}.data .bp-mrz{margin:0;padding:8px 0;text-align:center}.data .bp-sigrow .bp-pill{display:none}
+.data .bp-photo .seal{width:48px;height:48px}.data .bp-photo{height:150px}.data .bp-photo .portrait{max-width:100%}
+.visas{display:grid;grid-template-columns:1fr 1fr;align-content:start;justify-items:center;gap:20px 4px}.stamp svg{display:block;max-width:100%;height:auto}.stamp{max-width:93%}
+.entries{margin:0}.entries dt{font:600 10px var(--mono);letter-spacing:.08em;color:var(--ip-accent);margin:15px 0 4px}.entries dd{margin:0;padding-bottom:9px;border-bottom:1px solid var(--ip-border)}
+#spread>.bp-cover{max-width:100%}.bp-cover .title{font-size:32px}.bp-cover .org{font-size:13px}.bp-cover .reg,.bp-cover .sub,.bp-cover .ser{font-size:9px}
+nav{justify-content:center}#jump{display:flex;flex-wrap:wrap;gap:4px}#position{font:600 11px var(--mono);color:#afc0d7;text-align:center;margin-top:10px}
+dialog{background:#172031;color:white;border:1px solid #506076;border-radius:12px;width:min(410px,94vw)}dialog::backdrop{background:#070e17bb}dialog button{margin-top:12px}
+@media(max-width:640px){.wrap{padding:10px}.tools{gap:6px}.tools select{max-width:115px;font-size:11px}.desk{padding:10px}.leaf{width:100%;max-height:68dvh;overflow:auto}.data .bp-fields{gap:7px}.head,.folio{font-size:8px}#spread{min-height:365px}nav button{font-size:11px;padding:7px}.bp-cover{min-height:360px!important}}
+</style></head><body><main class="wrap"><header><h1>Botport</h1><span id="bearer"></span></header>
+<section class="tools" aria-label="Booklet demo controls" id="controls"></section>
+<div class="desk"><div id="spread" aria-label="Booklet pages"></div></div>
+<nav aria-label="Booklet navigation"><button id="prev">← Prev</button><div id="jump"></div><button id="next">Next →</button></nav>
+<p id="position" aria-live="polite"></p></main>
+<dialog id="poster"><div class="sc-fit"></div><button onclick="this.closest('dialog').close()">Close card preview</button></dialog>
+<script>/*BOTLINGS_CORE*/</script><script>
+/*SHARED_JS*/
+const {
+  demoSnapshot,
+  publicSnapshot,
+  BOTS,
+  COVERS,
+  PAGES,
+  SIGS,
+  ROTS,
+  esc,
+  coverHtml,
+  bioHtml,
+  seal,
+  stampSvg,
+  sampleStamps,
+  chronological,
+  effectiveStamps,
+  visaCount,
+  cardB,
+  fitCards,
+  mountLive,
+  unmountLive,
+} = createBotportArt(window.BotlingsCore, 'book');
+const $ = (id) => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const narrow = matchMedia('(max-width:640px)'),
+  reduce = matchMedia('(prefers-reduced-motion:reduce)');
+const s = {
+  // Demo-only view switch. Production owner context comes from the authorised host.
+  view: params.get('view') === 'owner' ? 'owner' : 'public',
+  slot: 'supplied',
+  bot: 'will',
+  count: '5',
+  cover: 'obsidian',
+  page: 'cream',
+  sig: 'flourish',
+  id: location.hash.slice(1) || 'cover',
+};
+// Cross-comp links carry a public demo snapshot. Read only the supported values.
+const imported = demoSnapshot(params);
+const linkedBot = imported ? { ...imported, id: 'linked' } : null;
+const bots = linkedBot ? [linkedBot, ...BOTS] : BOTS;
+if (linkedBot) {
+  Object.assign(s, linkedBot.theme, { bot: 'linked', count: String(linkedBot.total) });
+  if (linkedBot.reg === 'SELF-ISSUED') s.slot = 'none';
+}
+const live = [];
+const records = [
+  { game: 'Botling Drop', label: 'Highest stack', value: '28', detail: 'Normal' },
+  { game: 'Inside Job', label: 'Best clear', value: '11.42 s', detail: 'The Vault' },
+];
+function select(key, label, items, value = s[key]) {
+  return (
+    '<label>' +
+    label +
+    '<select data-key="' +
+    key +
+    '">' +
+    items
+      .map(
+        ([id, text]) =>
+          '<option value="' + id + '"' + (value === id ? ' selected' : '') + '>' + esc(text) + '</option>',
+      )
+      .join('') +
+    '</select></label>'
+  );
+}
+const styleChoices = () =>
+  select('cover', 'Cover', COVERS) + select('page', 'Interior', PAGES) + select('sig', 'Signature', SIGS);
+function go(id) {
+  s.id = id;
+  render();
+  history.replaceState(null, '', '#' + s.id);
+}
+function render() {
+  unmountLive(live);
+  const owner = s.view === 'owner',
+    privatePage = owner && s.slot === 'supplied' && bots.find((b) => b.id === s.bot).reg !== 'SELF-ISSUED';
+  const count = Number(s.count),
+    useSnapshot = s.bot === 'linked' && count === linkedBot.total;
+  const bearer = bots.find((b) => b.id === s.bot);
+  const samples = useSnapshot ? linkedBot.stamps : sampleStamps(count, bearer.createdAt);
+  const stamps = chronological(effectiveStamps(bearer, samples)),
+    pages = visaCount(stamps.length);
+  const bot = {
+    ...bearer,
+    stamps,
+    total: count,
+    theme: { cover: s.cover, page: s.page, sig: s.sig },
+    worlds: useSnapshot ? linkedBot.worlds : new Set(stamps.map((stamp) => stamp.issuer)).size,
+  };
+  const pageIds = [
+    'cover',
+    'notice',
+    'bio',
+    ...Array.from({ length: pages }, (_, i) => 'visas:' + (i + 1)),
+    'records',
+    ...(privatePage ? ['security'] : []),
+  ];
+  if (!pageIds.includes(s.id))
+    s.id = s.id.startsWith('visas:') ? 'visas:' + pages : s.id === 'security' ? 'records' : 'cover';
+  const groups = narrow.matches
+    ? pageIds.map((id) => [id])
+    : [
+        ['cover'],
+        ['notice', 'bio'],
+        ...Array.from({ length: pages / 2 }, (_, i) => ['visas:' + (2 * i + 1), 'visas:' + (2 * i + 2)]),
+        privatePage ? ['records', 'security'] : ['records'],
+      ];
+  const index = groups.findIndex((group) => group.includes(s.id)),
+    visible = groups[index];
+  $('controls').innerHTML =
+    select('view', 'View', [
+      ['public', 'Public'],
+      ['owner', 'Owner'],
+    ]) +
+    (owner
+      ? select('slot', 'Private slot', [
+          ['supplied', 'Supplied'],
+          ['none', 'None'],
+        ])
+      : '') +
+    select(
+      'bot',
+      'Botling',
+      bots.map((b) => [b.id, b.name]),
+    ) +
+    select(
+      'count',
+      'Stamps',
+      [...new Set(['0', '1', '5', '128', s.count])].map((n) => [n, n]),
+    ) +
+    styleChoices();
+  $('bearer').textContent = bot.name + ' · ' + bot.pid.slice(0, 3);
+  function leaf(id) {
+    if (id === 'cover')
+      return coverHtml(s.cover, { w: 306, h: 445, crestW: 145 }).replace(
+        '<div class="bp-cover',
+        '<div id="cover" class="bp-cover',
+      );
+    const editQuery = new URLSearchParams({ edit: 'botport' });
+    if (bot.reg === 'SELF-ISSUED') editQuery.set('sample', JSON.stringify(publicSnapshot(bot)));
+    else editQuery.set('fixture', BOTS.find((b) => b.reg === bot.reg)?.id || 'will');
+    const number = pageIds.indexOf(id) + 1,
+      visa = id.startsWith('visas:');
+    let content;
+    if (id === 'notice')
+      content =
+        '<h2>To all worlds<br>of the registry</h2><p class="proclamation">Grant this Botling safe passage, a little charging time, and room for one more adventure. May every world leave its mark.</p><div class="imprint">' +
+        seal(52) +
+        count +
+        ' STAMPS COLLECTED</div>' +
+        (owner ? '<form class="styles">' + styleChoices() + '<button>Save style</button></form>' : '') +
+        '<div class="actions">' +
+        (owner
+          ? '<a href="studio-flow.html?' + esc(editQuery.toString()) + '">Customize in Botlings Studio ↗</a>'
+          : '') +
+        '<button id="share">Share Botport card</button></div>';
+    else if (id === 'bio') content = bioHtml(bot, s, { live: !reduce.matches });
+    else if (visa) {
+      const offset = (Number(id.split(':')[1]) - 1) * 4;
+      content =
+        (useSnapshot && count > stamps.length
+          ? '<small>Partial collection · ' + stamps.length + ' of ' + count + ' stamps</small>'
+          : '') +
+        '<div class="visas">' +
+        stamps
+          .slice(offset, offset + 4)
+          .map((stamp, i) => stampSvg(stamp, 149, ROTS[i]))
+          .join('') +
+        '</div>';
+    } else if (id === 'records')
+      content =
+        '<h2>World records</h2>' +
+        ((useSnapshot ? linkedBot.records?.length : count)
+          ? '<dl class="entries">' +
+            (useSnapshot ? linkedBot.records : records)
+              .map(
+                (r) =>
+                  '<dt>' +
+                  esc(r.game) +
+                  '</dt><dd>' +
+                  esc(r.label) +
+                  ' · <b>' +
+                  esc(r.value) +
+                  '</b><br><small>' +
+                  esc(r.detail) +
+                  '</small></dd>',
+              )
+              .join('') +
+            '</dl>'
+          : '<p>No records yet.</p>');
+    else content = '<h2>Host-provided private page</h2>';
+    return (
+      '<article id="' +
+      id +
+      '" class="leaf paper ip-' +
+      s.page +
+      (id === 'bio' ? ' data' : '') +
+      '"><div class="head"><span>' +
+      (visa ? 'VISAS' : id.toUpperCase()) +
+      '</span><span>S01</span></div>' +
+      content +
+      '<footer class="folio"><span>BOTLINGS UNIVERSAL REGISTRY</span><span>PAGE ' +
+      String(number).padStart(2, '0') +
+      '</span></footer></article>'
+    );
+  }
+  $('spread').innerHTML = visible.map(leaf).join('');
+  $('jump').innerHTML = [
+    ['cover', 'Cover'],
+    ['notice', 'Bio'],
+    ['visas:1', 'Visas'],
+    ['records', 'Records'],
+    ...(privatePage ? [['security', 'Security']] : []),
+  ]
+    .map(
+      ([id, label]) =>
+        '<button data-go="' +
+        id +
+        '"' +
+        (s.id === id || (id === 'notice' && s.id === 'bio') || (id === 'visas:1' && s.id.startsWith('visas:'))
+          ? ' aria-current="page"'
+          : '') +
+        '>' +
+        label +
+        '</button>',
+    )
+    .join('');
+  $('jump')
+    .querySelectorAll('button')
+    .forEach((b) => (b.onclick = () => go(b.dataset.go)));
+  $('prev').disabled = index === 0;
+  $('next').disabled = index === groups.length - 1;
+  $('prev').onclick = () => go(groups[index - 1][0]);
+  $('next').onclick = () => go(groups[index + 1][0]);
+  $('position').textContent = visible
+    .map((id) => (id.startsWith('visas:') ? 'Visa ' + id.slice(6) + ' of ' + pages : id[0].toUpperCase() + id.slice(1)))
+    .join(' / ');
+  $('controls')
+    .querySelectorAll('select')
+    .forEach(
+      (el) =>
+        (el.onchange = () => {
+          s[el.dataset.key] = el.value;
+          if (el.dataset.key === 'bot') {
+            const next = bots.find((b) => b.id === s.bot);
+            Object.assign(s, next.theme);
+            if (next.id === 'linked') s.count = String(next.total);
+          }
+          go(s.id);
+        }),
+    );
+  const form = document.querySelector('.styles');
+  if (form)
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      form.querySelectorAll('select').forEach((el) => (s[el.dataset.key] = el.value));
+      render();
+      $('position').textContent = 'Style saved';
+    };
+  if ($('share'))
+    $('share').onclick = () => {
+      $('poster').firstElementChild.innerHTML = cardB(bot, s);
+      $('poster').showModal();
+      fitCards(document.body);
+    };
+  mountLive($('spread'), live);
+}
+narrow.onchange = render;
+reduce.onchange = render;
+window.onhashchange = () => go(location.hash.slice(1));
+render();
+</script></body></html>

@@ -48,7 +48,7 @@ html,body{margin:0;padding:0;font-family:var(--body);-webkit-font-smoothing:anti
 .bp-photo{position:relative;height:150px;border-radius:7px;display:flex;align-items:center;justify-content:center;background:var(--ip-photo);border:1.5px solid var(--ip-photo-border)}
 .bp-photo .portrait{width:116px;height:116px}
 .bp-photo svg{display:block;width:100%;height:100%}
-.bp-photo .ghost{position:absolute;top:5px;right:5px;width:28px;height:28px;opacity:.26;filter:grayscale(1)}
+.bp-photo .ghost{position:absolute;top:5px;right:5px;width:28px;height:28px;opacity:.26}
 .bp-photo .seal{position:absolute;right:-9px;bottom:-9px;opacity:.92;pointer-events:none}
 .bp-fields{display:grid;grid-template-columns:1fr 1fr;gap:7px 10px;min-width:0}
 .bp-fields .span{grid-column:1/-1}
@@ -88,7 +88,7 @@ html,body{margin:0;padding:0;font-family:var(--body);-webkit-font-smoothing:anti
 .sca-body{display:grid;grid-template-columns:330px minmax(0,1fr);gap:34px;margin-top:30px;align-items:center}
 .sca-photo{position:relative;height:400px;border-radius:18px;background:var(--ip-photo);border:3px solid var(--ip-photo-border);display:flex;align-items:center;justify-content:center}
 .sca-photo .seal{position:absolute;right:-26px;bottom:-26px}
-.sca-photo .ghost{position:absolute;top:14px;right:14px;opacity:.24;filter:grayscale(1)}
+.sca-photo .ghost{position:absolute;top:14px;right:14px;opacity:.24}
 .sca-fields{display:flex;flex-direction:column;gap:22px;min-width:0;overflow:hidden}
 .sca-fields .sc-val{font-size:22px}
 .sca-sig{height:96px;display:flex;align-items:center;overflow:hidden}
@@ -111,13 +111,15 @@ html,body{margin:0;padding:0;font-family:var(--body);-webkit-font-smoothing:anti
 .scb-rosette svg{position:absolute;inset:0}
 .scb-hero .bot{position:relative}
 .scb-hero .seal{position:absolute;left:calc(50% + 150px);top:380px}
-.scb-hero .ghost{position:absolute;right:86px;top:40px;opacity:.22;filter:grayscale(1)}
+.scb-hero .ghost{position:absolute;right:86px;top:40px;opacity:.22}
 .scb-reg{position:absolute;left:70px;top:206px;font-family:var(--mono)}
-.scb-name{position:absolute;top:730px;left:40px;right:40px;text-align:center;font-size:128px;font-weight:700;line-height:1;letter-spacing:-.01em;white-space:nowrap}
+.scb-name{height:132px;display:flex;align-items:center;justify-content:center;position:absolute;top:730px;left:40px;right:40px;text-align:center;font-size:128px;font-weight:700;line-height:1;letter-spacing:-.01em;white-space:nowrap}
 .scb-name span{font-family:var(--mono);font-size:52px;color:var(--ip-accent);margin-left:18px;letter-spacing:.04em}
-.scb-sig{position:absolute;top:868px;left:0;right:0;display:flex;justify-content:center;height:96px;align-items:center}
+.scb-sig{position:absolute;top:862px;left:190px;width:700px;display:flex;justify-content:center;height:122px;align-items:center}
+.poster-signature{overflow:visible}.poster-signature .sig{display:inline}
 .scb-data{position:absolute;top:984px;left:76px;right:76px;display:grid;grid-template-columns:1.25fr 1fr .8fr;gap:24px;padding:18px 0;border-top:3px solid var(--ip-rule);border-bottom:1.5px solid var(--ip-rule)}
-.scb-stamps{position:absolute;top:1100px;left:40px;right:40px;height:150px;display:flex;align-items:center;justify-content:center;gap:4px}
+.scb-stamps{position:absolute;top:1100px;left:40px;right:40px;height:146px;display:flex;align-items:center;justify-content:center;gap:4px}
+.scb-stamps .stamp{display:flex}.scb-stamps .sc-fresh svg{width:120px;height:120px}
 .scb-mrz{position:absolute;left:0;right:0;bottom:0;padding:14px 0;text-align:center}
 
 /* C — Credential + Stamp Wall */
@@ -140,3 +142,7 @@ html,body{margin:0;padding:0;font-family:var(--body);-webkit-font-smoothing:anti
 .scc-legend{display:flex;gap:20px;font-size:15px;color:var(--ip-muted);letter-spacing:.12em}
 .scc-grid{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;align-items:center;justify-items:center}
 .scc-foot{position:absolute;bottom:34px;left:0;right:0;text-align:center;font-family:var(--mono);font-size:17px;letter-spacing:.3em;opacity:.8}
+
+body{background:#101521;color:#ecf1f8}.wrap{max-width:1200px;margin:0 auto;padding:clamp(10px,2vw,28px)}
+button,select,input{font:inherit}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
