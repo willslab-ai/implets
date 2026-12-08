@@ -1,7 +1,7 @@
 import { clamp } from './geometry.js'
 import {
-  BOTLING_HAIR_TOPPERS, type BotlingAccessoryPalette, type BotlingConfig, type BotlingFinish, type BotlingPalette,
-  type BotlingSlot
+  BOTLING_FLAIRS, BOTLING_HAIR_TOPPERS, type BotlingAccessoryPalette, type BotlingConfig, type BotlingFinish,
+  type BotlingPalette, type BotlingSlot
 } from './types.js'
 
 export interface Rgb {
@@ -33,9 +33,7 @@ export const ITEM_PRESETS: readonly { readonly id: string; readonly name: string
   'raven:1f2330 espresso:543322 auburn:b84621 crimson:e11d48 gold:eab308 emerald:10b981 cyan:0ea5e9 violet:8b5cf6 rose:ec4899 silver:cbd5e1'
 ).map(([id, hex]) => ({ id, name: id[0].toUpperCase() + id.slice(1), hex: `#${hex}` }))
 
-const ITEM_BY_ID = new Map(ITEM_PRESETS.map(p => [p.id, p]))
-const ITEM_BY_HEX = new Map(ITEM_PRESETS.map(p => [p.hex, p]))
-const BODY_NAME_BY_HEX = new Map(BODY_PRESETS.map(p => [p.hex, p.name]))
+const findItem = (byHex: boolean, val: string) => ITEM_PRESETS.find(p => (byHex ? p.hex : p.id) === val)
 
 export function normalizeHex(raw: string | null | undefined): string | null {
   if (!raw || typeof raw !== 'string') return null
@@ -70,16 +68,16 @@ export function rgbToHsl({ r, g, b }: Rgb): Hsl {
 export function parseCssColor(input: string): Rgb {
   const hex = normalizeHex(input)
   if (hex) return { r: parseInt(hex.slice(1, 3), 16), g: parseInt(hex.slice(3, 5), 16), b: parseInt(hex.slice(5, 7), 16) }
-  const trimmed = (input || '').trim()
-  const hsl = trimmed.match(/^hsla?\(\s*([-\d.]+)(?:deg)?[\s,]+([\d.]+)%[\s,]+([\d.]+)%/i)
-  if (hsl) return hslToRgb({ h: parseFloat(hsl[1]), s: clamp(parseFloat(hsl[2]) / 100, 0, 1), l: clamp(parseFloat(hsl[3]) / 100, 0, 1) })
-  const rgb = trimmed.match(/^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/i)
-  if (rgb) return { r: clamp(parseFloat(rgb[1]), 0, 255), g: clamp(parseFloat(rgb[2]), 0, 255), b: clamp(parseFloat(rgb[3]), 0, 255) }
+  const s = (input || '').trim(), n = parseFloat
+  const hsl = s.match(/^hsla?\(\s*([-\d.]+)(?:deg)?[\s,]+([\d.]+)%[\s,]+([\d.]+)%/i)
+  if (hsl) return hslToRgb({ h: n(hsl[1]), s: clamp(n(hsl[2]) / 100, 0, 1), l: clamp(n(hsl[3]) / 100, 0, 1) })
+  const rgb = s.match(/^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/i)
+  if (rgb) return { r: clamp(n(rgb[1]), 0, 255), g: clamp(n(rgb[2]), 0, 255), b: clamp(n(rgb[3]), 0, 255) }
   return { r: 139, g: 92, b: 246 }
 }
 
 export function relativeLuminance({ r, g, b }: Rgb): number {
-  const lin = (c: number) => (c / 255 <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4)
+  const lin = (c: number) => ((c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
   return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
 }
 
@@ -87,36 +85,33 @@ export function contrastRatio(lumA: number, lumB: number): number {
   return (Math.max(lumA, lumB) + 0.05) / (Math.min(lumA, lumB) + 0.05)
 }
 
-const DARK_EYE_LUM = relativeLuminance({ r: 20, g: 23, b: 32 })
-const LIGHT_EYE_LUM = relativeLuminance({ r: 244, g: 247, b: 251 })
-
 export function needsLightEyes(color: string): boolean {
   const lum = relativeLuminance(parseCssColor(color))
-  return lum < 0.11 || contrastRatio(lum, LIGHT_EYE_LUM) > contrastRatio(lum, DARK_EYE_LUM) * 1.45
+  return lum < 0.11 || contrastRatio(lum, 0.9296) > contrastRatio(lum, 0.0086) * 1.45
 }
 
 const isAuto = (token: string | null | undefined): token is null | undefined | '' | 'auto' => !token || token === 'auto'
 
 export function itemColorHex(token: string | null | undefined): string | undefined {
-  return isAuto(token) ? undefined : (ITEM_BY_ID.get(token)?.hex ?? normalizeHex(token) ?? undefined)
+  return isAuto(token) ? undefined : (findItem(false, token)?.hex ?? normalizeHex(token) ?? undefined)
 }
 
 export function canonicalItemColor(token: string | null | undefined): string {
   if (isAuto(token)) return 'auto'
-  if (ITEM_BY_ID.has(token)) return token
+  if (findItem(false, token)) return token
   const hex = normalizeHex(token)
-  return hex ? (ITEM_BY_HEX.get(hex)?.id ?? hex.slice(1)) : 'auto'
+  return hex ? (findItem(true, hex)?.id ?? hex.slice(1)) : 'auto'
 }
 
 export function labelForBodyColor(hex: string): string {
   const h = normalizeHex(hex)
-  return (h && BODY_NAME_BY_HEX.get(h)) || (h ? h.toUpperCase() : 'Violet')
+  return (h && BODY_PRESETS.find(p => p.hex === h)?.name) || (h ? h.toUpperCase() : 'Violet')
 }
 
 export function labelForItemColor(token: string | null | undefined): string {
   if (isAuto(token)) return 'Auto'
   const hex = normalizeHex(token)
-  return ITEM_BY_ID.get(token)?.name ?? (hex ? (ITEM_BY_HEX.get(hex)?.name ?? hex.toUpperCase()) : 'Auto')
+  return findItem(false, token)?.name ?? (hex ? (findItem(true, hex)?.name ?? hex.toUpperCase()) : 'Auto')
 }
 
 /** Hex for an HSL colour whose saturation is scaled by `sMul` and whose lightness is shifted then clamped. */
@@ -130,7 +125,7 @@ export function buildShadeRamp(baseHex: string): ShadeRamp {
     lit: tone(h, s, 0.9, l + 0.18, 0.22, 0.95),
     mid: baseHex,
     shadow: tone(h, s, 1.05, l - 0.18, 0.04, 0.62),
-    stripe: rgbToHex(hslToRgb({ h: (h + 34) % 360, s: clamp(Math.max(s, 0.35), 0, 0.85), l: clamp(l + 0.26, 0.52, 0.92) }))
+    stripe: tone((h + 34) % 360, Math.min(0.85, Math.max(s, 0.35)), 1, l + 0.26, 0.52, 0.92)
   }
 }
 
@@ -164,7 +159,7 @@ export function buildBotlingPalette(color: string, finish: BotlingFinish = 'clay
 }
 
 export function isFacialHair(flair: string): boolean {
-  return ['mustache', 'beard', 'long-beard', 'sideburns', 'goatee'].includes(flair)
+  return (BOTLING_FLAIRS as readonly string[]).indexOf(flair) >= 4
 }
 
 export function isHairTopper(topper: string): boolean {
@@ -176,17 +171,15 @@ function autoBase(bodyColor: string) {
   const isDark = needsLightEyes(bodyColor)
   return {
     isDark,
-    autoAccent: rgbToHex(hslToRgb({ h: s < 0.12 ? 350 : (h + 155) % 360, s: 0.78, l: 0.5 })),
+    autoAccent: tone(s < 0.12 ? 350 : (h + 155) % 360, 0.78, 1, 0.5, 0, 1),
     autoHair: isDark ? '#e6c370' : '#3d271c'
   }
 }
 
-const AUTO_SLOT_HEX: Record<string, string> = {
-  crown: '#f59e0b', halo: '#f59e0b', cowboy: '#8b4f24', tophat: '#232938', wizard: '#3b2d75', sprout: '#22c55e',
-  round: '#1e2432', shades: '#0e1118', visor: '#38bdf8', monocle: '#f59e0b',
-  headphones: '#1f2430', pearls: '#f4f6fa', 'star-necklace': '#f59e0b',
-  sparkle: '#fde047', earrings: '#f59e0b', blush: '#fb7185'
-}
+const AUTO_SLOT_HEX: Record<string, string> = Object.fromEntries(
+  presets('crown:f59e0b halo:f59e0b cowboy:8b4f24 tophat:232938 wizard:3b2d75 sprout:22c55e round:1e2432 shades:0e1118 visor:38bdf8 monocle:f59e0b headphones:1f2430 pearls:f4f6fa star-necklace:f59e0b sparkle:fde047 earrings:f59e0b blush:fb7185')
+    .map(([k, hex]) => [k, `#${hex}`])
+)
 
 export function autoColorForSlot(slot: BotlingSlot, bodyColor: string, cfg: Pick<BotlingConfig, 'topper' | 'topperColor' | 'glasses' | 'neck' | 'flair'>): string {
   const { isDark, autoAccent, autoHair } = autoBase(bodyColor)
@@ -208,25 +201,21 @@ export function buildAccessoryPalette(
   const gc = itemColorHex(cfg.glassesColor)
   const nc = itemColorHex(cfg.neckColor)
   const fc = itemColorHex(cfg.flairColor)
-  const hair = buildShadeRamp(tc ?? autoHair)
-  const hat = buildShadeRamp(tc ?? autoAccent)
-  const glasses = buildShadeRamp(gc ?? autoAccent)
-  const neck = buildShadeRamp(nc ?? autoAccent)
-  const flair = buildShadeRamp(fc ?? (isHairTopper(cfg.topper) ? tc : undefined) ?? autoHair)
+  const ramp = (k: string, hex: string) => {
+    const r = buildShadeRamp(hex)
+    return { [`${k}Lit`]: r.lit, [`${k}Mid`]: r.mid, [`${k}Shadow`]: r.shadow, ...(k === 'hat' || k === 'neck' ? { [`${k}Stripe`]: r.stripe } : {}) }
+  }
 
   return {
-    hairLit: hair.lit, hairMid: hair.mid, hairShadow: hair.shadow,
-    hatLit: hat.lit, hatMid: hat.mid, hatShadow: hat.shadow, hatStripe: hat.stripe,
-    hasCustomTopperColor: Boolean(tc),
-    glassesLit: glasses.lit, glassesMid: glasses.mid, glassesShadow: glasses.shadow,
-    hasCustomGlassesColor: Boolean(gc),
-    neckLit: neck.lit, neckMid: neck.mid, neckShadow: neck.shadow, neckStripe: neck.stripe,
-    hasCustomNeckColor: Boolean(nc),
-    flairLit: flair.lit, flairMid: flair.mid, flairShadow: flair.shadow,
-    hasCustomFlairColor: Boolean(fc),
+    ...ramp('hair', tc ?? autoHair),
+    ...ramp('hat', tc ?? autoAccent),
+    ...ramp('glasses', gc ?? autoAccent),
+    ...ramp('neck', nc ?? autoAccent),
+    ...ramp('flair', fc ?? (isHairTopper(cfg.topper) ? tc : undefined) ?? autoHair),
+    hasCustomTopperColor: Boolean(tc), hasCustomGlassesColor: Boolean(gc), hasCustomNeckColor: Boolean(nc), hasCustomFlairColor: Boolean(fc),
     innerEar: 'rgba(255,138,174,0.56)',
-    freckle: fc ? flair.mid : isDark ? 'rgba(245,215,175,0.68)' : 'rgba(138,68,36,0.65)',
+    freckle: fc ?? (isDark ? 'rgba(245,215,175,0.68)' : 'rgba(138,68,36,0.65)'),
     goldLit: '#fde047',
     goldShadow: '#ca8a04'
-  }
+  } as BotlingAccessoryPalette
 }

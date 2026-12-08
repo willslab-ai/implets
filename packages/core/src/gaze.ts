@@ -71,8 +71,8 @@ export function idleAmbientAim(t: number, phaseOffset: number): GazeAim {
   return { x: clamp(cycle * 0.48, -0.55, 0.55), y: clamp(vertical * 0.38, -0.35, 0.35) }
 }
 
-export type IdleMicroKind = 'wink' | 'curious' | 'happy' | 'sleepy'
-const MICRO_SEQUENCE: readonly IdleMicroKind[] = ['wink', 'curious', 'happy', 'sleepy']
+export type IdleMicroKind = 'wink' | 'curious' | 'cozy' | 'happy' | 'sleepy'
+const MICRO_SEQUENCE: readonly IdleMicroKind[] = ['wink', 'curious', 'cozy', 'happy', 'sleepy']
 
 export function idleMicroEmotion(t: number, phaseOffset: number): { kind: IdleMicroKind; strength: number } | null {
   const cycle = 9.8 + (phaseOffset % 3.5)
@@ -80,5 +80,5 @@ export function idleMicroEmotion(t: number, phaseOffset: number): { kind: IdleMi
   const local = wrap(shifted, cycle)
   if (local >= 1.65) return null
   const env = Math.sin((local / 1.65) * Math.PI)
-  return { kind: MICRO_SEQUENCE[Math.abs(Math.floor(shifted / cycle)) % 4], strength: env * env }
+  return { kind: MICRO_SEQUENCE[Math.abs(Math.floor(shifted / cycle)) % MICRO_SEQUENCE.length], strength: env * env }
 }

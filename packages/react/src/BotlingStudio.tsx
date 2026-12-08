@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Dices, Lock, MoreHorizontal, Undo2, Unlock } from 'lucide-react'
 import * as C from '@botlings/core'
-import type { BotlingConfig, BotlingEmotionMode, BotlingSlot } from '@botlings/core'
+import type { BotlingConfig, BotlingSlot } from '@botlings/core'
 import { Botling, useSvgId } from './Botling.js'
 
 type TabId = 'body' | 'eyes' | 'head' | 'face' | 'neck'
@@ -24,14 +24,6 @@ const BACKDROPS: readonly [BackdropId, string][] = [
   ['checker', 'Transparent grid']
 ]
 
-const FEELING_OPTIONS: readonly { id: BotlingEmotionMode; label: string; tip: string }[] = [
-  { id: 'auto', label: 'Lively', tip: 'Subtle blinks & occasional idle moods' },
-  { id: 'none', label: 'Calm', tip: 'Pointer tracking & blinks only' },
-  { id: 'wink', label: 'Wink', tip: 'Playful wink' },
-  { id: 'curious', label: 'Curious', tip: 'Head tilt & widened eye' },
-  { id: 'sleepy', label: 'Sleepy', tip: 'Half-lidded relaxed gaze' }
-]
-
 const SLOT_POP_TITLES: Record<ColorSlot, string> = {
   body: 'Body color',
   topper: 'Hair & hat color',
@@ -43,7 +35,7 @@ const SLOT_POP_TITLES: Record<ColorSlot, string> = {
 /** Config fields Randomize rerolls together; locking a tab keeps its group. */
 const LOCK_FIELDS: Record<TabId, readonly (keyof BotlingConfig)[]> = {
   body: ['variant', 'finish', 'color'],
-  eyes: ['eyeSize', 'eyeShape', 'feeling'],
+  eyes: ['eyeSize', 'eyeShape'],
   head: ['topper', 'topperColor', 'topperWisdom', 'topperScale'],
   face: ['glasses', 'glassesColor', 'glassesScale', 'glassesTint', 'flair', 'flairColor', 'flairWisdom', 'flairScale'],
   neck: ['neck', 'neckColor', 'neckScale']
@@ -633,7 +625,7 @@ export function BotlingStudio({
         id: v,
         label: C.BOTLING_VARIANT_LABELS[v],
         svg: C.renderBotlingSvg(
-          { variant: v, finish: config.finish, color: config.color, eyeSize: C.BOTLING_EYE_SIZE_DEFAULT, eyeShape: 'pill', feeling: 'none' },
+          { variant: v, finish: config.finish, color: config.color, eyeSize: C.BOTLING_EYE_SIZE_DEFAULT, eyeShape: 'pill' },
           { size: 32, viewBox: '0 0 44 44', animated: false, idPrefix: `${studioUid}-body-${v}` }
         )
       })),
@@ -921,30 +913,6 @@ export function BotlingStudio({
                   svg: C.renderEyeGlyphSvg(sh)
                 }))}
               />
-              <div className="bs-divider" />
-              <div className="bs-slot-hdr">
-                <div className="bs-slot-title-wrap">
-                  <span className="bs-slot-title">Feeling</span>
-                  <span className="bs-slot-active">
-                    · {FEELING_OPTIONS.find(f => f.id === config.feeling)?.tip ?? (config.feeling === 'happy' ? 'Calm smiling eyes' : '')}
-                  </span>
-                </div>
-              </div>
-              <div className="bs-pills">
-                {FEELING_OPTIONS.map(opt => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    className={`bs-pill${config.feeling === opt.id ? ' active' : ''}`}
-                    style={{ padding: '5px 10px' }}
-                    onClick={() => {
-                      if (config.feeling !== opt.id) commit(p => ({ ...p, feeling: opt.id }))
-                    }}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
             </>
           )}
           {tab === 'head' &&

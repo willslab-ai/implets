@@ -24,9 +24,9 @@ export function formatPackToken(packId: string, itemId: string): string {
  * executable extensions installed by the host application, never untrusted user input.
  */
 export function registerPack(pack: BotlingPack): void {
-  if (!PACK_ID_RE.test(pack.id)) throw new Error(`Invalid Botlings pack id "${pack.id}". Use lowercase alphanumeric + hyphens.`)
+  if (!PACK_ID_RE.test(pack.id)) throw new Error(`Invalid pack id "${pack.id}"`)
   const bad = pack.items.find(item => !PACK_ID_RE.test(item.id))
-  if (bad) throw new Error(`Invalid item id "${bad.id}" in pack "${pack.id}".`)
+  if (bad) throw new Error(`Invalid item id "${bad.id}"`)
   registry.set(pack.id, pack)
 }
 
