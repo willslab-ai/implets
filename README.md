@@ -7,16 +7,16 @@
 <h1 align="center">Implets</h1>
 
 <p align="center">
-  <strong>Bring your AI agent to life.</strong><br>
-  3D avatars that follow your cursor, blink and change mood. Pure SVG, ~22 kB gzipped, zero WebGL.
+  <strong>Bring your AI agent to life!</strong><br>
+  3D avatars that follow your cursor, blink, and express 15 live moods. Pure SVG, ~22 kB gzipped, zero WebGL.
 </p>
 
 <p align="center">
-  <a href="https://willslab.ai/implets/"><strong>Open Implet Studio ↗</strong></a>
+  <a href="https://willslab.ai/implets/"><strong>Build an Implet! ↗</strong></a>
   &nbsp;·&nbsp;
   <a href="#try-it-in-10-seconds"><strong>Try it in 10 seconds</strong></a>
   &nbsp;·&nbsp;
-  <a href="#play-as-your-implet"><strong>Play as your Implet ↗</strong></a>
+  <a href="#play-as-your-implet"><strong>Play as your Implet! ↗</strong></a>
 </p>
 
 <p align="center">
@@ -32,7 +32,7 @@
   <img src="./docs/assets/follow-cursor.gif" alt="Seven Implets turning their bodies and eyes to follow a moving cursor" width="100%" />
 </p>
 
-Implets give any website, app, chatbot or README a little 3D character with real eye tracking, natural blinks, moods and a body that turns toward your cursor. Every Implet is crisp, self-contained SVG, and its whole look fits in one shareable DNA string.
+Implets give any website, app, chatbot, or README a playful 3D character with real eye tracking, natural blinks, expressive moods, and a body that turns toward your cursor! Every Implet is crisp, self-contained SVG, and its whole look fits in one shareable DNA string.
 
 Built by **Will Cunningham** ([WillsLab.ai](https://willslab.ai)) through collaboration with coding agents.
 
@@ -57,17 +57,17 @@ Pick from **12 body shapes**, **40+ accessories**, gloss or clay finishes and an
 
 <p align="center"><a href="https://willslab.ai/implets/"><strong>Open Implet Studio ↗</strong></a> &nbsp;·&nbsp; free, no login</p>
 
-## Moods for every agent state
+## They have all the feels!
 
-Switch expressions with one prop: `idle`, `happy`, `think`, `work`, `alert`, `wink` or `sleepy`. Pointer tracking and blinks come built in, so your agent can show it's thinking, working or done.
+Switch expressions with one prop—15 expressive moods including `happy`, `think`, `wink`, `curious`, `alert`, `skeptical`, `mischievous`, `work`, `cozy`, and `sleepy`! Pointer tracking and blinks come built in, so your agent can show it's thinking, working, or celebrating a win.
 
 <p align="center">
-  <img src="./docs/assets/moods-showcase.svg" alt="Seven Implets showing the idle, happy, thinking, working, alert, wink and sleepy moods" width="100%" />
+  <img src="./docs/assets/all-the-feels.gif" alt="Seven Implets expressing happy, thinking, wink, curious, alert, skeptical, and sleepy moods live" width="100%" />
 </p>
 
-## Play as your Implet
+## Play as your Implet!
 
-Your Implet isn't just an avatar. Take it into the **Implets Arcade** on willslab.ai and play as it. Every game accepts a `?dna=` link, so a friend can play as the exact Implet you built.
+Your Implet isn't just an avatar—take it into the **Implets Arcade** on willslab.ai and play as it! Every game accepts a `?dna=` link, so a friend can play as the exact Implet you built.
 
 <table>
 <tr>
@@ -167,7 +167,7 @@ Using Implets somewhere? Open a pull request to add it here.
 
 ## Contributing
 
-Accessory packs, bug reports and new ideas are all welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md). If Implets made you smile, a ⭐ helps other builders find it.
+Accessory packs, bug reports, and new ideas are all welcome! Start with [CONTRIBUTING.md](CONTRIBUTING.md). If Implets made you smile, drop a ⭐ to help other builders find it!
 
 ---
 
