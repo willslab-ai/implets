@@ -15,3 +15,9 @@ if (gz.byteLength > budgetKb * 1024) {
   console.error(`ERROR: @botlings/core gzipped size (${gzKb} kB) exceeds hard budget (${budgetKb} kB)`)
   process.exit(1)
 }
+
+for (const [file, limit] of [['index.js', 20], ['botport.css', 6]]) {
+  const bytes = gzipSync(readFileSync(resolve('packages/botport/dist', file)), { level: 9 }).byteLength
+  console.log('@botlings/botport ' + file + ': ' + (bytes / 1024).toFixed(2) + ' kB gzipped')
+  if (bytes > limit * 1024) throw Error(file + ' exceeds ' + limit + ' kB gzip')
+}

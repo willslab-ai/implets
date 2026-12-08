@@ -16,7 +16,7 @@ This repository owns **`Botlings`** (`github.com/willslab-ai/botlings` · `https
 - `packages/react` (`@botlings/react`) — `<Botling />` (with `lookAt`, `shy`, `exploded`, and lighting props), `<BotlingStudio />`.
 - `packages/web-component` (`@botlings/web-component`) — Zero-framework `<botling-face>` custom element (shared-core npm entry + standalone CDN bundle).
 - `apps/playground` — Hosted interactive studio + demos (`willslab.ai/botlings/`). Deployment: after CI passes on `main`, `.github/workflows/sync-site.yml` rebuilds it for `/botlings/` (`scripts/sync-site.mjs`) and opens or refreshes one sync PR in the host site repo; merging that PR deploys it. The live build commit is at `/botlings/build.json`.
-- *(planned)* `packages/botport` (`@botlings/botport`) — Botport booklet, share card and Studio flow. Build to [`docs/BOTPORT.md`](docs/BOTPORT.md) with the comps in `docs/comps/botport/`.
+- `packages/botport` (`@botlings/botport`) — Botport booklet, share card, save adapters and playground Studio integration. Follow [`docs/BOTPORT.md`](docs/BOTPORT.md) with the comps in `docs/comps/botport/`.
 
 ## Verification Gates
 
@@ -25,3 +25,5 @@ Run from repo root before committing:
 - `npm test`
 - `npm run build`
 - `npm run check:size`
+- `npm run check:botport-consumer`
+- `npm run test:e2e` (install the Playwright Chromium and WebKit engines first)

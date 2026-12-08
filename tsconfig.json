@@ -1,9 +1,20 @@
 {
   "files": [],
   "references": [
-    { "path": "packages/core" },
-    { "path": "packages/web-component" },
-    { "path": "packages/react" },
-    { "path": "apps/playground" }
+    {
+      "path": "packages/core"
+    },
+    {
+      "path": "packages/web-component"
+    },
+    {
+      "path": "packages/react"
+    },
+    {
+      "path": "apps/playground"
+    },
+    {
+      "path": "packages/botport"
+    }
   ]
 }

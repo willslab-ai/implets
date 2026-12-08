@@ -1,6 +1,6 @@
 # Botport — Official Botling Passport
 
-**Build spec v2 · planned package · data format v1.** Designed by Will Cunningham / WillsLab through agentic collaboration.
+**Build spec v2 · package contract · data format v1.** Designed by Will Cunningham / WillsLab through agentic collaboration.
 
 Build the three interactive design comps with `npm run build:packages && node docs/comps/botport/build.mjs`. Each generated HTML file opens directly, with its fonts and core renderer embedded. Use the [booklet](comps/botport/booklet.tpl.html) for page order and navigation, [Character Poster, option B](comps/botport/share-cards.tpl.html) for the public card, and [Studio flow](comps/botport/studio-flow.tpl.html) for the sheet. The [shared art](comps/botport/shared.js) and [theme tokens](comps/botport/shared.css) fix the geometry and colors. The [earlier art studies](comps/botport/reference/README.md) are historical.
 
@@ -302,7 +302,7 @@ Emit `botlings:dna-change` on window with public `{dna,name}`, debounced 400 ms 
 
 ## 5. Tests and acceptance
 
-The design comps illustrate the flow; the following tests gate the future implementation. Run the existing root typecheck, test, build and check:size gates as well.
+The design comps illustrate the flow; the following tests gate the implementation. Run the existing root typecheck, test, build and check:size gates as well.
 
 | Runner | Acceptance |
 |---|---|

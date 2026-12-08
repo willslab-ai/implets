@@ -9,3 +9,6 @@ Thumbs.db
 .env.local
 .env.*.local
 *.tgz
+
+/test-results/
+/playwright-report/
