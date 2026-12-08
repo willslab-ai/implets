@@ -50,6 +50,7 @@ const {
   stampSvg,
   sampleStamps,
   chronological,
+  effectiveStamps,
   visaCount,
   cardB,
   fitCards,
@@ -61,6 +62,7 @@ const params = new URLSearchParams(location.search);
 const narrow = matchMedia('(max-width:640px)'),
   reduce = matchMedia('(prefers-reduced-motion:reduce)');
 const s = {
+  // Demo-only view switch. Production owner context comes from the authorised host.
   view: params.get('view') === 'owner' ? 'owner' : 'public',
   slot: 'supplied',
   bot: 'will',
@@ -112,10 +114,12 @@ function render() {
     privatePage = owner && s.slot === 'supplied' && bots.find((b) => b.id === s.bot).reg !== 'SELF-ISSUED';
   const count = Number(s.count),
     useSnapshot = s.bot === 'linked' && count === linkedBot.total;
-  const stamps = chronological(useSnapshot ? linkedBot.stamps : sampleStamps(count)),
+  const bearer = bots.find((b) => b.id === s.bot);
+  const samples = useSnapshot ? linkedBot.stamps : sampleStamps(count, bearer.createdAt);
+  const stamps = chronological(effectiveStamps(bearer, samples)),
     pages = visaCount(stamps.length);
   const bot = {
-    ...bots.find((b) => b.id === s.bot),
+    ...bearer,
     stamps,
     total: count,
     theme: { cover: s.cover, page: s.page, sig: s.sig },

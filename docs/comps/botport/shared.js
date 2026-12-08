@@ -105,6 +105,7 @@ function createBotportArt(B, prefix) {
     }
     return h >>> 0;
   }
+  const doodleFace = (k) => `<svg viewBox="0 0 24 24" width="${18 * k}" height="${18 * k}" fill="none"><rect x="3" y="4" width="18" height="16" rx="7" stroke="currentColor" stroke-width="1.8"/><circle cx="9.2" cy="11.5" r="1.4" fill="currentColor"/><circle cx="14.8" cy="11.5" r="1.4" fill="currentColor"/><path d="M9.5 15 Q12 17 14.5 15" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>`;
   function sigHtml(style, raw, k = 1) {
     const name = (raw || '').trim() || 'Botling',
       n = esc(name);
@@ -112,7 +113,7 @@ function createBotportArt(B, prefix) {
     if (style === 'diplomat') return `<span class="sig sig-diplomat" style="font-size:${30 * k}px">${n}</span>`;
     if (style === 'flourish') return `<span class="sig sig-flourish" style="font-size:${38 * k}px">${n}</span>`;
     if (style === 'doodle')
-      return `<span class="sig sig-doodle" style="font-size:${23 * k}px">${n}<svg viewBox="0 0 24 24" width="${18 * k}" height="${18 * k}" fill="none"><rect x="3" y="4" width="18" height="16" rx="7" stroke="currentColor" stroke-width="1.8"/><circle cx="9.2" cy="11.5" r="1.4" fill="currentColor"/><circle cx="14.8" cy="11.5" r="1.4" fill="currentColor"/><path d="M9.5 15 Q12 17 14.5 15" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></span>`;
+      return `<span class="sig sig-doodle" style="font-size:${23 * k}px">${n}${doodleFace(k)}</span>`;
     const initial = esc(name[0].toUpperCase()),
       h = hashStr(name.toLowerCase()),
       loops = Math.min(7, Math.max(3, name.length));
@@ -137,7 +138,7 @@ function createBotportArt(B, prefix) {
     ['drop_crown', 'hex', 'Botling Drop', 'Crown Stacker', 'Normal', 'cobalt', 'ranked'],
     ['surv_crown', 'circle', 'Botling Survivor', 'Crown Survivor', '150S', 'teal', 'ranked'],
     ['drop_clutch', 'banner', 'Botling Drop', 'Zap Survivor', '', 'rose', 'local'],
-  ].map(([stampId, shape, category, title, meta, ink, tier], i) => ({
+  ].map(([stampId, shape, category, title, meta, ink, tier]) => ({
     stampId,
     shape,
     category,
@@ -146,7 +147,6 @@ function createBotportArt(B, prefix) {
     ink,
     tier,
     issuer: 'example.com',
-    earnedAt: Date.UTC(2026, 11, 1 + i),
   }));
   const ROTS = [-6, 5, 4, -4];
   const tierOrder = { verified: 0, ranked: 1, local: 2 };
@@ -209,15 +209,19 @@ function createBotportArt(B, prefix) {
       return true;
     });
   }
+  // Only the bundled hosted fixtures model registry-resolved faces. Imported
+  // documents retain their claims for backup, separately from what we paint.
+  const effectiveStamps = (bot, stamps = bot.stamps) =>
+    bot.registryFixture && bot.reg !== 'SELF-ISSUED' ? stamps : stamps.map(s => ({ ...s, tier: 'local' }));
   const topStamps = (bot, n) =>
-    chronological(bot.stamps)
+    chronological(effectiveStamps(bot))
       .sort((a, b) => tierOrder[a.tier] - tierOrder[b.tier] || b.earnedAt - a.earnedAt || identityOrder(a, b))
       .slice(0, n);
-  function sampleStamps(n) {
+  function sampleStamps(n, issuedAt = Date.UTC(2026, 11, 7)) {
     return Array.from({ length: n }, (_, i) => ({
       ...STAMPS[i % STAMPS.length],
       issuer: i < 5 ? 'example.com' : 'world' + Math.floor(i / 5) + '.example.com',
-      earnedAt: Date.UTC(2026, 5, 1 + i),
+      earnedAt: issuedAt + i * 60000,
     }));
   }
   const visaCount = (n) => 2 * Math.ceil((Math.ceil(n / 4) + 1) / 2);
@@ -230,6 +234,7 @@ function createBotportArt(B, prefix) {
   const BOTS = [
     mkBot({
       id: 'will',
+      registryFixture: true,
       name: 'Will',
       pid: '7K4M9P2Q8R',
       reg: 'EXAMPLE.COM',
@@ -255,6 +260,7 @@ function createBotportArt(B, prefix) {
     }),
     mkBot({
       id: 'gizmo',
+      registryFixture: true,
       name: 'Gizmo',
       pid: '9TBW4H6C1M',
       reg: 'WORLD.EXAMPLE.COM',
@@ -272,7 +278,7 @@ function createBotportArt(B, prefix) {
         glasses: 'shades',
         neck: 'headphones',
       },
-      stamps: sampleStamps(6),
+      stamps: sampleStamps(6, Date.UTC(2026, 10, 28)),
       theme: { cover: 'arctic-slate', page: 'ice', sig: 'scribble' },
     }),
     mkBot({
@@ -312,23 +318,18 @@ function createBotportArt(B, prefix) {
     return g.slice(0, 2).join(' · ').toUpperCase() || 'NONE';
   }
   function mrz(bot) {
-    const code = /^[A-Z]{3}$/.test(bot.registrarCode || '')
-      ? bot.registrarCode
-      : bot.reg === 'SELF-ISSUED'
-        ? 'SLF'
-        : bot.reg
-            .split('.')[0]
-            .toUpperCase()
-            .replace(/[^A-Z]/g, '')
-            .slice(0, 3)
-            .padEnd(3, 'X');
+    const code = bot.reg === 'SELF-ISSUED' ? 'SLF'
+      : /^[A-Z]{3}$/.test(bot.registrarCode) ? bot.registrarCode
+      : bot.reg.split('.')[0].toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3).padEnd(3, 'X');
     const name = bot.name.toUpperCase().replace(/[^A-Z0-9]/g, '<');
-    const date = bot.pid ? new Date(bot.createdAt).toISOString().slice(2, 10).replaceAll('-', '') : '<<<<<<';
+    const first = ('P<' + code + name).padEnd(44, '<').slice(0, 44);
+    if (!bot.pid) return [first, 'BP' + '<'.repeat(10) + code + '<'.repeat(29)];
+    const date = new Date(bot.createdAt).toISOString().slice(2, 10).replaceAll('-', '');
     const check = (field) =>
       [...field].reduce((sum, c, i) => sum + (c === '<' ? 0 : parseInt(c, 36)) * [7, 3, 1][i % 3], 0) % 10;
-    const line = 'BP' + (bot.pid || '<'.repeat(10)) + code + date + check(date) + 'B991231' + check('991231');
+    const line = 'BP' + bot.pid + code + date + check(date) + 'B991231' + check('991231');
     return [
-      ('P<' + code + name).padEnd(44, '<').slice(0, 44),
+      first,
       line.padEnd(42, '<') + String(Math.min(99, bot.rev || 1)).padStart(2, '0'),
     ];
   }
@@ -421,6 +422,61 @@ function createBotportArt(B, prefix) {
   <div class="sca-foot"><span>${chip(50)}</span><span>OPEN STANDARD · S01</span></div>
 </div>`;
   }
+  function posterSignature(style, rawName) {
+    const name = rawName.trim() || 'Botling';
+    const k = 2.6;
+    if (style === 'scribble') return sigHtml(style, name, k);
+    const px = { clean: 27, diplomat: 30, flourish: 38, doodle: 23 }[style] * k;
+    return `<svg class="poster-signature" width="700" height="122" aria-label="${esc(name)}">
+      <g><g class="sig sig-${style}" style="font-size:${px}px"><text fill="currentColor">${esc(name)}</text>
+      ${style === 'doodle' ? doodleFace(k) : ''}</g></g></svg>`;
+  }
+
+  // Coordinates are relative to the text baseline. Include overhangs and the face
+  // before rotating, then center the measured ink in the available band.
+  function fitPosterSignature(svg, ctx) {
+    const ink = svg.querySelector('.sig');
+    const font = getComputedStyle(ink);
+    ctx.font = font.fontWeight + ' ' + font.fontSize + ' ' + font.fontFamily;
+    const metrics = ctx.measureText(ink.querySelector('text').textContent);
+    const matrix = new DOMMatrix(font.transform);
+    const corners = [];
+    function include(left, top, right, bottom) {
+      for (const x of [left, right]) for (const y of [top, bottom])
+        corners.push(matrix.transformPoint({ x, y }));
+    }
+    include(-metrics.actualBoundingBoxLeft, -metrics.actualBoundingBoxAscent,
+      metrics.actualBoundingBoxRight, metrics.actualBoundingBoxDescent);
+    const face = ink.querySelector('svg');
+    if (face) {
+      const size = face.width.baseVal.value;
+      const x = metrics.width + 0.18 * parseFloat(font.fontSize);
+      const y = -(metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent + size) / 2;
+      face.setAttribute('x', x);
+      face.setAttribute('y', y);
+      include(x, y, x + size, y + size);
+    }
+    const xs = corners.map(p => p.x), ys = corners.map(p => p.y);
+    const left = Math.min(...xs), right = Math.max(...xs), top = Math.min(...ys), bottom = Math.max(...ys);
+    // Preserve the v1 scale on short names, including tall six-capital runs.
+    const short = ink.querySelector('text').textContent.length <= 6;
+    const width = short ? Math.max(700, Math.ceil(right - left) + 2) : 700;
+    const height = short ? Math.max(122, Math.ceil(bottom - top) + 2) : 122;
+    svg.setAttribute('width', width);
+    svg.setAttribute('height', height);
+    const band = svg.parentElement;
+    band.style.width = width + 'px';
+    band.style.left = (1080 - width) / 2 + 'px';
+    band.style.height = height + 'px';
+    band.style.top = 984 - height + 'px';
+    const caption = band.previousElementSibling;
+    const captionHeight = 254 - height;
+    caption.style.height = captionHeight + 'px';
+
+    const scale = Math.min(1, (width - 2) / (right - left), (height - 2) / (bottom - top));
+    const x = (width - scale * (left + right)) / 2, y = (height - scale * (top + bottom)) / 2;
+    svg.firstElementChild.setAttribute('transform', `translate(${x} ${y}) scale(${scale})`);
+  }
   function cardB(bot, st) {
     const [m1, m2] = mrz(bot),
       tops = topStamps(bot, 4);
@@ -431,7 +487,7 @@ function createBotportArt(B, prefix) {
     <div class="ghost">${botSvg(bot.cfg, 96, false, true)}</div><div class="bot">${botSvg(bot.cfg, 500)}</div><div class="seal">${seal(150)}</div></div>
   <div class="scb-reg"><div class="sc-lbl">Registered At</div><div class="sc-val sc-reg"><i></i>${esc(bot.reg)}</div></div>
   <div class="scb-name" style="font-size:${nameFont(bot.name, 1000, 128, '· ' + tagOf(bot.pid), 52)}px">${esc(bot.name.toUpperCase())}<span>· ${tagOf(bot.pid)}</span></div>
-  <div class="scb-sig">${sigHtml(st.sig, bot.name, sigFit(st.sig, bot.name, 700, 2.6))}</div>
+  <div class="scb-sig">${posterSignature(st.sig, bot.name)}</div>
   <div class="scb-data">
     <div><div class="sc-lbl">Build / Gear</div><div class="sc-val">${buildLabel(bot.cfg).split(' · ')[0]} · ${gearLabel(bot.cfg).split(' · ')[0]}</div></div>
     <div><div class="sc-lbl">Issued · Rev</div><div class="sc-val">${bot.issued} · ${revStr(bot.rev)}</div></div>
@@ -471,47 +527,47 @@ function createBotportArt(B, prefix) {
   const CARDS = { A: cardA, B: cardB, C: cardC };
 
   /* scale every .sc inside a .sc-fit to its container width */
-  let fitRO;
+  let fitRO, fontListener;
   function fitCards(root) {
-    if (!fitRO) fitRO = new ResizeObserver((entries) => entries.forEach(({ target }) => scaleCard(target)));
+    if (!fontListener) {
+      const doc = root.ownerDocument;
+      fontListener = () => fitCards(doc.body);
+      doc.fonts.addEventListener('loadingdone', fontListener);
+    }
+    if (!fitRO) fitRO = new ResizeObserver(entries => {
+      requestAnimationFrame(() => entries.forEach(({ target }) => {
+        if (target.isConnected && target.firstElementChild) scaleCard(target);
+      }));
+    });
     fitRO.disconnect();
     const ctx = root.ownerDocument.createElement('canvas').getContext('2d');
     function scaleCard(el) {
       el.firstElementChild.style.transform = 'scale(' + el.clientWidth / 1080 + ')';
     }
     root.querySelectorAll('.sc-fit').forEach((el) => {
+      const sig = el.querySelector('.poster-signature');
+      if (sig && ctx) fitPosterSignature(sig, ctx);
       const title = el.querySelector('.scb-name');
       if (title && ctx) {
         const name = title.firstChild.textContent,
           tag = title.querySelector('span');
+        title.style.fontSize = nameFont(name, 1000, 128, tag.textContent, 52) + 'px';
         const font = getComputedStyle(title),
           tagFont = getComputedStyle(tag);
         ctx.font = tagFont.fontWeight + ' ' + tagFont.fontSize + ' ' + tagFont.fontFamily;
         const reserve =
           18 + ctx.measureText(tag.textContent).width + tag.textContent.length * parseFloat(tagFont.letterSpacing);
         ctx.font = font.fontWeight + ' ' + font.fontSize + ' ' + font.fontFamily;
-        const ratio = Math.min(1, (1000 - reserve) / Math.max(1, ctx.measureText(name).width));
+        const m = ctx.measureText(name);
+        // With line-height:1 the baseline is offset from the midpoint by half
+        // the ascent/descent difference. Low underscores need that clearance.
+        const baseline = (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2;
+        const halfInk = Math.max(1, m.actualBoundingBoxAscent - baseline, m.actualBoundingBoxDescent + baseline);
+        const ratio = Math.min(1, (1000 - reserve) / Math.max(1, m.width), (title.offsetHeight - 4) / (2 * halfInk));
         title.style.fontSize = parseFloat(font.fontSize) * ratio + 'px';
       }
       scaleCard(el);
       fitRO.observe(el);
-      const sig = el.querySelector('.scb-sig .sig');
-      if (sig && ctx && sig.firstChild.nodeType === 3) {
-        const font = getComputedStyle(sig);
-        ctx.font = font.fontWeight + ' ' + font.fontSize + ' ' + font.fontFamily;
-        const metrics = ctx.measureText(sig.firstChild.textContent);
-        const ink =
-          Math.max(metrics.width, metrics.actualBoundingBoxLeft + metrics.actualBoundingBoxRight) +
-          (sig.querySelector('svg') ? parseFloat(font.fontSize) : 0);
-        const h = Math.max(
-          parseFloat(font.fontSize),
-          metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent,
-        );
-        const m = new DOMMatrix(font.transform === 'none' ? undefined : font.transform);
-        sig.style.scale = String(
-          Math.min(1, 700 / (ink * Math.abs(m.a) + h * Math.abs(m.c)), 96 / (ink * Math.abs(m.b) + h * Math.abs(m.d))),
-        );
-      }
     });
   }
   /* live gaze mounting */
@@ -619,7 +675,7 @@ function createBotportArt(B, prefix) {
           ? Math.max(stamps.length, p.stampCount)
           : stamps.length,
       worlds: Number.isInteger(p.worldsCount) && p.worldsCount >= 0 && p.worldsCount <= 1000000 ? p.worldsCount : 0,
-      registrarCode: /^[A-Z]{3}$/.test(clean(p.registrarCode).toUpperCase())
+      registrarCode: reg === 'SELF-ISSUED' ? 'SLF' : /^[A-Z]{3}$/.test(clean(p.registrarCode).toUpperCase())
         ? clean(p.registrarCode).toUpperCase()
         : undefined,
       records: records.flatMap((r) => {
@@ -682,6 +738,7 @@ function createBotportArt(B, prefix) {
     sigHtml,
     stampSvg,
     chronological,
+    effectiveStamps,
     sampleStamps,
     visaCount,
     pidFmt,

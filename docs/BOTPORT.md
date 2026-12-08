@@ -4,11 +4,23 @@
 
 Build the three interactive design comps with `npm run build:packages && node docs/comps/botport/build.mjs`. Each generated HTML file opens directly, with its fonts and core renderer embedded. Use the [booklet](comps/botport/booklet.tpl.html) for page order and navigation, [Character Poster, option B](comps/botport/share-cards.tpl.html) for the public card, and [Studio flow](comps/botport/studio-flow.tpl.html) for the sheet. The [shared art](comps/botport/shared.js) and [theme tokens](comps/botport/shared.css) fix the geometry and colors. The [earlier art studies](comps/botport/reference/README.md) are historical.
 
+### Glossary
+
+| Term | Meaning |
+|---|---|
+| Leaf | One navigable booklet page with a stable ID, such as `bio` or `visas:1`. |
+| Spread | Two adjacent leaves displayed together on desktop. |
+| Facsimile | A read-only local view of an imported hosted Botport. |
+| Owner context | Authority supplied by the host after authentication, or control of the editable standalone identity. |
+| `writeVersion` | Storage version used to detect concurrent writes. Every successful save advances it. |
+| `revision` | Printed version of the bearer's look and callsign. Style-only saves retain it. |
+| Effective tier | The tier used for stamp ordering, rings and captions after issuer resolution. |
+
 ## 1. Identity and authority
 
 A Botport gives a Botling a portable identity, a booklet for its visits to worlds, and a public share card. Any host can issue one. A standalone Studio can issue one in the browser. The full `(registeredAt, pid)` identifies the bearer. The original registrar and issue date survive every edit. Changing the look or callsign advances the printed revision. Every save requires an explicit action.
 
-The public document describes what the issuer claims. `registeredAt` and each stamp's `tier` remain claims until a future v2 signature protocol verifies them. V1 treats `sig` as opaque. A host authenticates the owner and authorises each write itself, mints IDs, and resolves stamp faces and tiers from its own issuer registry. Unknown issuers receive no verified or ranked authority. Window events notify observers after changes. A listener cannot grant ownership, award a stamp or confirm a save.
+The public document describes what the issuer claims. `registeredAt` and each stamp's `tier` remain claims until a future v2 signature protocol verifies them. V1 treats `sig` as opaque. A host authenticates the owner and authorises each write itself, mints IDs, and resolves stamp faces and tiers from its own issuer registry. Without a host issuer registry **every stamp has effective tier local**, including stamps in an editable standalone backup. Display stored claims as local/unverified. A SELF-ISSUED identity always prints registrar code SLF. Unknown issuers receive no verified or ranked authority. Window events notify observers after changes. A listener cannot grant ownership, award a stamp or confirm a save.
 
 A public booklet can display issuer-resolved tiers supplied by its host. An imported hosted file in standalone has separate **facsimile** state with a visible “Unverified” treatment on every stamp. Its claimed tiers confer no trust. “Issued by X. Open it there to edit.” The facsimile has no save, conversion, owner link or private slot. Opening or closing it leaves the editable identity intact. A validated `SELF-ISSUED` backup can become the local editable identity on explicit import. Host presence, validated at bootstrap, determines hosted mode regardless of what any document claims.
 
@@ -78,7 +90,7 @@ First check an import's byte length **≤256 KB (256,000 bytes)** before reading
 | `displayName` | Keep ASCII letters, digits, spaces, underscores and hyphens. Trim and collapse spaces, preserve case. Reject normalized lengths outside 2–14. Sheet limits input to 14 and disables save under 2. |
 | `dna` | Required string, ≤512 characters before decoding. Require `parseBotlingDna` success, then `encodeBotlingDna` to canonical v1 and check the cap again. Reject failure. |
 | `registeredAt` | Required, uppercase-normalize. Accept literal SELF-ISSUED or ASCII domain ≤40 chars with ≥2 labels. Each label is 1–63 letters/digits/hyphens, starts/ends alphanumeric. Reject scheme, credentials, paths, ports, empty labels and trailing dots. |
-| `registrarCode?` | Uppercase three ASCII letters. Missing/invalid uses SLF for self-issued, else first label's letters only, first three, padded on the right with X. X.IO and 42.FM both give XXX. |
+| `registrarCode?` | SELF-ISSUED always forces SLF, even with a valid supplied code. For a domain accept three uppercase ASCII letters. Missing/invalid uses the first label's letters only, first three, padded on the right with X. X.IO and 42.FM both give XXX. |
 | `createdAt` | Required UTC epoch milliseconds, finite integer from 0 through 253402300799999 (end of year 9999). Reject invalid. Use this identical date range for stamps. |
 | `revision` | Required integer 1..9999, reject invalid persisted values. On a look/name save use `min(9999, old+1)`. It stays at 9999 on subsequent revisions. |
 | `coverStyle` | Four exact cover tokens in section 2. Missing/unknown → obsidian. |
@@ -94,7 +106,7 @@ First check an import's byte length **≤256 KB (256,000 bytes)** before reading
 | `issuer` | Required domain per registrar rules (≤40), normalized lowercase. SELF-ISSUED is an identity marker outside the issuer domain grammar. Drop bad stamp. |
 | `stampId` | Required, matches `^[a-z0-9_]{1,32}$`. Drop bad stamp. Face lookup uses this ID within the issuer's registry. |
 | `earnedAt` | Required integer epoch milliseconds in the createdAt range. Drop bad stamp. |
-| `tier` | Required verified, ranked or local. Drop other values. Host resolves effective tier independently. |
+| `tier` | Required verified, ranked or local. Drop other values. The host resolves effective tier independently. Without its issuer registry project every stamp as local/unverified before sorting or rendering. |
 | `title` | Required string. Uppercase, keep ASCII letters, digits, spaces and `★ · : . ' / & + -`, trim/collapse, truncate to 20. Drop stamp if empty. |
 | `category?` | Same face-text normalization, truncate to 24. Omit invalid/empty. |
 | `meta?` | Same face-text normalization, truncate to 16. Omit invalid/empty. |
@@ -109,6 +121,8 @@ All host-provided hrefs (including function results, Studio, restore, owner and 
 Mint ten uniform characters from `0123456789ABCDEFGHJKMNPQRSTVWXYZ` using `crypto.getRandomValues`. A host atomically reserves the **full PID** within its registrar namespace and retries minting on collision. The printed number (`BP-7K4M-9P2Q`, first eight chars in two groups) and tag (`7K4`, first three) are display-only. All lookups and conflicts use the full PID and registrar. Show dotted placeholders before issue.
 
 Return two **raw** 44-character strings. Escape only when inserting markup. Draw raw characters to canvas. Line 1 is `P<`, three-letter code, uppercased name with each non-alphanumeric replaced by `<`, right-filled with `<` to 44. Line 2 is `BP` + **all ten PID characters** + code + UTC `YYMMDD(createdAt)` + its digit + `B991231` + the digit for `991231` + twelve `<` fillers + two decimal revision digits capped at 99. ICAO 9303 digits are the sum of character values multiplied by repeating weights 7,3,1, modulo 10. Digits map to themselves, A–Z to 10–35, filler to 0. Restart weights for each date.
+
+Before issue, keep line 1 with the prospective registrar code and current callsign. Line 2 is `BP`, ten PID fillers, the code and 29 fillers covering both dates, their digits, remaining fields and revision. Both lines remain 44 characters. The Create sheet’s bio preview updates the name as the bearer types.
 
 Golden vectors use Will and PID 7K4M9P2Q8R. Each pair below is literal raw text, in order: EXAMPLE.COM on 2026-12-07 at R01, R99, R100, then X.IO at R01 at `2026-12-31T16:00:00-08:00` (already January 1 UTC). Substituting 42.FM for X.IO yields the same last pair.
 
@@ -135,13 +149,25 @@ Expose `mountBotport(target, data, options)` → `{update(data), goTo(pageId), d
 `layoutShareCard(publicData): CardOp[]` is deterministic and DOM-free. Define the discriminated union below over typed art tokens and normalized public data. Each op has a target `box:{x,y,width,height}` and, where relevant, a rotation about its center. Exclude records, private slots, signatures of authenticity and host state from the card projection.
 
 ```ts
+type Box = { x: number, y: number, width: number, height: number } // native pixels
+type FontToken = 'heading' | 'label' | 'data' | 'mrz' // families and weights in §3
+type PublicFace = Pick<BotportStamp, 'issuer' | 'stampId' | 'earnedAt' | 'title' |
+  'category' | 'meta'> & {
+  tier: 'verified' | 'ranked' | 'local' // effective tier
+  shape: 'hex' | 'circle' | 'rect' | 'seal' | 'banner'
+  ink: 'cobalt' | 'teal' | 'gold' | 'sky' | 'mint' | 'rose'
+}
 type CardOp = { box: Box } & (
   | { kind: 'background', cover: CoverStyle, paper: PageStyle }
   | { kind: 'portrait', dna: string, mutedBody: boolean }
-  | { kind: 'art', art: 'crest' | 'chip' | 'seal' | 'rosette', theme: CoverStyle }
+  | { kind: 'art', art: 'crest' | 'seal' | 'rosette', theme: CoverStyle }
   | { kind: 'text', text: string, font: FontToken, tracking: number }
-  | { kind: 'callsign', name: string, tag: string }
-  | { kind: 'signature', style: SignatureStyle, name: string }
+  | { kind: 'callsign', name: string, tag: string, fontPx: number }
+  | { kind: 'signature', style: SignatureStyle, name: string, scale: number }
+  | { kind: 'issuedSeal', date: string, degrees: number }
+  | { kind: 'more', count: number }
+  | { kind: 'rule', weightPx: number }
+  | { kind: 'mrzStrip', lines: readonly [string, string] }
   | { kind: 'stamp', face: PublicFace, degrees: number }
 )
 type PaintResult<T> = { ok: true, value: T } |
@@ -152,15 +178,15 @@ type PaintResult<T> = { ok: true, value: T } |
 |---|---|
 | Band and paper | Foil band y 0–156, crest 104, printed number right. Interior guilloche rosette, diameter 620, behind hero. |
 | Portrait and registrar | Hero 500 centered in y 168–728, 150 seal lower right, muted 96 ghost upper right. REGISTERED AT starts at (70,206). |
-| Callsign and tag | Center combined run at y 730 in x 40–1040. Max name 128 px Space Grotesk 700. Reserve the measured 52 px mono tag, its tracking and 18 px gap. Sum per-character advances, then choose the largest fitting size. |
-| Signature | Center in x 190–890, y 868–964 (700 × 96). Include the initial/stroke, doodle face, flourishes, overhang and rotated ink bounds. |
+| Callsign and tag | Center combined run at y 730 in x 40–1040. Max name 128 px Space Grotesk 700. Fit inside the height left by the signature. Reserve the measured 52 px mono tag, its tracking and 18 px gap. Sum per-character advances, then choose the largest fitting size. |
+| Signature | Center measured, rotated ink in x 190–890, y 862–984 (700 × 122). Include overhang, the initial/stroke and doodle face. **Floor for normalized names of 2–6 characters** is v1 scale 2.6 (clean 70.2 px, diplomat 78 px, flourish 98.8 px, doodle 59.8 px plus face, scribble 296.4 × 109.2 px). For taller short runs, anchor the signature at y 984 and raise the split within y 730–984, fitting the callsign above it. Widen symmetrically if needed. Longer names shrink uniformly to the default box. Reserve 1 px for antialiasing at each edge. |
 | Data row | y 984. Build/gear, issued/revision, stamp count/worlds. |
 | Stamp strip | y 1100–1246, inside x 40–1040. Use 144 × 119 nominal faces tilted −6°, +5°, +4°, −4°. Reserve space for +N. For zero, use the dated ISSUED seal and FRESH ISSUE · READY FOR FIRST STAMP. Keep every rotated corner inside the strip. |
 | MRZ | Bottom strip starts below stamps. Two raw 44-char lines in 25 px mono. |
 
-`paintShareCard(ops, canvas): Promise<PaintResult<void>>` and `exportShareCardPng(data): Promise<PaintResult<Blob>>`. Set the backing store to exactly 1080×1350 at every device pixel ratio. Await `document.fonts.load(font, text)` for the actual glyph runs, with a 5-second deadline, then choose and measure a system fallback for failed faces. Recheck name **and tag** with `measureText` at paint. Shrink signature glyph ink using actual bounding boxes, rotation and decorations. Use conservative metrics when bounding-box metrics are unavailable.
+`paintShareCard(ops, canvas): Promise<PaintResult<void>>` and `exportShareCardPng(data): Promise<PaintResult<Blob>>`. Set the backing store to exactly 1080×1350 at every device pixel ratio. Await `document.fonts.load(font, text)` for the actual glyph runs, with a 5-second deadline, then choose and measure a system fallback for failed faces. Recheck name **and tag** with `measureText` at paint. Fit signature ink using actual bounding boxes, rotation and decorations, preserving the short-name floor above. Use conservative metrics when bounding-box metrics are unavailable.
 
-Draw cover and paper with gradients and patterns. Draw crests, seal, chip, strokes, stamps and stars from typed token tables using Path2D, gradients and fillText. Draw ★ as a path. Place MRZ and tracked labels character-by-character using explicit advances. Only Botling portraits pass through SVG → Image. Render core with `animated:false`, a unique `idPrefix` and `mutedBody:true` for the ghost. Serialize a self-contained SVG with the SVG `xmlns`, reject external resource references, decode its Blob URL, draw to a scratch canvas and read a pixel to verify origin cleanliness before compositing. The pipeline requires neither canvas filters nor `ctx.letterSpacing`.
+Draw cover and paper with gradients and patterns. Draw crests, seals, strokes, stamps and stars from typed token tables using Path2D, gradients and fillText. Draw ★ as a path. Place MRZ and tracked labels character-by-character using explicit advances. Only Botling portraits pass through SVG → Image. Render core with `animated:false`, a unique `idPrefix` and `mutedBody:true` for the ghost. Serialize a self-contained SVG with the SVG `xmlns`, reject external resource references, decode its Blob URL, draw to a scratch canvas and read a pixel to verify origin cleanliness before compositing. The pipeline requires neither canvas filters nor `ctx.letterSpacing`.
 
 Return typed errors for missing context, decode, taint and null/failed PNG encoding. Revoke temporary URLs in finally blocks after decode or download dispatch, close temporary image bitmaps if used and release retained Blob references. For a download, lowercase the normalized name, replace unsupported filename characters with hyphens, trim, default to `botling`, append `-botport.png`. Prepare the File before the share gesture; when `navigator.canShare({files})` is true call `navigator.share({files})` on activation. A user cancellation returns quietly. Otherwise offer the PNG download, including after an unsupported or failed share.
 
@@ -172,7 +198,7 @@ Use the existing controlled name, change callbacks and `footerSlot` in the playg
 
 Resolve mode **once**, before reading local identity. `VITE_BOTPORT` accepts `standalone` (default when unset) or `off`. Invalid build values fail configuration validation. A valid preload supplied before the Studio module selects **hosted**, including on an `off` deployment. With **no preload**, `off` hides all Botport entry points and ignores the edit deep link; `standalone` enables the local flow. A present but malformed preload fails closed with a host integration error and disables issue/edit. This lets a deployment stage the host script while every ordinary deployment ships standalone.
 
-The host places `window.__BOTLINGS_HOST__` before Studio loads. Require `registrar` to be a valid domain equal to `location.hostname` or a parent at a **dot boundary**, ignoring case. A sibling, suffix-only match, IP literal or public suffix alone is invalid. Hosts using a parent registrar configure an explicit owned parent domain and validate against the public suffix list before emitting the preload. Never infer the operating mode from `registeredAt`.
+The host places `window.__BOTLINGS_HOST__` before Studio loads. Require `registrar` to be a valid domain equal to `location.hostname` or a parent at a **dot boundary**, ignoring case. A sibling, suffix-only match, IP literal or public suffix alone is invalid. The host checks the public suffix list before emitting its preload and explicitly configures any owned parent registrar. The client validates domain syntax and dot-boundary hostname binding. For local development and Playwright, use a test-only DNS or hosts mapping from `studio.example.com` to loopback and serve the fixture over locally trusted HTTPS with registrar `EXAMPLE.COM`. Exercise the same binding checks as production. Never infer the operating mode from `registeredAt`.
 
 ```ts
 type Snapshot = { botport: BotportPublic, writeVersion: number }
@@ -199,7 +225,7 @@ type Outcome = { state: 'pending' | 'absent' } |
 interface BotportPreload {
   registrar: string
   registrarCode?: string
-  initial: { saved: Snapshot | null, dna?: string }
+  initial: { saved: Snapshot | null }
   saveBotport(draft: Draft): Promise<SaveReply>
   reconcile(requestId: string): Promise<Outcome>
   ownerHref(pid: string): string
@@ -208,7 +234,7 @@ interface BotportPreload {
 }
 ```
 
-Every interface member is required except those marked `?`. `initial.saved:null` means hosted first run. With a saved snapshot, optional `initial.dna` denotes its **saved look** and must canonicalize to the snapshot's DNA. Omit it when there is no saved identity. Validate the entire initial snapshot and registrar binding. Keep unsaved drafts in memory. Resolve and validate every href; ownerHref opens the owner's booklet and must be distinct from publicHref, which supplies the public share link. Example paths are `/botport/`, `/botport/?look=7K4M9P2Q8R` and `/botport/#restore`. A URL or a view flag never authorises access.
+Every interface member is required except those marked `?`. `initial.saved:null` means hosted first run. Read the saved look directly from `initial.saved.botport.dna` when the snapshot exists. Validate the entire initial snapshot and registrar binding. Keep unsaved drafts in memory. Resolve and validate every href; ownerHref opens the owner's booklet and must be distinct from publicHref, which supplies the public share link. Example paths are `/botport/`, `/botport/?look=7K4M9P2Q8R` and `/botport/#restore`. A URL or a view flag never authorises access.
 
 When a preload appears on an origin that already has a standalone identity, ignore the local store for Studio identity and writes. Offer an explicitly selected standalone backup export from that store. Leave local bytes intact. A hosted first run shows **Already have a Botport? Pair or restore →** via restoreHref before the Issue button.
 
@@ -220,21 +246,41 @@ Maintain a positive safe-integer **writeVersion** outside BotportPublic. Start a
 
 Validate and project the reply before updating UI. On issue require a valid newly minted full PID, registeredAt equal to the preload registrar, valid createdAt, revision 1 and writeVersion 1. On update require unchanged PID, registrar **and** createdAt, revision exactly old+1 capped at 9999 for a normalized look/name change, or exactly old for a style-only change. Require the expected writeVersion transition, requested styles, canonical DNA and normalized displayName matching the submitted draft. Reject mismatched kind or an unchanged draft. Carry current host-resolved stamps and records from the public response.
 
-At 15 seconds, a transport failure or an invalid success response leaves the outcome **unknown**. Keep the draft and requestId, disable resubmission and show “Checking whether your Botport was saved”. Reconcile by that requestId. Pending or unavailable stays unknown with a Check again action. Settled success passes the same validation and emits precisely one success notification, even if an original response arrives later (deduplicate by requestId). Settled rejection shows its typed code/message and any validated current projection. Authoritative absence permits retry of the identical intent with the **same** requestId. A changed intent starts a new request only after resolving the old one. Never infer success from another write with similar fields.
+**Unknown save outcome**
 
-**Standalone.** Store `{v:1, botport, writeVersion}` at `botlings:botport:v1`. Compare the expected full PID and writeVersion in the SELF-ISSUED namespace. Issue expects an empty store. Under `navigator.locks.request('botlings:botport:v1', …)`, re-read and validate, compare, compute and write the complete envelope before acknowledging. Use the same serialization for imports and legacy migration. For readable old `{v:1,botport}` envelopes treat the version as 1 under the lock and write version 2 on the next explicit save. A hosted claim in old local storage can only open as a facsimile.
+1. **R-SAVE-1** — After a 15-second timeout, transport failure or invalid success response, retain the draft and requestId. Disable resubmission and show “Checking whether your Botport was saved”.
+2. **R-SAVE-2** — Reconcile by requestId. Pending or unavailable keeps the outcome unknown and offers **Check again**. Validate settled success as above and emit one notification per requestId, including when the original reply arrives late.
+3. **R-SAVE-3** — On settled rejection show its typed code/message and any validated current projection. Authoritative absence permits an identical retry with the same requestId. Resolve the old intent before starting a changed one. A similar write cannot establish success.
 
-**Fallback without Web Locks.** Use one IndexedDB readwrite transaction over a single coordinating object store for every participating tab. Acquire its exclusive write transaction, perform the same synchronous localStorage read/compare/set in its first request callback (no await or network in the callback), then release. The localStorage envelope remains authoritative. On ambiguous transaction completion re-read and reconcile against the exact proposed envelope before emitting. If neither serialization facility is usable, offer read-only viewing and backup export and explain why saving is unavailable. A localStorage read followed by an unlocked setItem cannot implement CAS.
+**Standalone serialization**
+
+1. **R-SAVE-4** — Store `{v:1, botport, writeVersion}` at `botlings:botport:v1`. Issue expects an empty store. An existing local identity must be SELF-ISSUED with a valid writeVersion. Treat any other stored value as unreadable under R-SAVE-9.
+2. **R-SAVE-5** — Inside `navigator.locks.request('botlings:botport:v1', …)`, re-read and validate the envelope, compare expected full PID and writeVersion, compute and write the complete result before acknowledging. Serialize imports through the same path.
+3. **R-SAVE-6** — Without Web Locks, every participating tab takes an IndexedDB readwrite transaction on the same coordinating object store. In its first request callback, synchronously read/compare/set the authoritative localStorage envelope. Release the transaction after the write. Keep awaits and network calls outside the callback.
+4. **R-SAVE-7** — On ambiguous transaction completion re-read and reconcile the exact proposed envelope before emitting. If neither serialization facility is usable, explain why saves are unavailable and offer read-only viewing and backup export. An unlocked localStorage read/set cannot implement CAS.
 
 **Conflict.** On a stale expectation, show “This Botport changed in another tab or device”, keep the submitted draft, and show saved/current versus proposed look, name and styles. Offer **Reload saved version** or **Review my changes**. Reviewing re-bases explicitly selected changes on the current snapshot; show the new diff and require another Save. A different PID requires an explicit identity choice, never rebase onto a different bearer. Use storage events to refresh a clean view and flag an open dirty draft without replacing it.
 
-Catch inaccessible storage, quota/setItem errors, corrupt JSON, invalid envelopes and eviction. A failed write keeps the draft and shows a retry/backup option with no success event. Unreadable existing bytes block issue/replacement: offer raw-file recovery, then a separate confirmed reset. Never silently overwrite unreadable data. A missing entry may be a first visit or Safari eviction: show Create and **Import a Botport file**. If a previously observed entry disappears in-session, report possible eviction and require restore or explicit new issue. Prompt for a downloadable backup immediately after standalone issue. Backups contain `{format:'botport',v:1,botport}` only. Confirm before replacing a readable existing local identity; import takes the active local writeVersion + 1 (or 1 if empty). Imported revision, registrar, createdAt and PID retain their validated values.
+**Storage failure and recovery**
+
+1. **R-SAVE-8** — Catch inaccessible storage and quota/setItem errors. Keep the draft and offer retry/backup after a failed write. Emit success only after acknowledgement.
+2. **R-SAVE-9** — Corrupt JSON and invalid envelopes, including missing writeVersion, block issue/replacement. Offer raw-file recovery followed by a separate confirmed reset. Preserve unreadable bytes until reset.
+3. **R-SAVE-10** — A missing entry can mean first visit or eviction. Show Create and **Import a Botport file**. If an entry observed this session disappears, report possible eviction and require restore or explicit new issue.
+4. **R-SAVE-11** — Prompt for a downloadable backup immediately after standalone issue. Export only `{format:'botport',v:1,botport}`. Confirm before replacing a readable identity. Import takes the active local writeVersion + 1, or 1 if empty, and retains validated revision, registrar, createdAt and PID.
 
 ### 4.3 Editing and presentation
 
 Keep three distinct values: the saved snapshot, the Studio working look/name, and the sheet draft copied at open. On entry, look precedence is valid `?dna=`, supported adoption/remix input, saved identity, then the playground default. With a Botport, initialize the name from its **displayName** regardless of incoming look. Adopt, randomize and DNA links change only the look. Typing a name or using the name dice is an explicit name edit. Opening the sheet never writes. Cancel/Esc discards sheet edits and preserves the pre-sheet Studio state. Revert restores both saved DNA and saved displayName to Studio; it does not write. A successful save updates both the saved snapshot and Studio name/look.
 
 Canonicalize **both** DNA values through core, normalize both names, compare the three style enums separately. On the footer and nav, use saved cover and bearer identity. First visit shows **Create Botport**. After issue show **Edit Botport** with name and tag; an unsaved Studio identity difference adds amber **LOOK CHANGED**. The nav chip opens the owner menu, with Revert when changed. In standalone offer import and backup; in hosted mode offer the public link. **Open my booklet** always selects the owner destination.
+
+#### Where it lives
+
+The Studio nav chip opens the owner menu. The footer opens Create or Edit. From the owner’s booklet, **Customize in Botlings Studio ↗** returns to the saved identity. Any bearer can download the share card. Hosted bearers also appear in games and leaderboards, have a public booklet link, and can pair or restore on other devices through their host.
+
+To change a look, try it in Studio, follow the amber indicator to **Edit Botport**, review the diff and choose **Update Botport**. Revert restores the saved look and name. Studio opens with the saved look by default. Style edits keep the current printed revision.
+
+#### Sheet actions
 
 | Sheet draft | Primary action | Confirmation |
 |---|---|---|
@@ -257,9 +303,11 @@ The design comps illustrate the flow; the following tests gate the future implem
 | Runner | Acceptance |
 |---|---|
 | Vitest, pure logic | Fuzz envelope, shape, length, character and URL validation. Cover PID/registrar collisions, trusted-vs-imported projections, short registrar codes, raw 44-column MRZ golden vectors, UTC rollover, deterministic signatures, name/tag advances, rotated bounds, deduplication, top-four ordering and all six pagination vectors. Snapshot typed layout ops independent of a browser. |
-| Vitest/jsdom and storage adapters | Test two writers editing only styles, conflicting identities, issue/replace CAS, readable legacy migration, corrupt/unreadable storage, failed writes and eviction. Exercise duplicate requestIds, late success, reconciliation, invalid echo, typed rejections and exactly one event. Test preload precedence/off, invalid registrar and hrefs, no automatic save on navigation/adopt/randomize, explicit rename/dice, Cancel/Revert and the 400 ms debounce. |
+| Vitest/jsdom and storage adapters | Use a single-window storage adapter with explicit throwing read/setItem and missing-entry stubs for R-SAVE-8–11, including a missing writeVersion. Test conflicting identity choices. Exercise duplicate requestIds, late success, reconciliation, invalid echo, typed rejections and exactly one event. Test preload precedence/off, invalid registrar and hrefs, no automatic save on navigation/adopt/randomize, explicit rename/dice, Cancel/Revert and the 400 ms debounce. |
 | Playwright **dev-only dependency**, Chromium **and WebKit** | Use real modal, focus, font, SVG decode, canvas, object URL and share/download paths. jsdom 26 lacks showModal, canvas getContext, URL.createObjectURL and document.fonts. Stubbing them does not establish rendering or keyboard acceptance. |
-| Card raster | Decode the exported PNG and assert exactly 1080×1350. Run 12 themes × 5 signatures × names of 2 and 14 chars (including 14 × W) × 0/1/4/128 stamps = 480 layouts per browser. Also test 12 × M and 9 × W in each signature. Assert painted ink bounds for the name **plus tag**, rotated signature, decorations and all tilted stamps against their actual boxes. Exercise delayed/missing fonts, untainted reads, error results, URL cleanup and share fallback. |
+| Playwright, two pages in one browser context | Race two style writers, two first issues and import versus update. Assert full PID/writeVersion CAS, exactly one winning write and cross-page storage events. Run against native Web Locks (R-SAVE-5), then mask `navigator.locks` on both pages to exercise real IndexedDB serialization (R-SAVE-6–7). Exercise timeout/reconciliation against a controllable host fixture (R-SAVE-1–3). |
+| Vitest, standalone authority | Import a SELF-ISSUED backup claiming registrarCode EXA with verified and ranked stamps. Assert code SLF on both MRZ lines and effective local on every face before top-four sorting. Snapshot dashed outer rings, local opacity and absence of VERIFIED. Repeat the tier assertions for a hosted facsimile. |
+| Card raster | Decode the exported PNG and assert exactly 1080×1350. Run 12 themes × 5 signatures × names of 2 and 14 chars (including 14 × W) × 0/1/4/128 stamps = 480 layouts per browser. Also test 12 × M and 9 × W in each signature. Assert the §3.4 short-name floor for Will, two-character names and wide or descending six-character runs in all five styles. Assert painted ink bounds for the name **plus tag**, rotated signature, decorations and all tilted stamps against their actual boxes. Exercise delayed/missing fonts, untainted reads, error results, URL cleanup and share fallback. |
 | Booklet and Studio | 1280 px desktop spreads and side-by-side sheet; 390×664 single pages with interior scroll, reachable tabs, unclipped MRZ, visible Create Botport. Check all page-count vectors and resizing/removal while selected. Public DOM contains neither security page nor slot; owner needs a slot. Exercise editable imports and unverified facsimiles, hosted first-run restore before issue, distinct owner/public destinations and style-only confirmation. |
 | Focus and keyboard | At 390×664 test native dialog tab cycle, Enter, Esc, focus restoration, first visible callsign and sticky action before/after visual viewport contraction and preview toggles. Check actual iOS Safari keyboard on device for release acceptance; desktop WebKit and viewport emulation cover the geometry only. Honor reduced motion. |
 | Network and consumer | Intercept all requests; isolated package mount/export initiates zero. Standalone Studio permits lazy same-origin fonts/assets and zero third-party traffic. Verify clean installed JS/types/CSS, scoped host styles, font licenses and all byte budgets. |
