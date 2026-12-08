@@ -16,6 +16,7 @@ This repository owns **`Botlings`** (`github.com/willslab-ai/botlings` · `https
 - `packages/react` (`@botlings/react`) — `<Botling />` (with `lookAt`, `shy`, `exploded`, and lighting props), `<BotlingStudio />`.
 - `packages/web-component` (`@botlings/web-component`) — Zero-framework `<botling-face>` custom element (shared-core npm entry + standalone CDN bundle).
 - `apps/playground` — Hosted interactive studio + demos (`willslab.ai/botlings/`).
+- *(planned)* `packages/botport` (`@botlings/botport`) — Botport booklet, share card and Studio flow. Build to [`docs/BOTPORT.md`](docs/BOTPORT.md) with the comps in `docs/comps/botport/`.
 
 ## Verification Gates
 
