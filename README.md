@@ -160,8 +160,8 @@ Want to build a pack everyone can use? See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Implets in the wild
 
-- **[willslab.ai](https://willslab.ai)**: the Implets Studio and all three Arcade games.
-- **Hermes Desktop mods** (coming soon): 3D Implet avatars for the Hermes agent chat app.
+- **[willslab.ai](https://willslab.ai)**: Implet Studio and all three Arcade games.
+- **[Implets for Hermes Desktop](https://github.com/willslab-ai/hermes-plugin-implets)**: 3D Implet avatars and live Implet Studio plugin for Hermes Desktop.
 
 Using Implets somewhere? Open a pull request to add it here.
 
