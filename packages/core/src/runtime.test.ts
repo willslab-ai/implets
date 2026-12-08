@@ -1,16 +1,16 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { parseBotlingDna } from './dna.js'
-import { mountBotlingSvg } from './runtime.js'
+import { parseImpletDna } from './dna.js'
+import { mountImpletSvg } from './runtime.js'
 
 afterEach(() => {
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
 
-it('accepts a known legacy variant with the clay finish', () => {
-  expect(parseBotlingDna('botling:squircle')).toEqual(parseBotlingDna('v1:squircle:clay'))
-  expect(parseBotlingDna('botling:unknown')).toBeNull()
-  expect(parseBotlingDna('v1:squircle')).toBeNull()
+it('rejects DNA without a finish segment and the retired brand prefix', () => {
+  expect(parseImpletDna('v1:squircle')).toBeNull()
+  expect(parseImpletDna('implet:squircle')).toBeNull()
+  expect(parseImpletDna('implet:squircle:clay')).toBeNull()
 })
 
 it('schedules frames only for intersecting avatars in visible tabs with motion enabled', () => {
@@ -33,7 +33,7 @@ it('schedules frames only for intersecting avatars in visible tabs with motion e
   })
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
   document.body.append(svg)
-  const dispose = mountBotlingSvg(svg)
+  const dispose = mountImpletSvg(svg)
   try {
     observe(true)
     expect(frame).not.toHaveBeenCalled()

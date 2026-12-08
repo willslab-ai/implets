@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="184" viewBox="0 0 960 184" role="img" aria-label="Seven Botlings showing the idle, happy, thinking, working, alert, wink and sleepy moods">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="184" viewBox="0 0 960 184" role="img" aria-label="Seven Implets showing the idle, happy, thinking, working, alert, wink and sleepy moods">
   <style>
     @keyframes moodBob {
       0%, 100% { transform: translateY(0px); }

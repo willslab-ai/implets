@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
-import { botlingFromSeed, CUTE_BOTLING_NAMES, encodeBotlingDna } from '@botlings/core'
-import { Botling } from '@botlings/react'
+import { impletFromSeed, CUTE_IMPLET_NAMES, encodeImpletDna } from '@implets/core'
+import { Implet } from '@implets/react'
 
 export const normalizeHandle = (value: string) => value.trim().replace(/^@+/, '').toLowerCase()
 
@@ -8,7 +8,7 @@ export function HandleLookup({ initialHandle, onEdit }: { initialHandle: string;
   const [value, setValue] = useState(initialHandle)
   const [status, setStatus] = useState('')
   const handle = normalizeHandle(value)
-  const dna = handle ? encodeBotlingDna(botlingFromSeed(handle)) : ''
+  const dna = handle ? encodeImpletDna(impletFromSeed(handle)) : ''
 
   async function share() {
     const url = new URL(location.pathname, location.origin)
@@ -23,12 +23,12 @@ export function HandleLookup({ initialHandle, onEdit }: { initialHandle: string;
 
   return (
     <section className="pg-section" id="handle">
-      <h2 className="pg-sec-title">What's Your Botling?</h2>
+      <h2 className="pg-sec-title">What's Your Implet?</h2>
       <p className="pg-sec-sub">
-        Type any name or handle to generate its unique Botling — the same handle always creates the exact same character, ready to edit or share.
+        Type any name or handle to generate its unique Implet — the same handle always creates the exact same character, ready to edit or share.
       </p>
       <div className="pg-demo-row">
-        {dna ? <Botling dna={dna} size={176} /> : <span className="pg-handle-placeholder" aria-hidden="true">@</span>}
+        {dna ? <Implet dna={dna} size={176} /> : <span className="pg-handle-placeholder" aria-hidden="true">@</span>}
         <label className="pg-field">
           Username or handle
           <input
@@ -72,7 +72,7 @@ export function LoginBuddy({ dna }: { dna: string }) {
       <h2 className="pg-sec-title">Shy Login Buddy</h2>
       <p className="pg-sec-sub">Try a made-up email and password. Watch where your buddy looks.</p>
       <div className="pg-demo-row">
-        <Botling dna={dna} size={186} lookAt={field === 'email' ? caret : null} shy={field === 'password'} sleepOnTabBlur />
+        <Implet dna={dna} size={186} lookAt={field === 'email' ? caret : null} shy={field === 'password'} sleepOnTabBlur />
         <div className="pg-fields">
           <label className="pg-field">
             Demo email
@@ -111,7 +111,7 @@ export function LoginBuddy({ dna }: { dna: string }) {
   )
 }
 
-const shelf = CUTE_BOTLING_NAMES.slice(0, 12).map(name => ({ name, dna: encodeBotlingDna(botlingFromSeed(name)) }))
+const shelf = CUTE_IMPLET_NAMES.slice(0, 12).map(name => ({ name, dna: encodeImpletDna(impletFromSeed(name)) }))
 type Point = { x: number; y: number }
 
 export function AdoptionWall({ onAdopt }: { onAdopt: (dna: string, name: string) => void }) {
@@ -143,7 +143,7 @@ export function AdoptionWall({ onAdopt }: { onAdopt: (dna: string, name: string)
   return (
     <section id="gallery" className="pg-section">
       <h2 className="pg-sec-title">Adoption Wall</h2>
-      <p className="pg-sec-sub">Pick a Botling or drag one off the shelf to adopt it in the builder.</p>
+      <p className="pg-sec-sub">Pick an Implet or drag one off the shelf to adopt it in the builder.</p>
       <div ref={wall} className="pg-crowd-grid pg-shelf">
         {shelf.map((item, i) =>
           i === adopted ? (
@@ -179,7 +179,7 @@ export function AdoptionWall({ onAdopt }: { onAdopt: (dna: string, name: string)
                     : undefined
                 }
               >
-                <Botling
+                <Implet
                   dna={item.dna}
                   size={104}
                   waveDelayMs={(i % 6) * 30}

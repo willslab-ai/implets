@@ -1,3 +1,3 @@
-export * from '@botlings/core'
-export { Botling, type BotlingProps } from './Botling.js'
-export { BotlingDnaBar, BotlingStudio, type BotlingDnaBarProps, type BotlingStudioProps } from './BotlingStudio.js'
+export * from '@implets/core'
+export { Implet, type ImpletProps } from './Implet.js'
+export { ImpletDnaBar, ImpletStudio, type ImpletDnaBarProps, type ImpletStudioProps } from './ImpletStudio.js'

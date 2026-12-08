@@ -5,14 +5,14 @@ body:
   - type: input
     id: dna
     attributes:
-      label: Botling DNA
-      description: Copy it from Botling Studio (Copy DNA), if the bug involves a specific look.
+      label: Implet DNA
+      description: Copy it from Implet Studio (Copy DNA), if the bug involves a specific look.
       placeholder: v1:squircle:gloss:es=round,c=2563eb
   - type: dropdown
     id: package
     attributes:
       label: Where did it happen?
-      options: ["Botling Studio (willslab.ai/botlings)", "@botlings/core", "@botlings/react", "@botlings/web-component", "A Botlings Arcade game"]
+      options: ["Implet Studio (willslab.ai/implets)", "@implets/core", "@implets/react", "@implets/web-component", "An Implets Arcade game"]
     validations:
       required: true
   - type: textarea

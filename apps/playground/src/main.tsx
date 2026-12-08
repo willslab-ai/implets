@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import '@botlings/react/studio.css'
+import '@implets/react/studio.css'
 import './playground.css'
 import { App } from './App'
 

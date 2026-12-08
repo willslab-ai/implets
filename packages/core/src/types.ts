@@ -3,30 +3,30 @@ function itemLabels<T extends string>(items: readonly T[], overrides: Record<str
   return { ...Object.fromEntries(items.map(id => [id, id[0].toUpperCase() + id.slice(1)])), ...overrides } as Record<T, string>
 }
 
-export const BOTLING_VARIANTS = ['pebble', 'orb', 'squircle', 'pill', 'cloud', 'clover', 'star', 'gem', 'drop', 'hex', 'dome', 'wedge'] as const
-export type BotlingVariant = (typeof BOTLING_VARIANTS)[number]
-export const BOTLING_VARIANT_LABELS: Record<BotlingVariant, string> = itemLabels(BOTLING_VARIANTS)
+export const IMPLET_VARIANTS = ['pebble', 'orb', 'squircle', 'pill', 'cloud', 'clover', 'star', 'gem', 'drop', 'hex', 'dome', 'wedge'] as const
+export type ImpletVariant = (typeof IMPLET_VARIANTS)[number]
+export const IMPLET_VARIANT_LABELS: Record<ImpletVariant, string> = itemLabels(IMPLET_VARIANTS)
 
-export const BOTLING_FINISHES = ['clay', 'gloss'] as const
-export type BotlingFinish = (typeof BOTLING_FINISHES)[number]
+export const IMPLET_FINISHES = ['clay', 'gloss'] as const
+export type ImpletFinish = (typeof IMPLET_FINISHES)[number]
 
-export const BOTLING_EYE_SIZE_STEPS = [0.78, 1, 1.24, 1.48, 1.72, 1.98, 2.22] as const
-export const BOTLING_EYE_SIZE_TAGS = ['XS', 'S', 'M', 'L', 'XL', '2XL', 'Max'] as const
-export const BOTLING_EYE_SIZE_MIN = BOTLING_EYE_SIZE_STEPS[0]
-export const BOTLING_EYE_SIZE_DEFAULT_IDX = 3
-export const BOTLING_EYE_SIZE_DEFAULT = BOTLING_EYE_SIZE_STEPS[BOTLING_EYE_SIZE_DEFAULT_IDX]
-export const BOTLING_EYE_SIZE_MAX = BOTLING_EYE_SIZE_STEPS[BOTLING_EYE_SIZE_STEPS.length - 1]
+export const IMPLET_EYE_SIZE_STEPS = [0.78, 1, 1.24, 1.48, 1.72, 1.98, 2.22] as const
+export const IMPLET_EYE_SIZE_TAGS = ['XS', 'S', 'M', 'L', 'XL', '2XL', 'Max'] as const
+export const IMPLET_EYE_SIZE_MIN = IMPLET_EYE_SIZE_STEPS[0]
+export const IMPLET_EYE_SIZE_DEFAULT_IDX = 3
+export const IMPLET_EYE_SIZE_DEFAULT = IMPLET_EYE_SIZE_STEPS[IMPLET_EYE_SIZE_DEFAULT_IDX]
+export const IMPLET_EYE_SIZE_MAX = IMPLET_EYE_SIZE_STEPS[IMPLET_EYE_SIZE_STEPS.length - 1]
 
-export const BOTLING_ITEM_SCALE_STEPS = [0.6, 0.8, 1, 1.2, 1.4, 1.6, 1.8] as const
-export const BOTLING_ITEM_SCALE_MIN = BOTLING_ITEM_SCALE_STEPS[0]
-export const BOTLING_ITEM_SCALE_DEFAULT_IDX = 2
-export const BOTLING_ITEM_SCALE_DEFAULT = BOTLING_ITEM_SCALE_STEPS[BOTLING_ITEM_SCALE_DEFAULT_IDX]
-export const BOTLING_ITEM_SCALE_MAX = BOTLING_ITEM_SCALE_STEPS[BOTLING_ITEM_SCALE_STEPS.length - 1]
+export const IMPLET_ITEM_SCALE_STEPS = [0.6, 0.8, 1, 1.2, 1.4, 1.6, 1.8] as const
+export const IMPLET_ITEM_SCALE_MIN = IMPLET_ITEM_SCALE_STEPS[0]
+export const IMPLET_ITEM_SCALE_DEFAULT_IDX = 2
+export const IMPLET_ITEM_SCALE_DEFAULT = IMPLET_ITEM_SCALE_STEPS[IMPLET_ITEM_SCALE_DEFAULT_IDX]
+export const IMPLET_ITEM_SCALE_MAX = IMPLET_ITEM_SCALE_STEPS[IMPLET_ITEM_SCALE_STEPS.length - 1]
 
-export const BOTLING_EYE_SHAPES = ['pill', 'round', 'almond', 'happy', 'anime', 'star'] as const
-export type BotlingEyeShape = (typeof BOTLING_EYE_SHAPES)[number]
-export const BOTLING_EYE_SHAPE_LABELS: Record<BotlingEyeShape, string> = itemLabels(BOTLING_EYE_SHAPES, { almond: 'Cool' })
-export const BOTLING_EYE_SHAPE_ASPECT: Record<BotlingEyeShape, { w: number; h: number; rxRatio: number }> = {
+export const IMPLET_EYE_SHAPES = ['pill', 'round', 'almond', 'happy', 'anime', 'star'] as const
+export type ImpletEyeShape = (typeof IMPLET_EYE_SHAPES)[number]
+export const IMPLET_EYE_SHAPE_LABELS: Record<ImpletEyeShape, string> = itemLabels(IMPLET_EYE_SHAPES, { almond: 'Cool' })
+export const IMPLET_EYE_SHAPE_ASPECT: Record<ImpletEyeShape, { w: number; h: number; rxRatio: number }> = {
   pill: { w: 1, h: 1, rxRatio: 0.5 },
   round: { w: 1.18, h: 0.84, rxRatio: 0.5 },
   almond: { w: 1.22, h: 0.68, rxRatio: 0.46 },
@@ -35,64 +35,64 @@ export const BOTLING_EYE_SHAPE_ASPECT: Record<BotlingEyeShape, { w: number; h: n
   star: { w: 1.24, h: 1.08, rxRatio: 0.5 }
 }
 
-export const BOTLING_MOODS = [
+export const IMPLET_MOODS = [
   'idle', 'happy', 'cozy', 'wink', 'curious', 'think', 'work',
   'sleepy', 'asleep', 'alert', 'worried', 'skeptical', 'mischievous', 'deadpan', 'bashful', 'none'
 ] as const
-export type BotlingMood = (typeof BOTLING_MOODS)[number]
+export type ImpletMood = (typeof IMPLET_MOODS)[number]
 
-export const BOTLING_HAIR_TOPPERS = ['tuft', 'quiff', 'curly', 'mohawk', 'bob', 'pigtails', 'ponytail', 'bow-hair', 'updo', 'side-part'] as const
-export const BOTLING_HAT_TOPPERS = ['beanie', 'beret', 'cowboy', 'cap', 'crown', 'tophat', 'wizard', 'cat-ears', 'sprout', 'halo'] as const
-export const BOTLING_TOPPERS = [...BOTLING_HAIR_TOPPERS, ...BOTLING_HAT_TOPPERS] as const
-export type BotlingBaseTopper = (typeof BOTLING_TOPPERS)[number]
-export const BOTLING_TOPPER_LABELS: Record<string, string> = itemLabels(BOTLING_TOPPERS, {
+export const IMPLET_HAIR_TOPPERS = ['tuft', 'quiff', 'curly', 'mohawk', 'bob', 'pigtails', 'ponytail', 'bow-hair', 'updo', 'side-part'] as const
+export const IMPLET_HAT_TOPPERS = ['beanie', 'beret', 'cowboy', 'cap', 'crown', 'tophat', 'wizard', 'cat-ears', 'sprout', 'halo'] as const
+export const IMPLET_TOPPERS = [...IMPLET_HAIR_TOPPERS, ...IMPLET_HAT_TOPPERS] as const
+export type ImpletBaseTopper = (typeof IMPLET_TOPPERS)[number]
+export const IMPLET_TOPPER_LABELS: Record<string, string> = itemLabels(IMPLET_TOPPERS, {
   '': 'None', 'bow-hair': 'Hair Bow', 'side-part': 'Side Part', tophat: 'Top Hat', 'cat-ears': 'Cat Ears'
 })
 
-export const BOTLING_GLASSES = ['round', 'shades', 'cat', 'visor', 'monocle'] as const
-export type BotlingBaseGlasses = (typeof BOTLING_GLASSES)[number]
-export const BOTLING_GLASSES_TINTS = ['auto', 'clear', 'sun'] as const
-export type BotlingGlassesTint = (typeof BOTLING_GLASSES_TINTS)[number]
-export const BOTLING_GLASSES_LABELS: Record<string, string> = itemLabels(BOTLING_GLASSES, { '': 'None', shades: 'Wayfarer', cat: 'Cat-Eye' })
+export const IMPLET_GLASSES = ['round', 'shades', 'cat', 'visor', 'monocle'] as const
+export type ImpletBaseGlasses = (typeof IMPLET_GLASSES)[number]
+export const IMPLET_GLASSES_TINTS = ['auto', 'clear', 'sun'] as const
+export type ImpletGlassesTint = (typeof IMPLET_GLASSES_TINTS)[number]
+export const IMPLET_GLASSES_LABELS: Record<string, string> = itemLabels(IMPLET_GLASSES, { '': 'None', shades: 'Wayfarer', cat: 'Cat-Eye' })
 
-export const BOTLING_NECKS = ['bowtie', 'scarf', 'tie', 'headphones', 'bandana', 'pearls', 'star-necklace'] as const
-export type BotlingBaseNeck = (typeof BOTLING_NECKS)[number]
-export const BOTLING_NECK_LABELS: Record<string, string> = itemLabels(BOTLING_NECKS, { '': 'None', 'star-necklace': 'Star Charm' })
+export const IMPLET_NECKS = ['bowtie', 'scarf', 'tie', 'headphones', 'bandana', 'pearls', 'star-necklace'] as const
+export type ImpletBaseNeck = (typeof IMPLET_NECKS)[number]
+export const IMPLET_NECK_LABELS: Record<string, string> = itemLabels(IMPLET_NECKS, { '': 'None', 'star-necklace': 'Star Charm' })
 
-export const BOTLING_FLAIRS = ['freckles', 'blush', 'earrings', 'sparkle', 'mustache', 'beard', 'goatee', 'long-beard', 'sideburns'] as const
-export type BotlingBaseFlair = (typeof BOTLING_FLAIRS)[number]
-export const BOTLING_FLAIR_LABELS: Record<string, string> = itemLabels(BOTLING_FLAIRS, { '': 'None', 'long-beard': 'Long Beard' })
+export const IMPLET_FLAIRS = ['freckles', 'blush', 'earrings', 'sparkle', 'mustache', 'beard', 'goatee', 'long-beard', 'sideburns'] as const
+export type ImpletBaseFlair = (typeof IMPLET_FLAIRS)[number]
+export const IMPLET_FLAIR_LABELS: Record<string, string> = itemLabels(IMPLET_FLAIRS, { '': 'None', 'long-beard': 'Long Beard' })
 
-export type BotlingSlot = 'topper' | 'glasses' | 'neck' | 'flair'
+export type ImpletSlot = 'topper' | 'glasses' | 'neck' | 'flair'
 
 /** Every slot contributes `<slot>` (item token), `<slot>Color` (preset id, hex or `auto`) and `<slot>Scale`. */
-type SlotFields = Record<BotlingSlot, string> & Record<`${BotlingSlot}Color`, string> & Record<`${BotlingSlot}Scale`, number>
+type SlotFields = Record<ImpletSlot, string> & Record<`${ImpletSlot}Color`, string> & Record<`${ImpletSlot}Scale`, number>
 
-export interface BotlingConfig extends SlotFields {
-  variant: BotlingVariant
-  finish: BotlingFinish
+export interface ImpletConfig extends SlotFields {
+  variant: ImpletVariant
+  finish: ImpletFinish
   color: string
   eyeSize: number
-  eyeShape: BotlingEyeShape
+  eyeShape: ImpletEyeShape
   topperWisdom: boolean
   flairWisdom: boolean
-  glassesTint: BotlingGlassesTint
+  glassesTint: ImpletGlassesTint
 }
 
 export type VariantMetrics = Record<
   'eyeSep' | 'eyeY' | 'eyeW' | 'eyeH' | 'faceRx' | 'faceRy' | 'crownY' | 'crownScale' | 'chinY' | 'sideRx' | 'earY', number>
 
 type BodyPaint = 'highlight' | 'lit' | 'mid' | 'shadow' | 'deepShadow' | 'rim' | 'edgeStroke' | 'eyeFill' | 'eyeRecess' | 'eyeSheen' | 'groundShadow'
-export interface BotlingPalette extends Record<BodyPaint, string> {
+export interface ImpletPalette extends Record<BodyPaint, string> {
   specularOpacity: number
   rimOpacity: number
   isDarkBody: boolean
 }
 
 type AccessoryPaint = `${'hair' | 'hat' | 'glasses' | 'neck' | 'flair'}${'Lit' | 'Mid' | 'Shadow'}` | 'hatStripe' | 'neckStripe' | 'freckle' | 'innerEar' | 'goldLit' | 'goldShadow'
-export interface BotlingAccessoryPalette extends Record<AccessoryPaint, string>, Record<`hasCustom${Capitalize<BotlingSlot>}Color`, boolean> {}
+export interface ImpletAccessoryPalette extends Record<AccessoryPaint, string>, Record<`hasCustom${Capitalize<ImpletSlot>}Color`, boolean> {}
 
-export interface BotlingAccessoryAnchors {
+export interface ImpletAccessoryAnchors {
   metrics: VariantMetrics
   eyeSep: number
   eyeY: number
@@ -101,38 +101,38 @@ export interface BotlingAccessoryAnchors {
   uid: string
 }
 
-export interface BotlingPackDrawResult {
+export interface ImpletPackDrawResult {
   back?: string
   front?: string
 }
 
-export interface BotlingPackItem {
+export interface ImpletPackItem {
   /** Local item id (lowercase alphanumeric + hyphen), registered as `@<packId>/<id>`. */
   id: string
-  slot: BotlingSlot
+  slot: ImpletSlot
   label: string
   /** Optional subcategory when slot === 'topper'. */
   category?: 'hair' | 'hat'
   /** Optional custom viewBox for cropped studio thumbnail. */
   thumbViewBox?: string
-  draw: (anchors: BotlingAccessoryAnchors, palette: BotlingPalette, acc: BotlingAccessoryPalette) => BotlingPackDrawResult
+  draw: (anchors: ImpletAccessoryAnchors, palette: ImpletPalette, acc: ImpletAccessoryPalette) => ImpletPackDrawResult
 }
 
-export interface BotlingPack {
+export interface ImpletPack {
   /** Lowercase pack namespace (e.g. `holidays`, `seasons`). */
   id: string
   name: string
   version?: string
-  items: readonly BotlingPackItem[]
+  items: readonly ImpletPackItem[]
 }
 
-export const CUTE_BOTLING_NAMES: readonly string[] =
+export const CUTE_IMPLET_NAMES: readonly string[] =
   'Mochi,Pip,Bloop,Noodle,Kip,Waffle,Sprout,Gizmo,Cosmo,Biscuit,Tofu,Pixel,Luma,Fig,Ollie,Puff,Zuzu,Clover,Milo,Poppy,Nibbles,Bean,Pebble,Bramble,Tango,Juniper,Sable,Ziggy,Puddles,Vesper'.split(',')
 
-export const DEFAULT_BOTLING_CONFIG: BotlingConfig = {
-  variant: 'pebble', finish: 'clay', color: '#8b5cf6', eyeSize: BOTLING_EYE_SIZE_DEFAULT, eyeShape: 'pill',
-  topper: '', topperColor: 'auto', topperWisdom: false, topperScale: BOTLING_ITEM_SCALE_DEFAULT,
-  glasses: '', glassesColor: 'auto', glassesScale: BOTLING_ITEM_SCALE_DEFAULT, glassesTint: 'auto',
-  neck: '', neckColor: 'auto', neckScale: BOTLING_ITEM_SCALE_DEFAULT,
-  flair: '', flairColor: 'auto', flairWisdom: false, flairScale: BOTLING_ITEM_SCALE_DEFAULT
+export const DEFAULT_IMPLET_CONFIG: ImpletConfig = {
+  variant: 'pebble', finish: 'clay', color: '#8b5cf6', eyeSize: IMPLET_EYE_SIZE_DEFAULT, eyeShape: 'pill',
+  topper: '', topperColor: 'auto', topperWisdom: false, topperScale: IMPLET_ITEM_SCALE_DEFAULT,
+  glasses: '', glassesColor: 'auto', glassesScale: IMPLET_ITEM_SCALE_DEFAULT, glassesTint: 'auto',
+  neck: '', neckColor: 'auto', neckScale: IMPLET_ITEM_SCALE_DEFAULT,
+  flair: '', flairColor: 'auto', flairWisdom: false, flairScale: IMPLET_ITEM_SCALE_DEFAULT
 }

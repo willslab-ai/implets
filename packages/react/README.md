@@ -1,12 +1,12 @@
-# @botlings/react
+# @implets/react
 
-React `<Botling />` animated avatar component (with `lookAt`, `shy`, `exploded`, and 3D lighting props) and drop-in `<BotlingStudio />` customizer.
+React `<Implet />` animated avatar component (with `lookAt`, `shy`, `exploded`, and 3D lighting props) and drop-in `<ImpletStudio />` customizer.
 
-See the main repository at [github.com/willslab-ai/botlings](https://github.com/willslab-ai/botlings).
+See the main repository at [github.com/willslab-ai/implets](https://github.com/willslab-ai/implets).
 
 ```tsx
-import { Botling, BotlingStudio } from '@botlings/react'
-import '@botlings/react/studio.css' // Required when rendering <BotlingStudio />
+import { Implet, ImpletStudio } from '@implets/react'
+import '@implets/react/studio.css' // Required when rendering <ImpletStudio />
 ```
 
 ## License

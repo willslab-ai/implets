@@ -1,0 +1,64 @@
+{
+  "name": "@implets/passport",
+  "version": "0.1.0",
+  "description": "Portable Implet passports, booklets and share cards.",
+  "license": "MIT",
+  "author": "Will Cunningham (WillsLab)",
+  "homepage": "https://willslab.ai/implets/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/willslab-ai/implets.git",
+    "directory": "packages/passport"
+  },
+  "bugs": {
+    "url": "https://github.com/willslab-ai/implets/issues"
+  },
+  "keywords": [
+    "implets",
+    "avatar",
+    "svg",
+    "3d",
+    "ai-agent",
+    "gaze",
+    "zero-dependency"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./passport.css": "./dist/passport.css",
+    "./fonts/*": "./fonts/*"
+  },
+  "files": [
+    "dist",
+    "fonts",
+    "LICENSE",
+    "README.md"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "scripts": {
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build": "npm run clean && esbuild src/index.ts --bundle --external:@implets/core --format=esm --platform=neutral --target=es2022 --outfile=dist/index.js && terser dist/index.js --module --compress passes=3 --mangle --output dist/index.js && esbuild src/passport.css --minify --outfile=dist/passport.css && tsc -p tsconfig.build.json --emitDeclarationOnly",
+    "prepack": "npm run build",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "@implets/core": ">=0.4.0 <1"
+  },
+  "devDependencies": {
+    "@implets/core": ">=0.4.0 <1"
+  }
+}

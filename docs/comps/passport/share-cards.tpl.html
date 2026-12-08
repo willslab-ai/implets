@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Passport Share Card Options</title>
+<style>
+/*SHARED_CSS*/
+body{color:var(--foreground,#e5e7eb)}
+.wrap{display:flex;flex-direction:column;gap:16px}
+.ctl{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:var(--radius,10px);background:var(--card,rgba(255,255,255,.04));border:1px solid var(--border,rgba(148,163,184,.22))}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.row>b{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted-foreground,#94a3b8);min-width:78px;font-weight:700}
+.pill{appearance:none;border:1px solid var(--border,rgba(148,163,184,.28));background:transparent;color:var(--foreground,#e5e7eb);font-family:var(--mono);font-size:10px;font-weight:600;padding:4px 9px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.pill:hover{border-color:#60a5fa}
+.pill.on{background:#2563eb;border-color:#3b82f6;color:#fff}
+.sw{width:9px;height:9px;border-radius:50%;border:1px solid rgba(255,255,255,.5);display:inline-block}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.opt{cursor:pointer;display:flex;flex-direction:column;gap:7px;border-radius:10px;padding:6px;border:1.5px solid transparent;transition:border-color .15s}
+.opt:hover{border-color:var(--border,rgba(148,163,184,.3))}
+.opt.on{border-color:#3b82f6;background:rgba(59,130,246,.06)}
+.cap{display:flex;flex-direction:column;gap:2px}
+.cap strong{font-family:var(--disp);font-size:12.5px;display:flex;gap:6px;align-items:center}
+.cap span{font-size:10.5px;color:var(--muted-foreground,#94a3b8);line-height:1.35}
+.rec{font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.08em;padding:1px 5px;border-radius:3px;background:rgba(16,185,129,.16);color:#34d399;border:1px solid rgba(16,185,129,.35)}
+.hd{font-family:var(--disp);font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px}
+.badge{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.1em;padding:2px 6px;border-radius:4px;background:rgba(59,130,246,.16);color:#60a5fa;border:1px solid rgba(59,130,246,.34)}
+.big{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;align-items:start}
+.notes{display:flex;flex-direction:column;gap:10px;font-size:11.5px;line-height:1.5}
+.note{padding:12px 14px;border-radius:var(--radius,10px);background:var(--card,rgba(255,255,255,.04));border:1px solid var(--border,rgba(148,163,184,.22))}
+.note h4{margin:0 0 6px;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted-foreground,#94a3b8)}
+.note ul{margin:0;padding-left:16px}
+.note li{margin:2px 0}
+.ok{color:#34d399}.no{color:#f87171}
+.feed{font-family:var(--mono);font-size:9.5px;color:var(--muted-foreground,#94a3b8);text-align:center;letter-spacing:.06em}
+@media (max-width:620px){.opts{grid-template-columns:1fr 1fr 1fr;gap:6px}.cap span{display:none}.big{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="ctl">
+    <div class="row"><b>Implet</b><span id="p-bot"></span></div>
+    <div class="row"><b>Cover</b><span id="p-cover"></span></div>
+    <div class="row"><b>Interior</b><span id="p-page"></span></div>
+    <div class="row"><label for="fit-name">Callsign fit</label><select id="fit-name"><option value="">Bearer name</option><option>WWWWWWWWWWWWWW</option><option>MMMMMMMMMMMM</option><option>WWWWWWWWW</option></select></div>
+    <div class="row"><b>Signature</b><span id="p-sig"></span></div>
+  </div>
+
+  <div class="hd"><span class="badge">FEED SIZE</span>Three options, 1080×1350 (4:5) shown at about the size they appear in an X or Discord feed</div>
+  <div class="opts" id="opts"></div>
+
+  <div class="hd"><span class="badge">CLOSE-UP</span><span id="big-title"></span></div>
+  <div class="big">
+    <div id="big"></div>
+    <div class="notes">
+      <div class="note" id="why"></div>
+      <div class="note">
+        <h4>Public-only allowlist (drawn on canvas)</h4>
+        <ul>
+          <li class="ok">pid → <code>IP-7K4M-9P2Q</code> + 3-char tag</li>
+          <li class="ok">displayName + chosen signature style</li>
+          <li class="ok">dna → static Implet portrait</li>
+          <li class="ok">registeredAt · createdAt · revision</li>
+          <li class="ok">coverStyle · pageStyle</li>
+          <li class="ok">top stamps: title · issuer · tier · date, plus total count</li>
+          <li>Private pages and world records stay off the card.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+<script>/*IMPLETS_CORE*/</script>
+<script>
+/*SHARED_JS*/
+const {esc,demoSnapshot,BOTS,COVERS,PAGES,SIGS,CARDS,fitCards}=createPassportArt(window.ImpletsCore,'cards');
+const OPT_META = {
+  A: { name: 'Passport Open', pitch: 'Cover leather full-bleed with the Bio Data page laid on top.',
+    why: ['Reads as an official document first.', 'Uses both themes: cover outside, interior page inside.', 'Top 3 stamps sit on the page, MRZ along the bottom.', 'Long callsigns (up to 14 characters) shrink to fit, and the tag wraps under the name instead of running off the page.'] },
+  B: { name: 'Character Poster', pitch: 'Implet-first poster on interior paper, with a foil cover band.',
+    why: ['The Implet and callsign stay readable even as a 200px feed thumbnail.', 'Passport cues frame it: foil band, PASSPORT NO., seal, MRZ.', 'A brand-new Passport with 0 stamps still looks complete (fresh-issue seal).', 'Also crops well to a square profile picture or a banner.'] },
+  C: { name: 'Credential + Stamp Wall', pitch: 'ID card on top, 6-stamp wall with the trust-tier legend below.',
+    why: ['A collector view: shows off stamp variety and issuers.', 'The VERIFIED / RANKED / LOCAL legend makes trust tiers visible to everyone.', 'Trade-off: looks sparse for new Passports, and the portrait is the smallest of the three.'] }
+};
+const S = { bot: 'will', cover: 'obsidian', page: 'cream', sig: 'flourish', opt: 'B' };
+const supplied=demoSnapshot(new URLSearchParams(location.search));
+if(supplied){supplied.id='linked';BOTS.unshift(supplied);Object.assign(S,{bot:supplied.id},supplied.theme)}
+function pills(el, items, key, onPick) {
+  el.innerHTML = items.map(([id, label, sw, bd]) => `<button class="pill${S[key] === id ? ' on' : ''}" data-id="${id}">${sw ? `<span class="sw" style="background:${sw};${bd ? 'border-color:' + bd : ''}"></span>` : ''}${esc(label)}</button>`).join(' ');
+  el.querySelectorAll('button').forEach(b => b.onclick = () => { onPick ? onPick(b.dataset.id) : (S[key] = b.dataset.id); render(); });
+}
+function render() {
+  const bot = BOTS.find(b => b.id === S.bot);
+  pills(document.getElementById('p-bot'), BOTS.map(b => [b.id, `${b.name.toUpperCase()} · ${b.reg} · ${b.total} stamps`]), 'bot', id => { S.bot = id; Object.assign(S, BOTS.find(b => b.id === id).theme); });
+  pills(document.getElementById('p-cover'), COVERS, 'cover');
+  pills(document.getElementById('p-page'), PAGES, 'page');
+  pills(document.getElementById('p-sig'), SIGS, 'sig');
+  const shown = {...bot, name:document.querySelector('#fit-name').value || bot.name};
+  const st = { cover: S.cover, page: S.page, sig: S.sig };
+  document.getElementById('opts').innerHTML = ['A', 'B', 'C'].map(k => `<div class="opt${S.opt === k ? ' on' : ''}" data-k="${k}"><div class="sc-fit">${CARDS[k](shown, st)}</div><div class="cap"><strong>${k} · ${OPT_META[k].name}${k === 'B' ? ' <span class="rec">CHOSEN</span>' : ''}</strong><span>${OPT_META[k].pitch}</span></div></div>`).join('');
+  document.querySelectorAll('.opt').forEach(o => o.onclick = () => { S.opt = o.dataset.k; render(); });
+  document.getElementById('big-title').textContent = `Option ${S.opt} · ${OPT_META[S.opt].name}, closer to full size`;
+  document.getElementById('big').innerHTML = `<div class="sc-fit">${CARDS[S.opt](shown, st)}</div><div class="feed" style="margin-top:6px">${esc(shown.name.toLowerCase())}-passport.png · 1080×1350</div>`;
+  document.getElementById('why').innerHTML = `<h4>Why ${S.opt}</h4><ul>${OPT_META[S.opt].why.map(w => `<li>${w}</li>`).join('')}</ul>`;
+  fitCards(document.body);
+}
+document.querySelector("#fit-name").onchange=render;
+render();
+document.fonts && document.fonts.ready.then(() => fitCards(document.body));
+</script>
+</body>
+</html>

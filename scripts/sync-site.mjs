@@ -1,19 +1,19 @@
 #!/usr/bin/env node
-// Copy a playground build (built with `--base /botlings/`) into a host site's
-// /botlings/ folder. The host keeps ownership of its own index.html: only the
-// tags that load /botlings/assets/ are swapped, so host chrome (header, fonts,
+// Copy a playground build (built with `--base /implets/`) into a host site's
+// /implets/ folder. The host keeps ownership of its own index.html: only the
+// tags that load /implets/assets/ are swapped, so host chrome (header, fonts,
 // analytics) survives every sync.
 //
-// Usage: node scripts/sync-site.mjs <playground-dist> <site-botlings-dir> [commit]
+// Usage: node scripts/sync-site.mjs <playground-dist> <site-implets-dir> [commit]
 import { cpSync, existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const [dist, target, commit = 'unknown'] = process.argv.slice(2);
 if (!dist || !target) {
-  console.error('Usage: node scripts/sync-site.mjs <playground-dist> <site-botlings-dir> [commit]');
+  console.error('Usage: node scripts/sync-site.mjs <playground-dist> <site-implets-dir> [commit]');
   process.exit(2);
 }
-const BASE = '/botlings/assets/';
+const BASE = '/implets/assets/';
 const fail = (message) => {
   console.error('sync-site: ' + message);
   process.exit(1);
@@ -24,10 +24,10 @@ const sitePath = join(target, 'index.html');
 if (!existsSync(sitePath)) fail('target has no index.html to update');
 const siteHtml = readFileSync(sitePath, 'utf8');
 
-// <script ... src="/botlings/assets/..."></script> and <link ... href="/botlings/assets/...">
-const assetTag = /[ \t]*<(?:script\b[^>]*\bsrc="\/botlings\/assets\/[^"]+"[^>]*>\s*<\/script>|link\b[^>]*\bhref="\/botlings\/assets\/[^"]+"[^>]*>)[ \t]*\r?\n?/g;
+// <script ... src="/implets/assets/..."></script> and <link ... href="/implets/assets/...">
+const assetTag = /[ \t]*<(?:script\b[^>]*\bsrc="\/implets\/assets\/[^"]+"[^>]*>\s*<\/script>|link\b[^>]*\bhref="\/implets\/assets\/[^"]+"[^>]*>)[ \t]*\r?\n?/g;
 const newTags = builtHtml.match(assetTag);
-if (!newTags?.length) fail('build index.html loads nothing from ' + BASE + ' (was it built with --base /botlings/?)');
+if (!newTags?.length) fail('build index.html loads nothing from ' + BASE + ' (was it built with --base /implets/?)');
 
 let inserted = false;
 const eol = siteHtml.includes('\r\n') ? '\r\n' : '\n';
@@ -43,7 +43,7 @@ if (!inserted) {
 }
 
 // Every asset the page now references must ship with the build.
-for (const [, file] of nextHtml.matchAll(/"\/botlings\/assets\/([^"]+)"/g))
+for (const [, file] of nextHtml.matchAll(/"\/implets\/assets\/([^"]+)"/g))
   if (!existsSync(join(dist, 'assets', file))) fail('missing built asset ' + file);
 
 rmSync(join(target, 'assets'), { recursive: true, force: true });
