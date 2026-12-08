@@ -23,7 +23,7 @@ test('all page counts, dense records and maximal identity fit one native page', 
         }))
       })
       book.goTo('visas:200')
-      counts.push(root.querySelector('.bp-position')!.textContent)
+      counts.push(root.querySelector('.pp-position')!.textContent)
     }
     book.goTo('records')
     const recordsPage = root.querySelector<HTMLElement>('[data-leaf=records]')!

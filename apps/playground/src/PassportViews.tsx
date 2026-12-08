@@ -94,7 +94,7 @@ export function Modal({
   return (
     <dialog
       ref={ref}
-      className={'bp-dialog' + (wide ? ' bp-wide' : '')}
+      className={'pp-dialog' + (wide ? ' pp-wide' : '')}
       aria-label={label}
       onKeyDown={e => {
         if (e.key !== 'Tab') return
@@ -134,7 +134,7 @@ export function Book({ data, opts }: { data: PassportPublic; opts: BookletOption
   const initial = useRef({ data, opts })
   useEffect(() => {
     book.current = mountPassport(ref.current!, initial.current.data, initial.current.opts)
-    ref.current!.querySelector<HTMLElement>('.bp-reader')?.focus()
+    ref.current!.querySelector<HTMLElement>('.pp-reader')?.focus()
     return () => book.current?.destroy()
   }, [])
   useEffect(() => {
@@ -169,7 +169,7 @@ export function Card({ data, hosted }: { data: PassportPublic; hosted: boolean }
     }
   }, [data, hosted])
   return (
-    <div className="bp-card">
+    <div className="pp-card">
       {url ? (
         <img src={url} alt={data.displayName + ' Passport share card'} />
       ) : (
@@ -205,7 +205,7 @@ function CardPreview({ bio }: { bio: BioData }) {
           op.tag = '· ···'
           op.name = bio.displayName.toUpperCase()
         }
-        if (op.kind === 'text' && op.text === 'BP-0000-0000') op.text = 'BP-····-····'
+        if (op.kind === 'text' && op.text === 'IP-0000-0000') op.text = 'IP-····-····'
         if (op.kind === 'text' && op.text.includes('01 JAN 70')) op.text = 'ON ISSUE · R01'
         if (op.kind === 'issuedSeal') op.date = 'ON ISSUE'
       }
@@ -241,7 +241,7 @@ export function Preview({ bio, mark }: { bio: BioData; mark?: string }) {
           <CardPreview bio={bio} />
         ) : (
           <div
-            className="bp-preview-art"
+            className="pp-preview-art"
             dangerouslySetInnerHTML={{
               __html: tab === 'cover' ? renderPassportCover(bio.coverStyle) : renderDraftBio(bio)
             }}

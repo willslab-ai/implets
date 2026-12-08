@@ -1,4 +1,4 @@
-# Implet Passport — Official Implet Passport
+# Implet Passport
 
 **Build spec v2 · package contract · data format v1.** Designed by Will Cunningham / WillsLab through agentic collaboration.
 
@@ -68,7 +68,7 @@ For `n` unique stamps the number of visa leaves is `2 × ceil((ceil(n/4) + 1) / 
 
 ## 3. Package and public data
 
-Ship `@implets/passport` as framework-agnostic ESM. Declare `@implets/core` as a **peerDependency** `>=0.3.0 <1` and a matching devDependency for workspace builds. Externalize core. Build after core with esbuild, terser and declaration emit. Export JS and types from `.`, scoped styles from `./passport.css`, and list CSS in `sideEffects`. Wire the workspace into root build/typecheck and alias `@implets/passport` to its source in Vitest. Core keeps its own 25 kB gzip gate. Measure the published Implet Passport JS entry (≤20 kB gzip, core external) and **passport.css** (≤6 kB gzip) separately. Smoke-test a packed tarball in a clean consumer by importing the JS, compiling the types and resolving the CSS.
+Ship `@implets/passport` as framework-agnostic ESM. Declare `@implets/core` as a **peerDependency** `>=0.4.0 <1` and a matching devDependency for workspace builds. Externalize core. Build after core with esbuild, terser and declaration emit. Export JS and types from `.`, scoped styles from `./passport.css`, and list CSS in `sideEffects`. Wire the workspace into root build/typecheck and alias `@implets/passport` to its source in Vitest. Core keeps its own 25 kB gzip gate. Measure the published Implet Passport JS entry (≤20 kB gzip, core external) and **passport.css** (≤6 kB gzip) separately. Smoke-test a packed tarball in a clean consumer by importing the JS, compiling the types and resolving the CSS.
 
 No top-level access to window, document, fonts, canvas or ResizeObserver. Create observers, listeners and unique SVG ID counters per mount, seeded by a document-unique mount prefix. Disconnect and dispose on unmount. Scope CSS resets, custom properties and selectors to the Implet Passport root. Mounting the package initiates zero requests. The Studio supplies fonts; its standalone flow makes zero **third-party** requests. Lazy-load first-party Latin WOFF2 faces at the first Implet Passport surface or export. Include their SIL OFL files. The six comp fonts together occupy under 200 KiB, the total Studio font transfer budget before HTTP compression.
 
@@ -122,26 +122,26 @@ All host-provided hrefs (including function results, Studio, restore, owner and 
 
 ### 3.2 Printed ID and MRZ
 
-Mint ten uniform characters from `0123456789ABCDEFGHJKMNPQRSTVWXYZ` using `crypto.getRandomValues`. A host atomically reserves the **full PID** within its registrar namespace and retries minting on collision. The printed number (`BP-7K4M-9P2Q`, first eight chars in two groups) and tag (`7K4`, first three) are display-only. All lookups and conflicts use the full PID and registrar. Show dotted placeholders before issue.
+Mint ten uniform characters from `0123456789ABCDEFGHJKMNPQRSTVWXYZ` using `crypto.getRandomValues`. A host atomically reserves the **full PID** within its registrar namespace and retries minting on collision. The printed number (`IP-7K4M-9P2Q`, first eight chars in two groups) and tag (`7K4`, first three) are display-only. All lookups and conflicts use the full PID and registrar. Show dotted placeholders before issue.
 
-Return two **raw** 44-character strings. Escape only when inserting markup. Draw raw characters to canvas. Line 1 is `P<`, three-letter code, uppercased name with each non-alphanumeric replaced by `<`, right-filled with `<` to 44. Line 2 is `BP` + **all ten PID characters** + code + UTC `YYMMDD(createdAt)` + its digit + `B991231` + the digit for `991231` + twelve `<` fillers + two decimal revision digits capped at 99. ICAO 9303 digits are the sum of character values multiplied by repeating weights 7,3,1, modulo 10. Digits map to themselves, A–Z to 10–35, filler to 0. Restart weights for each date.
+Return two **raw** 44-character strings. Escape only when inserting markup. Draw raw characters to canvas. Line 1 is `P<`, three-letter code, uppercased name with each non-alphanumeric replaced by `<`, right-filled with `<` to 44. Line 2 is `IP` + **all ten PID characters** + code + UTC `YYMMDD(createdAt)` + its digit + `I991231` + the digit for `991231` + twelve `<` fillers + two decimal revision digits capped at 99. ICAO 9303 digits are the sum of character values multiplied by repeating weights 7,3,1, modulo 10. Digits map to themselves, A–Z to 10–35, filler to 0. Restart weights for each date.
 
-Before issue, keep line 1 with the prospective registrar code and current callsign. Line 2 is `BP`, ten PID fillers, the code and 29 fillers covering both dates, their digits, remaining fields and revision. Both lines remain 44 characters. The Create sheet’s bio preview updates the name as the bearer types.
+Before issue, keep line 1 with the prospective registrar code and current callsign. Line 2 is `IP`, ten PID fillers, the code and 29 fillers covering both dates, their digits, remaining fields and revision. Both lines remain 44 characters. The Create sheet’s bio preview updates the name as the bearer types.
 
 Golden vectors use Will and PID 7K4M9P2Q8R. Each pair below is literal raw text, in order: EXAMPLE.COM on 2026-12-07 at R01, R99, R100, then X.IO at R01 at `2026-12-31T16:00:00-08:00` (already January 1 UTC). Substituting 42.FM for X.IO yields the same last pair.
 
 ```text
 P<EXAWILL<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-BP7K4M9P2Q8REXA2612074B9912315<<<<<<<<<<<<01
+IP7K4M9P2Q8REXA2612074I9912315<<<<<<<<<<<<01
 
 P<EXAWILL<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-BP7K4M9P2Q8REXA2612074B9912315<<<<<<<<<<<<99
+IP7K4M9P2Q8REXA2612074I9912315<<<<<<<<<<<<99
 
 P<EXAWILL<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-BP7K4M9P2Q8REXA2612074B9912315<<<<<<<<<<<<99
+IP7K4M9P2Q8REXA2612074I9912315<<<<<<<<<<<<99
 
 P<XXXWILL<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-BP7K4M9P2Q8RXXX2701013B9912315<<<<<<<<<<<<01
+IP7K4M9P2Q8RXXX2701013I9912315<<<<<<<<<<<<01
 ```
 
 ### 3.3 Booklet entry points

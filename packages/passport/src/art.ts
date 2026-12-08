@@ -194,26 +194,26 @@ export function createArt() {
     B.renderImpletSvg(cfg, { size, mutedBody, animated: live, idPrefix: uid('b') })
   function coverHtml(cover: CoverStyle, opts: { w?: number; h?: number; crestW?: number } = {}) {
     const { w = 200, h = 300, crestW = 84 } = opts
-    return `<div class="bp-cover cv-${cover}" style="width:${w}px;min-height:${h}px"><div><div class="org">IMPLETS</div><div class="reg">UNIVERSAL REGISTRY</div></div>${crest(cover, crestW)}<div><div class="title foil">PASSPORT</div><div class="sub">OFFICIAL IMPLET PASSPORT</div></div><div class="foot">${chip(28)}<span class="ser">OPEN STANDARD · S01</span></div></div>`
+    return `<div class="pp-cover cv-${cover}" style="width:${w}px;min-height:${h}px"><div><div class="org">IMPLETS</div><div class="reg">UNIVERSAL REGISTRY</div></div>${crest(cover, crestW)}<div><div class="title foil">PASSPORT</div><div class="sub">OFFICIAL IMPLET PASSPORT</div></div><div class="foot">${chip(28)}<span class="ser">OPEN STANDARD · S01</span></div></div>`
   }
   function bioHtml(p: BioData, live = false) {
     const [m1, m2] = mrz(p)
     const cfg = B.parseImpletDna(p.dna) ?? B.DEFAULT_IMPLET_CONFIG
     const pend = !p.pid
-    return `<div class="bp-bio paper ip-${p.pageStyle}">
-  <div class="bp-hdr"><div><span class="bp-badge">PASSPORT // BIO DATA</span><span class="bp-pill">TYPE B</span></div><span class="bp-no${pend ? ' pending' : ''}">${printedPid(p.pid)}</span></div>
-  <div class="bp-body">
-    <div class="bp-photo"><div class="ghost">${botSvg(cfg, 28, false, true)}</div><div class="portrait" ${live ? 'data-live' : ''}>${botSvg(cfg, 116, !!live)}</div><div class="seal">${seal(48)}</div></div>
-    <div class="bp-fields">
-      <div class="span"><div class="bp-lbl">Callsign / Bearer</div><div class="bp-val-lg"><span>${esc((p.displayName || '').toUpperCase() || '—')}</span><span class="bp-tag">· ${tagOf(p.pid)}</span></div></div>
-      <div><div class="bp-lbl">Build / Shell</div><div class="bp-val">${buildLabel(cfg)}</div></div>
-      <div><div class="bp-lbl">Equipped Gear</div><div class="bp-val">${gearLabel(cfg)}</div></div>
-      <div><div class="bp-lbl">Registered At <span class="bp-lock">🔒</span></div><div class="bp-val bp-reg"><i></i>${esc(p.registeredAt)}</div></div>
-      <div><div class="bp-lbl">Issued · Rev</div><div class="bp-val">${pend ? 'ON ISSUE · R01' : `${utcDate(p.createdAt)} · ${revisionLabel(p.revision)}`}</div></div>
-      <div class="span"><div class="bp-lbl">Bearer Signature</div><div class="bp-sigrow">${sigHtml(p.signatureStyle, p.displayName, 0.92)}<span class="bp-pill">${p.stampCount} STAMPS</span></div></div>
+    return `<div class="pp-bio paper ip-${p.pageStyle}">
+  <div class="pp-hdr"><div><span class="pp-badge">PASSPORT // BIO DATA</span><span class="pp-pill">TYPE I</span></div><span class="pp-no${pend ? ' pending' : ''}">${printedPid(p.pid)}</span></div>
+  <div class="pp-body">
+    <div class="pp-photo"><div class="ghost">${botSvg(cfg, 28, false, true)}</div><div class="portrait" ${live ? 'data-live' : ''}>${botSvg(cfg, 116, !!live)}</div><div class="seal">${seal(48)}</div></div>
+    <div class="pp-fields">
+      <div class="span"><div class="pp-lbl">Callsign / Bearer</div><div class="pp-val-lg"><span>${esc((p.displayName || '').toUpperCase() || '—')}</span><span class="pp-tag">· ${tagOf(p.pid)}</span></div></div>
+      <div><div class="pp-lbl">Build / Shell</div><div class="pp-val">${buildLabel(cfg)}</div></div>
+      <div><div class="pp-lbl">Equipped Gear</div><div class="pp-val">${gearLabel(cfg)}</div></div>
+      <div><div class="pp-lbl">Registered At <span class="pp-lock">🔒</span></div><div class="pp-val pp-reg"><i></i>${esc(p.registeredAt)}</div></div>
+      <div><div class="pp-lbl">Issued · Rev</div><div class="pp-val">${pend ? 'ON ISSUE · R01' : `${utcDate(p.createdAt)} · ${revisionLabel(p.revision)}`}</div></div>
+      <div class="span"><div class="pp-lbl">Bearer Signature</div><div class="pp-sigrow">${sigHtml(p.signatureStyle, p.displayName, 0.92)}<span class="pp-pill">${p.stampCount} STAMPS</span></div></div>
     </div>
   </div>
-  <div class="bp-mrz"><div>${esc(m1)}</div><div>${esc(m2)}</div></div>
+  <div class="pp-mrz"><div>${esc(m1)}</div><div>${esc(m2)}</div></div>
 </div>`
   }
 

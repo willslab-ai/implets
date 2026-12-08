@@ -69,7 +69,7 @@ exports[`lays out only public fields with the poster boxes and rotated stamp cle
     },
     "font": "data",
     "kind": "text",
-    "text": "BP-7K4M-9P2Q",
+    "text": "IP-7K4M-9P2Q",
     "tracking": 1,
   },
   {
@@ -285,7 +285,7 @@ exports[`lays out only public fields with the poster boxes and rotated stamp cle
     "kind": "mrzStrip",
     "lines": [
       "P<EXAWILL<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<",
-      "BP7K4M9P2Q8REXA2612074B9912315<<<<<<<<<<<<01",
+      "IP7K4M9P2Q8REXA2612074I9912315<<<<<<<<<<<<01",
     ],
   },
 ]

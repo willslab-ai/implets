@@ -140,7 +140,7 @@ export function App() {
     codeTab === 'react'
       ? `import { Implet } from '@implets/react'\n\n<Implet dna="${canonicalDna}" mood="idle" size={64} />`
       : codeTab === 'html'
-        ? `<script type="module" src="https://cdn.jsdelivr.net/npm/@implets/web-component@0.3.0/dist/standalone.js"></script>\n<implet-face dna="${canonicalDna}" mood="idle" size="64"></implet-face>`
+        ? `<script type="module" src="https://cdn.jsdelivr.net/npm/@implets/web-component@0.4.0/dist/standalone.js"></script>\n<implet-face dna="${canonicalDna}" mood="idle" size="64"></implet-face>`
         : `import { renderImpletSvg } from '@implets/core'\n\nconst svg = renderImpletSvg("${canonicalDna}", { size: 128 })`
 
   const useCases = [
@@ -194,7 +194,7 @@ export function App() {
         <div className="pg-brand">
           <Implet dna={canonicalDna} size={60} mood="idle" />
           <span className="pg-brand-title">Implets</span>
-          <span className="pg-badge">v0.2 · pure SVG · 0 WebGL</span>
+          <span className="pg-badge">v0.4 · pure SVG · 0 WebGL</span>
         </div>
         <nav className="pg-nav-links">
           <a href="#use-cases">Use Cases</a>

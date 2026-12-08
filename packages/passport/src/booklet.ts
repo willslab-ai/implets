@@ -29,16 +29,16 @@ export function mountPassport(target: HTMLElement, input: unknown, options: Book
     data = project(input, opts.registryResolved)
   const root = doc.createElement('section'),
     art = createArt()
-  root.className = 'passport bp-reader'
+  root.className = 'passport pp-reader'
   root.tabIndex = 0
   root.innerHTML =
-    '<div class="desk"><div class="bp-stage"><div class="bp-spread" aria-label="Booklet pages"></div></div></div><nav aria-label="Booklet navigation"><button class="bp-prev">← Prev</button><div class="bp-jump"></div><button class="bp-next">Next →</button></nav><p class="bp-position" aria-live="polite"></p>'
+    '<div class="desk"><div class="pp-stage"><div class="pp-spread" aria-label="Booklet pages"></div></div></div><nav aria-label="Booklet navigation"><button class="pp-prev">← Prev</button><div class="pp-jump"></div><button class="pp-next">Next →</button></nav><p class="pp-position" aria-live="polite"></p>'
   target.append(root)
   const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!
-  const stage = $('.bp-stage'),
-    spread = $('.bp-spread'),
-    prev = $<HTMLButtonElement>('.bp-prev'),
-    next = $<HTMLButtonElement>('.bp-next')
+  const stage = $('.pp-stage'),
+    spread = $('.pp-spread'),
+    prev = $<HTMLButtonElement>('.pp-prev'),
+    next = $<HTMLButtonElement>('.pp-next')
   const narrow = win.matchMedia('(orientation:portrait) and (max-width:640px)'),
     short = win.matchMedia('(orientation:landscape) and (max-height:500px)'),
     reduce = win.matchMedia('(prefers-reduced-motion:reduce)')
@@ -69,7 +69,7 @@ export function mountPassport(target: HTMLElement, input: unknown, options: Book
         entries.style.fontSize = size + 'px'
       }
     }
-    const row = spread.querySelector<HTMLElement>('.bp-sigrow')
+    const row = spread.querySelector<HTMLElement>('.pp-sigrow')
     const sig = row?.querySelector<HTMLElement>('.sig')
     if (row && sig) {
       sig.style.zoom = ''
@@ -232,9 +232,9 @@ export function mountPassport(target: HTMLElement, input: unknown, options: Book
         if (!share.isConnected || data !== source) return
         share.disabled = false
         if (card.ok) downloadFile(card.value, cardFilename(source.displayName))
-        else $('.bp-position').textContent = card.message
+        else $('.pp-position').textContent = card.message
       }
-    const jump = $('.bp-jump')
+    const jump = $('.pp-jump')
     jump.replaceChildren()
     for (const [id, label] of [
       ['cover', 'Cover'],
@@ -256,7 +256,7 @@ export function mountPassport(target: HTMLElement, input: unknown, options: Book
     }
     prev.disabled = groupIndex === 0
     next.disabled = groupIndex === groups.length - 1
-    $('.bp-position').textContent = visible
+    $('.pp-position').textContent = visible
       .map(id =>
         id.startsWith('visas:')
           ? 'Visa ' + id.slice(6) + ' of ' + pages.length

@@ -114,7 +114,7 @@ for (const [width, height] of [
     await page.locator('.bpchip').click()
     await page.getByText('Open my booklet', { exact: true }).click()
     await expect(dialog).toHaveAccessibleName('My Passport')
-    const book = dialog.locator('.bp-reader'),
+    const book = dialog.locator('.pp-reader'),
       next = book.getByRole('button', { name: /Next/ })
     await book.focus()
     await page.keyboard.press('ArrowRight')
@@ -124,10 +124,10 @@ for (const [width, height] of [
     const bio = book.locator('[data-leaf=bio]')
     await expect(bio).toBeVisible()
     await expect(book.locator('.turn')).toHaveCount(0)
-    await expect(book.locator('.bp-spread > .leaf')).toHaveCount(width === 390 ? 1 : 2)
+    await expect(book.locator('.pp-spread > .leaf')).toHaveCount(width === 390 ? 1 : 2)
     const geometry = await bio.evaluate(el => {
       const r = el.getBoundingClientRect(),
-        mrz = el.querySelector('.bp-mrz')!
+        mrz = el.querySelector('.pp-mrz')!
       return {
         ratio: r.width / r.height,
         scroll: el.scrollHeight - el.clientHeight,
@@ -145,7 +145,7 @@ for (const [width, height] of [
       expect(geometry.dialogScroll).toBeLessThanOrEqual(1)
     }
     await expect(next).toBeInViewport()
-    const stage = book.locator('.bp-stage')
+    const stage = book.locator('.pp-stage')
     await stage.dispatchEvent('pointerdown', { pointerType: 'touch', clientX: 190, clientY: 100 })
     await stage.dispatchEvent('pointerup', { pointerType: 'touch', clientX: 45, clientY: 104 })
     await expect(book.locator('[data-leaf="visas:1"]')).toBeVisible()
@@ -167,7 +167,7 @@ test('booklet updates clamp leaves and immediately release private DOM', async (
   await page.evaluate(p => window.book.update(p, { owner: false }), identity)
   await expect(page.getByText('Host-provided private page')).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Security' })).toHaveCount(0)
-  await expect(page.locator('.bp-position')).toHaveText('Records')
+  await expect(page.locator('.pp-position')).toHaveText('Records')
   await page.evaluate(p => {
     const stamps = Array.from({ length: 128 }, (_, i) => ({
       issuer: 'example.com',
@@ -180,13 +180,13 @@ test('booklet updates clamp leaves and immediately release private DOM', async (
     window.book.goTo('visas:34')
   }, identity)
   await page.setViewportSize({ width: 390, height: 664 })
-  await expect(page.locator('.bp-position')).toHaveText('Visa 34 of 34')
+  await expect(page.locator('.pp-position')).toHaveText('Visa 34 of 34')
   await page.evaluate(p => window.book.update(p), identity)
-  await expect(page.locator('.bp-position')).toHaveText('Visa 2 of 2')
+  await expect(page.locator('.pp-position')).toHaveText('Visa 2 of 2')
   await page.evaluate(() => window.book.goTo('invalid'))
-  await expect(page.locator('.bp-prev')).toBeDisabled()
+  await expect(page.locator('.pp-prev')).toBeDisabled()
   await page.evaluate(() => window.book.destroy())
-  await expect(page.locator('.bp-reader')).toHaveCount(0)
+  await expect(page.locator('.pp-reader')).toHaveCount(0)
 })
 test('editable restore and unverified facsimile preserve the appropriate identity', async ({ page }) => {
   await page.goto('/?edit=passport')

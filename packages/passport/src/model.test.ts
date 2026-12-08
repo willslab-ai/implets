@@ -141,7 +141,7 @@ describe('public projection', () => {
 })
 it('mints full uniform-alphabet PIDs and keeps the printed collision display-only', () => {
   for (let i = 0; i < 100; i++) expect(mintPid()).toMatch(/^[0-9A-HJKMNP-TV-Z]{10}$/)
-  expect(printedPid(raw.pid)).toBe('BP-7K4M-9P2Q')
+  expect(printedPid(raw.pid)).toBe('IP-7K4M-9P2Q')
   expect(tagOf(raw.pid)).toBe('7K4')
   expect(printedPid('7K4M9P2Q99')).toBe(printedPid(raw.pid))
 })
@@ -153,14 +153,14 @@ it('prints literal 44-column MRZ golden vectors and pending fields', () => {
   ] as const) {
     expect(mrz(project({ ...raw, revision: rev }))).toEqual([
       'P<EXAWILL<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<',
-      'BP7K4M9P2Q8REXA2612074B9912315<<<<<<<<<<<<' + last
+      'IP7K4M9P2Q8REXA2612074I9912315<<<<<<<<<<<<' + last
     ])
   }
   for (const reg of ['X.IO', '42.FM'])
     expect(
       mrz(project({ ...raw, registeredAt: reg, createdAt: Date.parse('2026-12-31T16:00:00-08:00') }))
-    ).toEqual(['P<XXXWILL<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<', 'BP7K4M9P2Q8RXXX2701013B9912315<<<<<<<<<<<<01'])
-  expect(mrz({ ...project(raw), pid: '' })[1]).toBe('BP<<<<<<<<<<EXA<<<<<<<<<<<<<<<<<<<<<<<<<<<<<')
+    ).toEqual(['P<XXXWILL<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<', 'IP7K4M9P2Q8RXXX2701013I9912315<<<<<<<<<<<<01'])
+  expect(mrz({ ...project(raw), pid: '' })[1]).toBe('IP<<<<<<<<<<EXA<<<<<<<<<<<<<<<<<<<<<<<<<<<<<')
 })
 it.each([0, 1, 4, 5, 8, 128])('allocates occupied and blank leaves for %i stamps', n => {
   const stamps = Array.from({ length: n }, (_, i) => ({ ...sample, stampId: 's' + i }))

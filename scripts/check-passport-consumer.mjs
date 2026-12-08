@@ -51,7 +51,7 @@ try {
   )
   writeFileSync(
     join(dir, 'consumer.mjs'),
-    "import * as bp from '@implets/passport'\nimport { readFileSync } from 'node:fs'\nif(typeof bp.mountPassport !== 'function' || !readFileSync(new URL(import.meta.resolve('@implets/passport/passport.css')),'utf8').includes('.bp-reader')) throw Error('Invalid installed entry points')\n"
+    "import * as pp from '@implets/passport'\nimport { readFileSync } from 'node:fs'\nif(typeof pp.mountPassport !== 'function' || !readFileSync(new URL(import.meta.resolve('@implets/passport/passport.css')),'utf8').includes('.pp-reader')) throw Error('Invalid installed entry points')\n"
   )
   execFileSync(process.execPath, ['consumer.mjs'], { cwd: dir, stdio: 'inherit' })
   console.log(

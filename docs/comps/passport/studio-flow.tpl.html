@@ -48,10 +48,10 @@ body{color:var(--foreground,#e5e7eb)}
 .st-foot{display:flex;align-items:center;gap:6px;margin-top:10px;padding-top:9px;border-top:1px solid var(--bd)}
 .chipbtn{font-size:9.5px;font-weight:600;padding:5px 9px;border-radius:999px;border:1px solid var(--bd);color:var(--mut);white-space:nowrap}
 .st-foot .stat{font-family:var(--mono);font-size:9px;color:var(--mut);margin-left:4px;white-space:nowrap}
-.bp-btn{display:inline-flex;align-items:center;gap:8px;padding:6px 13px 6px 7px;border-radius:9px;border:1px solid #3b82f6;background:linear-gradient(180deg,#2563eb,#1d4ed8);color:#fff;font-family:var(--disp);font-size:11.5px;font-weight:700;letter-spacing:.02em;box-shadow:0 6px 18px rgba(37,99,235,.35);white-space:nowrap;position:relative}
-.bp-btn.ghost{background:rgba(37,99,235,.12);box-shadow:none;color:#dbeafe;border-color:rgba(96,165,250,.55)}
-.bp-btn small{font-family:var(--mono);font-size:8.5px;opacity:.8;font-weight:600}
-.bp-btn .flag{position:absolute;top:-8px;right:-6px;font-family:var(--mono);font-size:7.5px;font-weight:700;letter-spacing:.06em;padding:1px 5px;border-radius:999px;background:#f59e0b;color:#111}
+.pp-btn{display:inline-flex;align-items:center;gap:8px;padding:6px 13px 6px 7px;border-radius:9px;border:1px solid #3b82f6;background:linear-gradient(180deg,#2563eb,#1d4ed8);color:#fff;font-family:var(--disp);font-size:11.5px;font-weight:700;letter-spacing:.02em;box-shadow:0 6px 18px rgba(37,99,235,.35);white-space:nowrap;position:relative}
+.pp-btn.ghost{background:rgba(37,99,235,.12);box-shadow:none;color:#dbeafe;border-color:rgba(96,165,250,.55)}
+.pp-btn small{font-family:var(--mono);font-size:8.5px;opacity:.8;font-weight:600}
+.pp-btn .flag{position:absolute;top:-8px;right:-6px;font-family:var(--mono);font-size:7.5px;font-weight:700;letter-spacing:.06em;padding:1px 5px;border-radius:999px;background:#f59e0b;color:#111}
 .co{position:absolute;z-index:3}
 .btn-states{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .bs-card{border:1px solid var(--border,rgba(148,163,184,.22));background:var(--card,rgba(255,255,255,.03));border-radius:10px;padding:12px 10px 10px;display:flex;flex-direction:column;align-items:flex-start;gap:9px}
@@ -71,7 +71,7 @@ body{color:var(--foreground,#e5e7eb)}
 .seg button{appearance:none;border:0;background:transparent;color:#e2e8f0;font-family:var(--mono);font-size:9.5px;font-weight:700;padding:4px 9px;border-radius:6px;cursor:pointer;letter-spacing:.04em}
 .seg button.on{background:#1e3a8a;color:#fff}
 .prev-stage{flex:1;display:flex;align-items:center;justify-content:center;position:relative}
-.prev-stage .bp-bio{box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.prev-stage .pp-bio{box-shadow:0 18px 40px rgba(0,0,0,.45)}
 .prev-note{font-family:var(--mono);font-size:8.5px;color:rgba(241,245,249,.7);text-align:center;letter-spacing:.06em}
 .issued-stamp{position:absolute;right:14px;top:22px;transform:rotate(-12deg);color:#16a34a;animation:thunk .5s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes thunk{0%{opacity:0;transform:rotate(-12deg) scale(2.2)}100%{opacity:.94;transform:rotate(-12deg) scale(1)}}
@@ -157,8 +157,8 @@ code{font-family:var(--mono);font-size:.92em}
 #sheet{margin:auto;padding:0;border:1px solid #44536a;border-radius:14px;background:#0e1420;color:#eef2ff;width:min(880px,96vw);max-height:92dvh}
 #sheet::backdrop{background:#060b13ce}.sh-body{grid-template-columns:minmax(320px,.9fr) minmax(0,1fr);min-height:0}.sh-form{overflow:auto;max-height:72dvh}
 .sh-act{position:sticky;bottom:0;background:#0e1420;margin:0 -14px -12px;padding:10px 14px}.sh-act .btn{min-height:38px}
-.sh-prev summary{display:none}.prev-stage{padding:16px 0}.sh-prev .bp-bio{width:100%}.sh-prev .bp-body{grid-template-columns:94px minmax(0,1fr);gap:8px}.sh-prev .bp-photo .portrait{width:88px}
-.sh-prev .bp-fields{grid-template-columns:minmax(0,1fr)}.sh-prev .bp-photo .seal{width:48px;height:48px}
+.sh-prev summary{display:none}.prev-stage{padding:16px 0}.sh-prev .pp-bio{width:100%}.sh-prev .pp-body{grid-template-columns:94px minmax(0,1fr);gap:8px}.sh-prev .pp-photo .portrait{width:88px}
+.sh-prev .pp-fields{grid-template-columns:minmax(0,1fr)}.sh-prev .pp-photo .seal{width:48px;height:48px}
 .menu{max-width:410px}.menu a,.menu button{background:transparent;color:#dbeafe;text-decoration:underline;cursor:pointer}.sh-top button{margin-left:auto}
 @media(max-width:640px){
  #sheet{position:fixed;inset:var(--visual-top,0px) 0 auto;margin:0;width:100%;max-width:100%;height:min(100dvh,var(--visual-height,100dvh));max-height:none;border-radius:0;overflow:hidden}
@@ -171,13 +171,13 @@ code{font-family:var(--mono);font-size:.92em}
 <div id="studio"></div><div id="menu"></div><div id="feedback" role="status"></div>
 <section><h2 class="hd">One footer button, three states</h2>
 <div class="btn-states">
-  <div class="bs-card"><span class="k">No Passport</span><span class="bp-btn"><i data-icon="obsidian"></i>Create Passport</span><span class="muted">Choose a look and callsign, then Issue Passport.</span></div>
-  <div class="bs-card"><span class="k">Saved look matches</span><span class="bp-btn ghost"><i data-icon="navy-gold"></i>Edit Passport <small>· WILL · 7K4</small></span><span class="muted">The outline button carries the bearer’s own cover.</span></div>
-  <div class="bs-card"><span class="k">Look changed</span><span class="bp-btn"><i data-icon="navy-gold"></i>Edit Passport<span class="flag">LOOK CHANGED</span></span><span class="muted">Review the new look before choosing Update Passport.</span></div>
+  <div class="bs-card"><span class="k">No Passport</span><span class="pp-btn"><i data-icon="obsidian"></i>Create Passport</span><span class="muted">Choose a look and callsign, then Issue Passport.</span></div>
+  <div class="bs-card"><span class="k">Saved look matches</span><span class="pp-btn ghost"><i data-icon="navy-gold"></i>Edit Passport <small>· WILL · 7K4</small></span><span class="muted">The outline button carries the bearer’s own cover.</span></div>
+  <div class="bs-card"><span class="k">Look changed</span><span class="pp-btn"><i data-icon="navy-gold"></i>Edit Passport<span class="flag">LOOK CHANGED</span></span><span class="muted">Review the new look before choosing Update Passport.</span></div>
 </div></section>
 <section><h2 class="hd">Where the Passport lives &amp; how you edit it</h2>
 <div class="lives"><div><span class="bpchip"><i data-icon="navy-gold"></i>Will · 7K4 · R04</span>
-<div class="menu"><div class="menu-h"><i data-icon="navy-gold"></i><div><div class="nm">WILL <span>· 7K4</span></div><div class="meta">BP-7K4M-9P2Q · R04<br>EXAMPLE.COM · 14 STAMPS</div></div></div>
+<div class="menu"><div class="menu-h"><i data-icon="navy-gold"></i><div><div class="nm">WILL <span>· 7K4</span></div><div class="meta">IP-7K4M-9P2Q · R04<br>EXAMPLE.COM · 14 STAMPS</div></div></div>
 <div class="mi warn">Revert Studio to my Passport look</div><div class="mi">Open my booklet</div><div class="mi">Edit Passport</div><div class="mi">Download share card <small>PNG</small></div><div class="mi">Copy public link</div></div>
 <p class="muted">The nav chip opens this owner menu. This example shows a hosted Passport with a changed look.</p></div>
 <div class="places">
@@ -278,7 +278,7 @@ function fixture(state) {
 function footer() {
   const dirty = saved && (differentLook() || normalize(studioName) !== saved.name);
   return (
-    '<button data-open class="bp-btn ' +
+    '<button data-open class="pp-btn ' +
     (saved && !dirty ? 'ghost' : '') +
     '">' +
     miniCover(saved?.theme.cover || 'obsidian', 18) +

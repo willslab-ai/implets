@@ -304,7 +304,7 @@ function createPassportArt(B, prefix) {
       theme: { cover: 'navy-gold', page: 'obsidian', sig: 'doodle' },
     }),
   ];
-  const pidFmt = (pid) => (pid ? `BP-${pid.slice(0, 4)}-${pid.slice(4, 8)}` : 'BP-····-····');
+  const pidFmt = (pid) => (pid ? `IP-${pid.slice(0, 4)}-${pid.slice(4, 8)}` : 'IP-····-····');
   const tagOf = (pid) => (pid ? pid.slice(0, 3) : '···');
   const buildLabel = (c) =>
     `${B.IMPLET_VARIANT_LABELS[c.variant].toUpperCase()} · ${c.finish === 'gloss' ? 'GLOSS' : 'MATTE'}`;
@@ -323,11 +323,11 @@ function createPassportArt(B, prefix) {
       : bot.reg.split('.')[0].toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3).padEnd(3, 'X');
     const name = bot.name.toUpperCase().replace(/[^A-Z0-9]/g, '<');
     const first = ('P<' + code + name).padEnd(44, '<').slice(0, 44);
-    if (!bot.pid) return [first, 'BP' + '<'.repeat(10) + code + '<'.repeat(29)];
+    if (!bot.pid) return [first, 'IP' + '<'.repeat(10) + code + '<'.repeat(29)];
     const date = new Date(bot.createdAt).toISOString().slice(2, 10).replaceAll('-', '');
     const check = (field) =>
       [...field].reduce((sum, c, i) => sum + (c === '<' ? 0 : parseInt(c, 36)) * [7, 3, 1][i % 3], 0) % 10;
-    const line = 'BP' + bot.pid + code + date + check(date) + 'B991231' + check('991231');
+    const line = 'IP' + bot.pid + code + date + check(date) + 'I991231' + check('991231');
     return [
       first,
       line.padEnd(42, '<') + String(Math.min(99, bot.rev || 1)).padStart(2, '0'),
@@ -340,25 +340,25 @@ function createPassportArt(B, prefix) {
   /* ---------- UI-size booklet pieces ---------- */
   function coverHtml(cover, opts = {}) {
     const { w = 200, h = 300, crestW = 84 } = opts;
-    return `<div class="bp-cover cv-${cover}" style="width:${w}px;min-height:${h}px"><div><div class="org">IMPLETS</div><div class="reg">UNIVERSAL REGISTRY</div></div>${crest(cover, crestW)}<div><div class="title foil">PASSPORT</div><div class="sub">OFFICIAL IMPLET PASSPORT</div></div><div class="foot">${chip(28)}<span class="ser">OPEN STANDARD · S01</span></div></div>`;
+    return `<div class="pp-cover cv-${cover}" style="width:${w}px;min-height:${h}px"><div><div class="org">IMPLETS</div><div class="reg">UNIVERSAL REGISTRY</div></div>${crest(cover, crestW)}<div><div class="title foil">PASSPORT</div><div class="sub">OFFICIAL IMPLET PASSPORT</div></div><div class="foot">${chip(28)}<span class="ser">OPEN STANDARD · S01</span></div></div>`;
   }
   function bioHtml(bot, st, opts = {}) {
     const [m1, m2] = mrz(bot);
     const pend = !bot.pid;
-    return `<div class="bp-bio paper ip-${st.page}">
-  <div class="bp-hdr"><div><span class="bp-badge">PASSPORT // BIO DATA</span><span class="bp-pill">TYPE B</span></div><span class="bp-no${pend ? ' pending' : ''}">${pidFmt(bot.pid)}</span></div>
-  <div class="bp-body">
-    <div class="bp-photo"><div class="ghost">${botSvg(bot.cfg, 28, false, true)}</div><div class="portrait" ${opts.live ? 'data-live' : ''}>${botSvg(bot.cfg, 116, !!opts.live)}</div><div class="seal">${seal(48)}</div></div>
-    <div class="bp-fields">
-      <div class="span"><div class="bp-lbl">Callsign / Bearer</div><div class="bp-val-lg"><span>${esc((bot.name || '').toUpperCase() || '—')}</span><span class="bp-tag">· ${tagOf(bot.pid)}</span></div></div>
-      <div><div class="bp-lbl">Build / Shell</div><div class="bp-val">${buildLabel(bot.cfg)}</div></div>
-      <div><div class="bp-lbl">Equipped Gear</div><div class="bp-val">${gearLabel(bot.cfg)}</div></div>
-      <div><div class="bp-lbl">Registered At <span class="bp-lock">🔒</span></div><div class="bp-val bp-reg"><i></i>${esc(bot.reg)}</div></div>
-      <div><div class="bp-lbl">Issued · Rev</div><div class="bp-val">${pend ? 'ON ISSUE · R01' : `${bot.issued} · ${revStr(bot.rev)}`}</div></div>
-      <div class="span"><div class="bp-lbl">Bearer Signature</div><div class="bp-sigrow">${sigHtml(st.sig, bot.name, 0.92)}<span class="bp-pill">${bot.total} STAMPS</span></div></div>
+    return `<div class="pp-bio paper ip-${st.page}">
+  <div class="pp-hdr"><div><span class="pp-badge">PASSPORT // BIO DATA</span><span class="pp-pill">TYPE I</span></div><span class="pp-no${pend ? ' pending' : ''}">${pidFmt(bot.pid)}</span></div>
+  <div class="pp-body">
+    <div class="pp-photo"><div class="ghost">${botSvg(bot.cfg, 28, false, true)}</div><div class="portrait" ${opts.live ? 'data-live' : ''}>${botSvg(bot.cfg, 116, !!opts.live)}</div><div class="seal">${seal(48)}</div></div>
+    <div class="pp-fields">
+      <div class="span"><div class="pp-lbl">Callsign / Bearer</div><div class="pp-val-lg"><span>${esc((bot.name || '').toUpperCase() || '—')}</span><span class="pp-tag">· ${tagOf(bot.pid)}</span></div></div>
+      <div><div class="pp-lbl">Build / Shell</div><div class="pp-val">${buildLabel(bot.cfg)}</div></div>
+      <div><div class="pp-lbl">Equipped Gear</div><div class="pp-val">${gearLabel(bot.cfg)}</div></div>
+      <div><div class="pp-lbl">Registered At <span class="pp-lock">🔒</span></div><div class="pp-val pp-reg"><i></i>${esc(bot.reg)}</div></div>
+      <div><div class="pp-lbl">Issued · Rev</div><div class="pp-val">${pend ? 'ON ISSUE · R01' : `${bot.issued} · ${revStr(bot.rev)}`}</div></div>
+      <div class="span"><div class="pp-lbl">Bearer Signature</div><div class="pp-sigrow">${sigHtml(st.sig, bot.name, 0.92)}<span class="pp-pill">${bot.total} STAMPS</span></div></div>
     </div>
   </div>
-  <div class="bp-mrz"><div>${esc(m1)}</div><div>${esc(m2)}</div></div>
+  <div class="pp-mrz"><div>${esc(m1)}</div><div>${esc(m2)}</div></div>
 </div>`;
   }
 
@@ -503,7 +503,7 @@ function createPassportArt(B, prefix) {
     return `<div class="sc sc-cov cv-${st.cover} ip-${st.page}"><div class="sc-tex"></div>
   <div class="scc-top">${crest(st.cover, 92)}<div><div class="org">IMPLETS</div><div class="org2">UNIVERSAL REGISTRY</div></div><div class="t foil">PASSPORT</div></div>
   <div class="scc-card paper-lg">
-    <div class="scc-hdr"><span>BIO DATA · TYPE B</span><span class="no">${pidFmt(bot.pid)}</span></div>
+    <div class="scc-hdr"><span>BIO DATA · TYPE I</span><span class="no">${pidFmt(bot.pid)}</span></div>
     <div class="scc-body">
       <div class="scc-photo">${botSvg(bot.cfg, 280)}<div class="seal">${seal(120)}</div></div>
       <div style="display:flex;flex-direction:column;gap:20px;min-width:0">

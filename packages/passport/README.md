@@ -2,7 +2,7 @@
 
 Give an Implet a passport with a fixed-format booklet, issuer stamps and a downloadable 1080 × 1350 Character Poster. Built by Will Cunningham / WillsLab through agentic collaboration.
 
-Install `@implets/passport` alongside its peer `@implets/core` (0.3.0 or later, below 1.0). The package exports ESM, TypeScript declarations, scoped CSS and six Latin WOFF2 families with their SIL Open Font Licenses. Consumers can supply their own fonts. Importing the JS works outside a browser.
+Install `@implets/passport` alongside its peer `@implets/core` (0.4.0 or later, below 1.0). The package exports ESM, TypeScript declarations, scoped CSS and six Latin WOFF2 families with their SIL Open Font Licenses. Consumers can supply their own fonts. Importing the JS works outside a browser.
 
 ```ts
 import { mountPassport, toPublicPassport } from '@implets/passport'

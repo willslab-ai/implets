@@ -15,7 +15,7 @@ button:disabled{opacity:.45;cursor:default}button[aria-current="page"]{backgroun
 #stage{position:relative;overflow-x:clip;margin-bottom:-24px;touch-action:pan-y pinch-zoom}#spread{position:absolute;top:0;left:50%;display:flex;height:var(--ph);transform-origin:top center;transition:transform .55s ease}
 .blank{flex:none;width:var(--pw);height:var(--ph)}
 /* Page turn: a leaf hinged on the spine, front = page being turned, back = page it reveals. */
-.turn{position:absolute;inset:0;perspective:2600px;pointer-events:none;z-index:2}.turn>*{position:absolute;top:0}.turn .bp-cover{width:var(--pw)!important;height:var(--ph)}
+.turn{position:absolute;inset:0;perspective:2600px;pointer-events:none;z-index:2}.turn>*{position:absolute;top:0}.turn .pp-cover{width:var(--pw)!important;height:var(--ph)}
 .flip{width:var(--pw);height:var(--ph);transform-style:preserve-3d}.flip>*{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}.flip>.back{transform:rotateY(180deg)}
 .leaf{flex:none;width:var(--pw);height:var(--ph);overflow:hidden;position:relative;display:flex;flex-direction:column;gap:16px;padding:22px 24px;border-radius:4px 12px 12px 4px;box-shadow:1px 7px 14px #16223455}
 .leaf:first-child:has(+.leaf){border-radius:12px 3px 3px 12px;box-shadow:inset -6px 0 9px #131d3015,0 7px 14px #16223455}
@@ -25,11 +25,11 @@ button:disabled{opacity:.45;cursor:default}button[aria-current="page"]{backgroun
 .imprint{display:flex;align-items:center;gap:12px;color:var(--ip-accent);font:700 11px var(--mono)}
 .styles{display:flex;align-items:end;gap:5px;flex-wrap:wrap;padding:10px;border-radius:8px;background:#556174;color:white}
 .styles select{max-width:115px;font-size:10px}.actions{gap:8px}.actions a{font-size:11px}.actions button{font-size:11px}
-.data .bp-bio{flex:1;background:none;border:none;padding:0;box-shadow:none;overflow:visible}.data .bp-body{grid-template-columns:minmax(92px,36%) 1fr;align-items:start;margin:25px 0}.data .bp-fields{grid-template-columns:minmax(0,1fr);gap:8px}.data .bp-mrz{margin:auto 0 0;padding:8px 0;text-align:center}.data .bp-sigrow .bp-pill{display:none}
-.data .bp-photo .seal{width:48px;height:48px}.data .bp-photo{height:170px}.data .bp-photo .portrait{width:126px;height:126px;max-width:100%}
+.data .pp-bio{flex:1;background:none;border:none;padding:0;box-shadow:none;overflow:visible}.data .pp-body{grid-template-columns:minmax(92px,36%) 1fr;align-items:start;margin:25px 0}.data .pp-fields{grid-template-columns:minmax(0,1fr);gap:8px}.data .pp-mrz{margin:auto 0 0;padding:8px 0;text-align:center}.data .pp-sigrow .pp-pill{display:none}
+.data .pp-photo .seal{width:48px;height:48px}.data .pp-photo{height:170px}.data .pp-photo .portrait{width:126px;height:126px;max-width:100%}
 .visas{display:grid;grid-template-columns:1fr 1fr;align-content:start;justify-items:center;gap:20px 4px}.stamp svg{display:block;max-width:100%;height:auto}.stamp{max-width:93%}
 .entries{margin:0}.entries dt{font:600 10px var(--mono);letter-spacing:.08em;color:var(--ip-accent);margin:15px 0 4px}.entries dd{margin:0;padding-bottom:9px;border-bottom:1px solid var(--ip-border)}
-#spread>.bp-cover{flex:none;width:var(--pw)!important;height:var(--ph)}.bp-cover .title{font-size:32px}.bp-cover .org{font-size:13px}.bp-cover .reg,.bp-cover .sub,.bp-cover .ser{font-size:9px}
+#spread>.pp-cover{flex:none;width:var(--pw)!important;height:var(--ph)}.pp-cover .title{font-size:32px}.pp-cover .org{font-size:13px}.pp-cover .reg,.pp-cover .sub,.pp-cover .ser{font-size:9px}
 #demo>summary{font:600 11px var(--mono);color:#afc0d7;cursor:pointer;padding-top:8px}nav{justify-content:center}#jump{display:flex;flex-wrap:wrap;gap:4px}#position{font:600 11px var(--mono);color:#afc0d7;text-align:center;margin-top:10px}
 dialog{background:#172031;color:white;border:1px solid #506076;border-radius:12px;width:min(410px,94vw)}dialog::backdrop{background:#070e17bb}dialog button{margin-top:12px}
 @media(max-width:640px){.wrap{padding:10px}.tools{gap:6px}.tools select{max-width:115px;font-size:11px}.desk{padding:10px}nav button{font-size:11px;padding:7px}}
@@ -241,8 +241,8 @@ function render() {
   function leaf(id) {
     if (id === 'cover')
       return coverHtml(s.cover, { w: 400, h: 568, crestW: 190 }).replace(
-        '<div class="bp-cover',
-        '<div id="cover" class="bp-cover',
+        '<div class="pp-cover',
+        '<div id="cover" class="pp-cover',
       );
     const editQuery = new URLSearchParams({ edit: 'passport' });
     if (bot.reg === 'SELF-ISSUED') editQuery.set('sample', JSON.stringify(publicSnapshot(bot)));

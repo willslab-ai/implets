@@ -82,7 +82,7 @@ export function usePassport(
   }
   function open(trigger?: HTMLElement) {
     if (!enabled || busy.current) return
-    opener.current = trigger ?? document.querySelector('.bp-btn')
+    opener.current = trigger ?? document.querySelector('.pp-btn')
     setMenu(false)
     setFacsimile(null)
     setRecoveryBackup(null)
@@ -319,11 +319,11 @@ export function usePassport(
     if (state.state === 'ready' && state.saved) backup(state.saved.passport)
     else setMsg('No readable standalone backup available')
   }
-  const wrap = (child: React.ReactNode) => <div className="passport bp-studio">{child}</div>
+  const wrap = (child: React.ReactNode) => <div className="passport pp-studio">{child}</div>
   return {
     nav: enabled
       ? wrap(
-          <div className="bp-anchor">
+          <div className="pp-anchor">
             <button
               type="button"
               aria-expanded={menu}
@@ -374,7 +374,7 @@ export function usePassport(
       : null,
     footer: enabled ? (
       wrap(
-        <button className={'bp-btn' + (saved ? ' ghost' : '')} onClick={e => open(e.currentTarget)}>
+        <button className={'pp-btn' + (saved ? ' ghost' : '')} onClick={e => open(e.currentTarget)}>
           <Mini cover={cover} width={18} />
           {saved ? 'Edit Passport' : 'Create Passport'}
           {saved && (
@@ -425,7 +425,7 @@ export function usePassport(
                   </button>
                 </div>
                 {msg && (
-                  <p role="status" className="bp-message">
+                  <p role="status" className="pp-message">
                     {msg}
                   </p>
                 )}

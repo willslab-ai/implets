@@ -208,7 +208,7 @@
 }
 
 /* ===== booklet cover (UI size) ===== */
-.passport .bp-cover {
+.passport .pp-cover {
   position: relative;
   border-radius: 5px 14px 14px 5px;
   padding: 18px 14px 16px 22px;
@@ -226,7 +226,7 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.14);
   user-select: none;
 }
-.passport .bp-cover::before {
+.passport .pp-cover::before {
   content: '';
   position: absolute;
   inset: 0 auto 0 0;
@@ -239,7 +239,7 @@
     transparent
   );
 }
-.passport .bp-cover::after {
+.passport .pp-cover::after {
   content: '';
   position: absolute;
   inset: 8px 8px 8px 14px;
@@ -247,52 +247,52 @@
   border: 1px solid var(--cv-line);
   pointer-events: none;
 }
-.passport .bp-cover .org {
+.passport .pp-cover .org {
   font-family: var(--disp);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.26em;
   text-indent: 0.26em;
 }
-.passport .bp-cover .reg {
+.passport .pp-cover .reg {
   font-family: var(--mono);
   font-size: 7px;
   letter-spacing: 0.18em;
   opacity: 0.72;
   margin-top: 3px;
 }
-.passport .bp-cover .title {
+.passport .pp-cover .title {
   font-family: var(--disp);
   font-size: 23px;
   font-weight: 700;
   letter-spacing: 0.2em;
   text-indent: 0.2em;
 }
-.passport .bp-cover .sub {
+.passport .pp-cover .sub {
   font-family: var(--mono);
   font-size: 7px;
   letter-spacing: 0.16em;
   opacity: 0.8;
   margin-top: 3px;
 }
-.passport .bp-cover .ser {
+.passport .pp-cover .ser {
   font-family: var(--mono);
   font-size: 7px;
   letter-spacing: 0.16em;
   opacity: 0.65;
 }
-.passport .bp-cover .foot {
+.passport .pp-cover .foot {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 5px;
 }
-.passport .bp-cover > * {
+.passport .pp-cover > * {
   z-index: 1;
 }
 
 /* ===== bio data page (UI size) ===== */
-.passport .bp-bio {
+.passport .pp-bio {
   position: relative;
   border-radius: 12px;
   padding: 14px 16px 0;
@@ -302,7 +302,7 @@
   container-type: inline-size;
   box-shadow: 0 14px 30px rgba(0, 0, 0, 0.3);
 }
-.passport .bp-hdr {
+.passport .pp-hdr {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -310,18 +310,18 @@
   border-bottom: 1.5px solid var(--ip-rule);
   gap: 8px;
 }
-.passport .bp-hdr > div {
+.passport .pp-hdr > div {
   display: flex;
   align-items: center;
   gap: 7px;
 }
-.passport .bp-badge {
+.passport .pp-badge {
   font-family: var(--disp);
   font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.12em;
 }
-.passport .bp-pill {
+.passport .pp-pill {
   font-family: var(--mono);
   font-size: 8px;
   font-weight: 700;
@@ -333,7 +333,7 @@
   color: var(--ip-pill-fg);
   white-space: nowrap;
 }
-.passport .bp-no {
+.passport .pp-no {
   font-family: var(--mono);
   font-size: 10px;
   font-weight: 700;
@@ -341,17 +341,17 @@
   color: var(--ip-accent);
   white-space: nowrap;
 }
-.passport .bp-no.pending {
+.passport .pp-no.pending {
   opacity: 0.55;
 }
-.passport .bp-body {
+.passport .pp-body {
   display: grid;
   grid-template-columns: 128px 1fr;
   gap: 14px;
   align-items: center;
   margin: 11px 0 9px;
 }
-.passport .bp-photo {
+.passport .pp-photo {
   position: relative;
   height: 150px;
   border-radius: 7px;
@@ -361,16 +361,16 @@
   background: var(--ip-photo);
   border: 1.5px solid var(--ip-photo-border);
 }
-.passport .bp-photo .portrait {
+.passport .pp-photo .portrait {
   width: 116px;
   height: 116px;
 }
-.passport .bp-photo svg {
+.passport .pp-photo svg {
   display: block;
   width: 100%;
   height: 100%;
 }
-.passport .bp-photo .ghost {
+.passport .pp-photo .ghost {
   position: absolute;
   top: 5px;
   right: 5px;
@@ -378,23 +378,23 @@
   height: 28px;
   opacity: 0.26;
 }
-.passport .bp-photo .seal {
+.passport .pp-photo .seal {
   position: absolute;
   right: -9px;
   bottom: -9px;
   opacity: 0.92;
   pointer-events: none;
 }
-.passport .bp-fields {
+.passport .pp-fields {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 7px 10px;
   min-width: 0;
 }
-.passport .bp-fields .span {
+.passport .pp-fields .span {
   grid-column: 1/-1;
 }
-.passport .bp-lbl {
+.passport .pp-lbl {
   font-family: var(--mono);
   font-size: 7px;
   font-weight: 600;
@@ -403,7 +403,7 @@
   color: var(--ip-muted);
   margin-bottom: 2px;
 }
-.passport .bp-val {
+.passport .pp-val {
   font-family: var(--mono);
   font-size: 10px;
   font-weight: 700;
@@ -412,7 +412,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.passport .bp-val-lg {
+.passport .pp-val-lg {
   font-family: var(--disp);
   font-size: 17px;
   font-weight: 700;
@@ -422,36 +422,36 @@
   white-space: nowrap;
   overflow: hidden;
 }
-.passport .bp-tag {
+.passport .pp-tag {
   font-family: var(--mono);
   font-size: 11px;
   font-weight: 700;
   color: var(--ip-accent);
 }
-.passport .bp-reg {
+.passport .pp-reg {
   display: inline-flex;
   align-items: center;
   gap: 5px;
 }
-.passport .bp-reg i {
+.passport .pp-reg i {
   width: 6px;
   height: 6px;
   border-radius: 50%;
   background: var(--ip-accent);
   display: inline-block;
 }
-.passport .bp-lock {
+.passport .pp-lock {
   font-size: 8px;
   opacity: 0.6;
 }
-.passport .bp-sigrow {
+.passport .pp-sigrow {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   min-height: 30px;
 }
-.passport .bp-mrz {
+.passport .pp-mrz {
   font-family: var(--mono);
   font-size: min(9px, calc((100cqw + 32px - 34px) / 44 / 0.69));
   line-height: 1.5;
@@ -465,36 +465,36 @@
   border-top: 1px solid var(--ip-border);
 }
 
-.bp-reader {
+.pp-reader {
   background: #111722;
 }
 /* Every leaf, cover included, is one fixed passport page (TD3 booklet, 88 x 125 mm portrait). Spreads show two pages side by side; the whole book scales as one. */
-.bp-reader {
+.pp-reader {
   --pw: 400px;
   --ph: 568px;
 }
-.bp-reader nav,
-.bp-reader .actions,
-.bp-reader .head,
-.bp-reader .folio {
+.pp-reader nav,
+.pp-reader .actions,
+.pp-reader .head,
+.pp-reader .folio {
   display: flex;
   align-items: center;
   gap: 0.65rem;
   flex-wrap: wrap;
 }
-.bp-reader h2,
-.bp-reader h3,
-.bp-reader p {
+.pp-reader h2,
+.pp-reader h3,
+.pp-reader p {
   margin: 0;
 }
-.bp-reader .styles label {
+.pp-reader .styles label {
   display: grid;
   gap: 4px;
   font: 600 10px var(--mono);
 }
-.bp-reader button,
-.bp-reader select,
-.bp-reader .actions a {
+.pp-reader button,
+.pp-reader select,
+.pp-reader .actions a {
   background: #202c3c;
   color: #ecf2fa;
   border: 1px solid #46566b;
@@ -503,28 +503,28 @@
   font: 600 12px var(--body);
   cursor: pointer;
 }
-.bp-reader button:disabled {
+.pp-reader button:disabled {
   opacity: 0.45;
   cursor: default;
 }
-.bp-reader button[aria-current='page'] {
+.pp-reader button[aria-current='page'] {
   background: #dbeafe;
   color: #172841;
 }
-.bp-reader .desk {
+.pp-reader .desk {
   background: radial-gradient(ellipse at 50% 28%, #66738c, #4a556b 52%, #384256);
   border: 1px solid #788597;
   border-radius: 14px;
   padding: clamp(12px, 3vw, 38px);
   margin: 12px 0;
 }
-.bp-reader .bp-stage {
+.pp-reader .pp-stage {
   position: relative;
   overflow-x: clip;
   margin-bottom: -24px;
   touch-action: pan-y pinch-zoom;
 }
-.bp-reader .bp-spread {
+.pp-reader .pp-spread {
   position: absolute;
   top: 0;
   left: 50%;
@@ -533,42 +533,42 @@
   transform-origin: top center;
   transition: transform 0.55s ease;
 }
-.bp-reader .blank {
+.pp-reader .blank {
   flex: none;
   width: var(--pw);
   height: var(--ph);
 }
 /* Page turn: a leaf hinged on the spine, front = page being turned, back = page it reveals. */
-.bp-reader .turn {
+.pp-reader .turn {
   position: absolute;
   inset: 0;
   perspective: 2600px;
   pointer-events: none;
   z-index: 2;
 }
-.bp-reader .turn > * {
+.pp-reader .turn > * {
   position: absolute;
   top: 0;
 }
-.bp-reader .turn .bp-cover {
+.pp-reader .turn .pp-cover {
   width: var(--pw) !important;
   height: var(--ph);
 }
-.bp-reader .flip {
+.pp-reader .flip {
   width: var(--pw);
   height: var(--ph);
   transform-style: preserve-3d;
 }
-.bp-reader .flip > * {
+.pp-reader .flip > * {
   position: absolute;
   inset: 0;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
-.bp-reader .flip > .back {
+.pp-reader .flip > .back {
   transform: rotateY(180deg);
 }
-.bp-reader .leaf {
+.pp-reader .leaf {
   flex: none;
   width: var(--pw);
   height: var(--ph);
@@ -581,45 +581,45 @@
   border-radius: 4px 12px 12px 4px;
   box-shadow: 1px 7px 14px #16223455;
 }
-.bp-reader .leaf:first-child:has(+ .leaf) {
+.pp-reader .leaf:first-child:has(+ .leaf) {
   border-radius: 12px 3px 3px 12px;
   box-shadow:
     inset -6px 0 9px #131d3015,
     0 7px 14px #16223455;
 }
-.bp-reader .head,
-.bp-reader .folio {
+.pp-reader .head,
+.pp-reader .folio {
   justify-content: space-between;
   color: var(--ip-muted);
   font: 600 9px var(--mono);
   letter-spacing: 0.12em;
 }
-.bp-reader .head {
+.pp-reader .head {
   padding-bottom: 9px;
   border-bottom: 1px solid var(--ip-rule);
 }
-.bp-reader .folio {
+.pp-reader .folio {
   margin-top: auto;
   padding-top: 9px;
   border-top: 1px solid var(--ip-border);
 }
-.bp-reader .leaf h2 {
+.pp-reader .leaf h2 {
   font: 600 30px var(--disp);
   letter-spacing: -0.055em;
   line-height: 1.05;
 }
-.bp-reader .proclamation {
+.pp-reader .proclamation {
   max-width: 34ch;
   font: 500 15px/1.6 var(--body);
 }
-.bp-reader .imprint {
+.pp-reader .imprint {
   display: flex;
   align-items: center;
   gap: 12px;
   color: var(--ip-accent);
   font: 700 11px var(--mono);
 }
-.bp-reader .styles {
+.pp-reader .styles {
   display: flex;
   align-items: end;
   gap: 5px;
@@ -629,20 +629,20 @@
   background: #556174;
   color: white;
 }
-.bp-reader .styles select {
+.pp-reader .styles select {
   max-width: 115px;
   font-size: 10px;
 }
-.bp-reader .actions {
+.pp-reader .actions {
   gap: 8px;
 }
-.bp-reader .actions a {
+.pp-reader .actions a {
   font-size: 11px;
 }
-.bp-reader .actions button {
+.pp-reader .actions button {
   font-size: 11px;
 }
-.bp-reader .data .bp-bio {
+.pp-reader .data .pp-bio {
   flex: 1;
   background: none;
   border: none;
@@ -650,115 +650,115 @@
   box-shadow: none;
   overflow: visible;
 }
-.bp-reader .data .bp-body {
+.pp-reader .data .pp-body {
   grid-template-columns: minmax(92px, 36%) 1fr;
   align-items: start;
   margin: 25px 0;
 }
-.bp-reader .data .bp-fields {
+.pp-reader .data .pp-fields {
   grid-template-columns: minmax(0, 1fr);
   gap: 8px;
 }
-.bp-reader .data .bp-mrz {
+.pp-reader .data .pp-mrz {
   margin: auto 0 0;
   padding: 8px 0;
   text-align: center;
 }
-.bp-reader .data .bp-sigrow .bp-pill {
+.pp-reader .data .pp-sigrow .pp-pill {
   display: none;
 }
-.bp-reader .data .bp-photo .seal {
+.pp-reader .data .pp-photo .seal {
   width: 48px;
   height: 48px;
 }
-.bp-reader .data .bp-photo {
+.pp-reader .data .pp-photo {
   height: 170px;
 }
-.bp-reader .data .bp-photo .portrait {
+.pp-reader .data .pp-photo .portrait {
   width: 126px;
   height: 126px;
   max-width: 100%;
 }
-.bp-reader .visas {
+.pp-reader .visas {
   display: grid;
   grid-template-columns: 1fr 1fr;
   align-content: start;
   justify-items: center;
   gap: 20px 4px;
 }
-.bp-reader .stamp svg {
+.pp-reader .stamp svg {
   display: block;
   max-width: 100%;
   height: auto;
 }
-.bp-reader .stamp {
+.pp-reader .stamp {
   max-width: 93%;
 }
-.bp-reader .entries {
+.pp-reader .entries {
   margin: 0;
 }
-.bp-reader .entries dt {
+.pp-reader .entries dt {
   font: 600 10px var(--mono);
   letter-spacing: 0.08em;
   color: var(--ip-accent);
   margin: 15px 0 4px;
 }
-.bp-reader .entries dd {
+.pp-reader .entries dd {
   margin: 0;
   padding-bottom: 9px;
   border-bottom: 1px solid var(--ip-border);
 }
-.bp-reader .bp-spread > .bp-cover {
+.pp-reader .pp-spread > .pp-cover {
   flex: none;
   width: var(--pw) !important;
   height: var(--ph);
 }
-.bp-reader .bp-cover .title {
+.pp-reader .pp-cover .title {
   font-size: 32px;
 }
-.bp-reader .bp-cover .org {
+.pp-reader .pp-cover .org {
   font-size: 13px;
 }
-.bp-reader .bp-cover .reg,
-.bp-reader .bp-cover .sub,
-.bp-reader .bp-cover .ser {
+.pp-reader .pp-cover .reg,
+.pp-reader .pp-cover .sub,
+.pp-reader .pp-cover .ser {
   font-size: 9px;
 }
-.bp-reader nav {
+.pp-reader nav {
   justify-content: center;
 }
-.bp-reader .bp-jump {
+.pp-reader .pp-jump {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
 }
-.bp-reader .bp-position {
+.pp-reader .pp-position {
   font: 600 11px var(--mono);
   color: #afc0d7;
   text-align: center;
   margin-top: 10px;
 }
 @media (max-width: 640px) {
-  .bp-reader .desk {
+  .pp-reader .desk {
     padding: 10px;
   }
-  .bp-reader nav button {
+  .pp-reader nav button {
     font-size: 11px;
     padding: 7px;
   }
 }
 /* Phone on its side: two-page spread sized to the screen height, arrows at the edges. */
 @media (orientation: landscape) and (max-height: 500px) {
-  .bp-reader .bp-jump,
-  .bp-reader .bp-position {
+  .pp-reader .pp-jump,
+  .pp-reader .pp-position {
     display: none;
   }
-  .bp-reader .desk {
+  .pp-reader .desk {
     padding: 4px 52px;
     margin: 4px 0;
   }
-  .bp-reader .bp-prev,
-  .bp-reader .bp-next {
+  .pp-reader .pp-prev,
+  .pp-reader .pp-next {
     position: fixed;
     top: 50%;
     transform: translateY(-50%);
@@ -769,23 +769,23 @@
     border-radius: 50%;
     font-size: 0;
   }
-  .bp-reader .bp-prev {
+  .pp-reader .pp-prev {
     left: 8px;
   }
-  .bp-reader .bp-next {
+  .pp-reader .pp-next {
     right: 8px;
   }
-  .bp-reader .bp-prev::before {
+  .pp-reader .pp-prev::before {
     content: '\2039';
     font-size: 26px;
   }
-  .bp-reader .bp-next::before {
+  .pp-reader .pp-next::before {
     content: '\203A';
     font-size: 26px;
   }
 }
 
-.bp-reader .entries {
+.pp-reader .entries {
   display: grid;
   grid-auto-flow: row;
   grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
@@ -793,67 +793,67 @@
   font: 500 clamp(8px, calc(17px - var(--rows) * 0.4px), 14px)/1.15 var(--body);
   overflow-wrap: anywhere;
 }
-.bp-reader .entries dt,
-.bp-reader .entries dd {
+.pp-reader .entries dt,
+.pp-reader .entries dd {
   font-size: inherit;
   margin: 0;
   padding: 1px 0;
 }
-.bp-reader .bp-stage {
+.pp-reader .pp-stage {
   margin-bottom: 0;
 }
-.passport .bp-mrz {
+.passport .pp-mrz {
   white-space: nowrap;
 }
-.bp-reader .bp-val {
+.pp-reader .pp-val {
   overflow-wrap: anywhere;
 }
-.bp-reader .bp-val-lg {
+.pp-reader .pp-val-lg {
   flex-wrap: wrap;
 }
-.bp-reader .data .bp-mrz {
+.pp-reader .data .pp-mrz {
   width: 100%;
   container-type: inline-size;
 }
-.bp-reader .data .bp-mrz div {
+.pp-reader .data .pp-mrz div {
   font-size: min(12px, 3.3cqw);
   letter-spacing: 0.04em;
 }
-.bp-reader .bp-cover {
+.pp-reader .pp-cover {
   cursor: default;
 }
 @media (prefers-reduced-motion: reduce) {
-  .bp-reader .bp-spread {
+  .pp-reader .pp-spread {
     transition: none;
   }
 }
-.bp-reader .data .bp-val {
+.pp-reader .data .pp-val {
   white-space: normal;
   overflow: visible;
   overflow-wrap: anywhere;
 }
-.bp-reader .bp-spread .bp-cover {
+.pp-reader .pp-spread .pp-cover {
   width: 400px;
   height: 568px;
 }
-.bp-reader .data .bp-sigrow {
+.pp-reader .data .pp-sigrow {
   max-width: 100%;
 }
-.bp-reader .bp-jump button:focus-visible,
-.bp-reader button:focus-visible {
+.pp-reader .pp-jump button:focus-visible,
+.pp-reader button:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
 @media (orientation: landscape) and (max-height: 500px) {
-  .bp-reader .bp-jump {
+  .pp-reader .pp-jump {
     display: flex;
     justify-content: center;
   }
-  .bp-reader .bp-jump button {
+  .pp-reader .pp-jump button {
     padding: 3px 6px;
     font-size: 10px;
   }
-  .bp-reader .desk {
+  .pp-reader .desk {
     margin: 0;
   }
 }

@@ -11,7 +11,7 @@ test('off build consumes only edit and never reads local identity', async ({ pag
   await page.goto('/off/?edit=passport&keep=1#builder')
   await expect(page.locator('.bs-name-input')).toBeVisible()
   await expect(page).toHaveURL(/\/off\/\?keep=1#builder$/)
-  await expect(page.locator('.bp-btn,.bpchip,dialog')).toHaveCount(0)
+  await expect(page.locator('.pp-btn,.bpchip,dialog')).toHaveCount(0)
   expect(await page.evaluate(() => window.notices)).toEqual([])
 })
 test('valid preload overrides off, a malformed preload fails closed', async ({ page, context }) => {
@@ -45,10 +45,10 @@ test('valid preload overrides off, a malformed preload fails closed', async ({ p
   await expect(page.getByRole('dialog')).toHaveAccessibleName('Edit Passport')
   await expect(page.getByRole('dialog').getByRole('textbox')).toHaveValue('Will')
   await page.keyboard.press('Escape')
-  await expect(page.locator('.bp-btn')).toContainText('LOOK CHANGED')
+  await expect(page.locator('.pp-btn')).toContainText('LOOK CHANGED')
   await page.goto('https://studio.example.com/off/?bad=1&edit=passport')
   await expect(page.getByRole('alert')).toContainText('host integration error')
-  await expect(page.locator('.bp-btn,.bpchip,dialog')).toHaveCount(0)
+  await expect(page.locator('.pp-btn,.bpchip,dialog')).toHaveCount(0)
 })
 test('Studio DNA events represent explicit edits and never write on navigation or randomize', async ({
   page

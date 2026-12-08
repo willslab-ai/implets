@@ -240,7 +240,7 @@ export function mintPid() {
   return Array.from(crypto.getRandomValues(new Uint8Array(10)), b => alphabet[b & 31]).join('')
 }
 export const printedPid = (pid: string) =>
-  pid ? 'BP-' + pid.slice(0, 4) + '-' + pid.slice(4, 8) : 'BP-····-····'
+  pid ? 'IP-' + pid.slice(0, 4) + '-' + pid.slice(4, 8) : 'IP-····-····'
 export const tagOf = (pid: string) => pid.slice(0, 3) || '···'
 export const revisionLabel = (r: number) => 'R' + String(r).padStart(2, '0')
 export const utcDate = (ms: number) =>
@@ -262,18 +262,18 @@ export function mrz(
   )
     .padEnd(44, '<')
     .slice(0, 44)
-  if (!p.pid) return [first, 'BP' + '<'.repeat(10) + code + '<'.repeat(29)]
+  if (!p.pid) return [first, 'IP' + '<'.repeat(10) + code + '<'.repeat(29)]
   const date = new Date(p.createdAt).toISOString().slice(2, 10).replaceAll('-', '')
   const digit = (s: string) =>
     Array.from(s).reduce((sum, c, i) => sum + (c === '<' ? 0 : parseInt(c, 36)) * [7, 3, 1][i % 3], 0) % 10
   return [
     first,
-    'BP' +
+    'IP' +
       p.pid +
       code +
       date +
       digit(date) +
-      'B991231' +
+      'I991231' +
       digit('991231') +
       '<'.repeat(12) +
       String(Math.min(99, p.revision)).padStart(2, '0')

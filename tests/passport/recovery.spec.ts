@@ -36,7 +36,7 @@ test('dirty sheet keeps the submitted draft and explicitly rebases selected fiel
     }
   })
   await dialog.getByText('Back to Studio').click()
-  await page.locator('.bp-btn').click()
+  await page.locator('.pp-btn').click()
   await dialog.getByRole('textbox').fill('Different')
   await peer.evaluate(
     p =>
@@ -49,7 +49,7 @@ test('dirty sheet keeps the submitted draft and explicitly rebases selected fiel
   await expect(dialog.getByRole('button', { name: 'Choose current identity' })).toBeVisible()
   await expect(dialog.getByRole('button', { name: 'Review my changes' })).toHaveCount(0)
   await page.keyboard.press('Escape')
-  await page.locator('.bp-btn').click()
+  await page.locator('.pp-btn').click()
   await expect(dialog.getByRole('button', { name: 'Review my changes' })).toHaveCount(0)
   await dialog.getByRole('button', { name: 'Choose current identity' }).click()
   await expect(dialog.getByRole('textbox')).toHaveValue('Will')
@@ -77,7 +77,7 @@ test('raw recovery requires separate reset and a lost write retains the draft', 
   await download
   expect(await page.evaluate(() => localStorage.getItem('implets:passport:v1'))).toBe('{broken')
   await dialog.getByRole('button', { name: /Confirm reset/ }).click()
-  await page.locator('.bp-btn').click()
+  await page.locator('.pp-btn').click()
   await dialog.getByRole('textbox').fill('Nova')
   await dialog.getByRole('button', { name: 'Issue Passport', exact: true }).click()
   await expect(dialog.getByRole('status')).toContainText('Storage full')
@@ -113,7 +113,7 @@ test('notice style save and disappearance require explicit actions', async ({ pa
   await page.keyboard.press('Escape')
   await peer.evaluate(() => localStorage.removeItem(window.bp.storageKey))
   await expect(page.getByRole('alert')).toContainText('evicted')
-  await page.locator('.bp-btn').click()
+  await page.locator('.pp-btn').click()
   await expect(dialog.getByRole('button', { name: 'Issue Passport', exact: true })).toBeDisabled()
   await dialog.getByText('Issue a new Passport instead').click()
   await expect(dialog.getByRole('button', { name: 'Issue Passport', exact: true })).toBeEnabled()
