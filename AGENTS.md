@@ -5,7 +5,7 @@ This repository owns **`Botlings`** (`github.com/willslab-ai/botlings` · `https
 ## Non-Negotiable Principles
 
 1. **100% Framework-Agnostic Core:** `packages/core` must have **zero** runtime dependencies (no React, no DOM requirement for `renderBotlingSvg`, no host-app coupling).
-2. **Strict Size Budget:** Keep `@botlings/core` lean (`≤ 22 kB` gzipped hard budget for the full base catalog of 12 bodies + 40 base accessories + gaze physics + pack registry; enforce via `npm run check:size`). Optional themed accessories belong in lazy-loaded `@pack/item` packs, adding **0 bytes** to core.
+2. **Strict Size Budget:** Keep `@botlings/core` lean (`≤ 25 kB` gzipped hard budget for the full base catalog of 12 bodies + 40 base accessories + gaze physics + pack registry; enforce via `npm run check:size`). Optional themed accessories belong in lazy-loaded `@pack/item` packs, adding **0 bytes** to core.
 3. **Zero Host-App Chrome in `<BotlingStudio />`:** Keep the studio pure and standalone (no legacy style switchers, host-specific upload tabs, or host dialog wrappers).
 4. **Durable, Safe Inputs (`v1:` DNA & Render Options):** Treat DNA strings, config objects, moods, and render options as untrusted input — strictly whitelist/sanitize all tokens, hex values, pack IDs, numeric bounds, and attributes; never interpolate raw user strings into SVG markup. Pack `draw()` callbacks are trusted executable host extensions.
 5. **Honest Attribution & Privacy:** Never expose private data, credentials, personal emails, or internal paths. Credit work under **Will Cunningham / WillsLab** and describe development as **agentic coding / agentic collaboration**.

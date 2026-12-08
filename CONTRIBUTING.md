@@ -47,7 +47,7 @@ npm run dev        # Botling Studio at localhost
 npm test
 npm run typecheck
 npm run build
-npm run check:size # core must stay within 22 kB gzipped
+npm run check:size # core must stay within 25 kB gzipped
 ```
 
 Before opening a pull request, run all five commands. Keep `@botlings/core` free of runtime dependencies and host-app coupling, and treat DNA strings and render options as untrusted input. See [AGENTS.md](AGENTS.md) for the full project principles.

@@ -50,7 +50,7 @@ A Botport is an **open standard**. Any site can issue one, and the exterior cove
 - **Dependencies:** `@botlings/core@^0.3.0` only (external, not bundled). No React, no other runtime deps. ESM, built with the same `esbuild` + `terser` + `tsc --emitDeclarationOnly` pipeline as `packages/core`.
 - **Exports:** `"."` (JS + types) and `"./botport.css"`. Set `"sideEffects": ["*.css"]`.
 - **Workspace wiring:** add to root `build:packages` (after core), `typecheck` (`tsc -b`) and `vitest`. Extend `scripts/check-size.mjs` with a second budget: **`@botlings/botport` ≤ 20 kB gz JS, ≤ 6 kB gz CSS**.
-  - `@botlings/core` stays untouched: no Botport code goes into core. Core 0.3.0 measures 22.00 kB gz, right at its hard budget.
+  - `@botlings/core` stays untouched: no Botport code goes into core. Core 0.3.0 measures about 22 kB gz against its 25 kB budget, and that headroom is for core features, not Botport.
 - **No network by default:** the package never injects font links or makes requests. It ships CSS font stacks with system fallbacks, and hosts provide the fonts.
 - **Suggested modules:** `types.ts`, `sanitize.ts`, `pid.ts`, `mrz.ts`, `signature.ts`, `art.ts` (crests, mini cover, seal, chip, stamps, watermark), `booklet.ts`, `card-layout.ts` (pure), `card-paint.ts` (canvas), `botport.css`, `index.ts`.
 

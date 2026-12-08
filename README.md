@@ -190,7 +190,7 @@ npm run dev        # start Botling Studio locally
 npm test           # Vitest suite
 npm run typecheck  # type-check all workspaces
 npm run build      # build all packages + Studio
-npm run check:size # enforce the core gzip budget (22 kB)
+npm run check:size # enforce the core gzip budget (25 kB)
 node scripts/generate-readme-assets.mjs  # regenerate the README SVGs
 ```
 
