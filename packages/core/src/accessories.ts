@@ -1,5 +1,5 @@
 ﻿import { isFacialHair, isHairTopper } from './palette.js'
-import { impletEyeScale, scaleAround, variantMetrics } from './geometry.js'
+import { clamp, impletEyeScale, scaleAround, variantMetrics } from './geometry.js'
 import { resolvePackItem } from './packs.js'
 import type { ImpletAccessoryAnchors, ImpletAccessoryPalette, ImpletConfig, ImpletPalette, ImpletSlot } from './types.js'
 
@@ -99,11 +99,28 @@ export function renderAccessoryParts(cfg: ImpletConfig, uid: string, p: ImpletPa
     sparkle: () => `<g transform="translate(${f1(22 + side + 1.2)} ${f1(cy + 5.3)})" fill="${acc.hasCustomFlairColor ? acc.flairLit : acc.goldLit}" stroke="${acc.hasCustomFlairColor ? acc.flairShadow : acc.goldShadow}" stroke-width=".35"><path d="M0-3.3L.9-.9L3.3 0L.9 .9L0 3.3L-.9 .9L-3.3 0L-.9-.9Z"/><circle cx="-3" cy="-3.7" r=".95" stroke="none"/></g>`
   }
 
-  const isSun = cfg.glassesTint === 'sun' || (cfg.glassesTint !== 'clear' && cfg.glasses === 'shades'), lensFill = isSun ? lnF : 'rgba(255,255,255,0.16)'
+  const isSun = cfg.glassesTint === 'sun' || (cfg.glassesTint !== 'clear' && (cfg.glasses === 'shades' || cfg.glasses === 'aviator')), lensFill = isSun ? lnF : 'rgba(255,255,255,0.16)'
   const glint = (cx: number) => isSun ? `<line x1="${f2(cx - lensR * 0.48)}" y1="${f2(-lensR * 0.42)}" x2="${f2(cx - lensR * 0.08)}" y2="${f2(-lensR * 0.02)}" stroke="#fff" stroke-linecap="round" stroke-width=".9" opacity=".32"/>` : ''
   const glWrap = (inner: string) => `<g transform="translate(0 ${f2(eyeY)})">${inner}</g>`
   const rFrame = acc.hasCustomGlassesColor ? acc.glassesMid : '#1e2432', sFrame = acc.hasCustomGlassesColor ? acc.glassesMid : '#0e1118', sRivet = acc.hasCustomGlassesColor ? acc.glassesLit : '#cbd5e1'
   const glassesMap: Record<string, () => string> = {
+    aviator: () => {
+      // Teardrop lenses that droop toward the nose, a thin metal rim, a straight brow bar over a curved
+      // nose bridge, and hinge rivets. K enlarges the lens past lensR. OFF nudges each lens outward
+      // just enough to leave a small gap for the double bridge, so the lenses still cover the eyes'
+      // inner edges (like Wayfarer) on close-set eyes. Silver by default.
+      const K = 1.12, OFF = clamp((0.96 * K * lensR - Math.min(0.96 * K * lensR, sep - 1.1)) / lensR, 0, 0.26), rim = acc.hasCustomGlassesColor ? acc.glassesMid : '#94a3b8', hi = acc.hasCustomGlassesColor ? acc.glassesLit : '#f1f5f9'
+      const at = (cx: number, d: number) => (u: number, v: number) => `${f2(cx + d * (u * K + OFF) * lensR)} ${f2(v * K * lensR)}`
+      const inX = (cx: number, d: number) => cx + d * (OFF - 0.7 * K) * lensR, browY = -0.9 * K * lensR, bridgeY = -0.32 * K * lensR
+      const side = ([cx, d]: readonly [number, number]) => {
+        const q = at(cx, d)
+        const shape = `M${q(-.62, -.86)}Q${q(.3, -1)} ${q(1.16, -.9)}C${q(1.42, -.84)} ${q(1.42, -.3)} ${q(1.2, .25)}C${q(.92, .95)} ${q(.3, 1.38)} ${q(-.3, 1.3)}C${q(-.82, 1.22)} ${q(-.96, .5)} ${q(-.88, -.2)}C${q(-.84, -.6)} ${q(-.76, -.84)} ${q(-.62, -.86)}Z`
+        const shine = isSun ? `<path d="M${q(-.45, -.5)}L${q(.1, .12)}" stroke="#fff" stroke-linecap="round" stroke-width=".9" opacity=".32"/>` : ''
+        return `<path d="${shape}" fill="${lensFill}" stroke="${rim}" stroke-linejoin="round" stroke-width=".7"/><path d="${shape}" fill="none" stroke="${hi}" stroke-width=".25" opacity=".7"/>${shine}<circle cx="${f2(cx + d * (1.3 * K + OFF) * lensR)}" cy="${f2(-0.86 * K * lensR)}" r=".6" fill="${hi}" stroke="${rim}" stroke-width=".25"/>`
+      }
+      const lxIn = inX(lx, -1), rxIn = inX(rx, 1)
+      return glWrap(`${([[lx, -1], [rx, 1]] as const).map(side).join('')}<path d="M${f2(lxIn)} ${f2(browY)}L${f2(rxIn)} ${f2(browY)}" stroke="${rim}" stroke-linecap="round" stroke-width=".85"/><path d="M${f2(lxIn + 0.2)} ${f2(bridgeY)}Q22 ${f2(bridgeY - lensR * 0.42)} ${f2(rxIn - 0.2)} ${f2(bridgeY)}" fill="none" stroke="${rim}" stroke-linecap="round" stroke-width=".7"/>`)
+    },
     round: () => glWrap(`${[lx, rx].map(cx => `<circle cx="${f2(cx)}" r="${f2(lensR)}" fill="${lensFill}" stroke="${rFrame}" stroke-width="1.25"/>`).join('')}${glint(lx)}${glint(rx)}<path d="M${f2(lx + lensR - 0.2)} 0Q22-1.3 ${f2(rx - lensR + 0.2)} 0" fill="none" stroke="${rFrame}" stroke-width="1.15"/>`),
     shades: () => {
       const outW = lensR * 1.24, inW = Math.min(lensR * 0.94, Math.max(2.1, sep - 1.55)), topY = -lensR * 0.82, inTopY = -lensR * 0.72, botY = lensR * 0.9

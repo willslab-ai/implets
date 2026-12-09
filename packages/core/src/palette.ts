@@ -177,7 +177,7 @@ function autoBase(bodyColor: string) {
 }
 
 const AUTO_SLOT_HEX: Record<string, string> = Object.fromEntries(
-  presets('crown:f59e0b halo:f59e0b cowboy:8b4f24 tophat:232938 wizard:3b2d75 sprout:22c55e round:1e2432 shades:0e1118 visor:38bdf8 monocle:f59e0b headphones:1f2430 pearls:f4f6fa star-necklace:f59e0b sparkle:fde047 earrings:f59e0b blush:fb7185')
+  presets('crown:f59e0b halo:f59e0b cowboy:8b4f24 tophat:232938 wizard:3b2d75 sprout:22c55e round:1e2432 shades:0e1118 visor:38bdf8 monocle:f59e0b aviator:94a3b8 headphones:1f2430 pearls:f4f6fa star-necklace:f59e0b sparkle:fde047 earrings:f59e0b blush:fb7185')
     .map(([k, hex]) => [k, `#${hex}`])
 )
 

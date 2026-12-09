@@ -713,7 +713,7 @@ export function ImpletStudio({
     ...headBase.map(id => ({ id, label: C.IMPLET_TOPPER_LABELS[id] })),
     ...headPack.map(p => ({ id: p.token, label: p.item.label }))
   ]
-  const effectiveTint = config.glassesTint === 'auto' ? (config.glasses === 'shades' ? 'sun' : 'clear') : config.glassesTint
+  const effectiveTint = config.glassesTint === 'auto' ? (config.glasses === 'shades' || config.glasses === 'aviator' ? 'sun' : 'clear') : config.glassesTint
 
   return (
     <div
