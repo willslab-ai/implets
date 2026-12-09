@@ -520,6 +520,9 @@
   font-size: 13px;
   line-height: 1.45;
 }
+.pp-studio .acts > .btn {
+  justify-content: center;
+}
 .pp-studio .acts a.btn.pri {
   justify-content: center;
   padding: 11px 14px;
