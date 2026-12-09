@@ -114,6 +114,8 @@
   max-width: 100%;
 }
 .bs-stage-bot svg { max-width: 100%; height: auto; }
+/* Narrow stages: give the top and bottom controls their own bands so they never cover the Implet. */
+@container studio (max-width: 640px) { .bs-stage { padding: 50px 4px 54px; } }
 .bs-stage.bg-light { background: #f3f5f9; color: #161822; }
 .bs-stage.bg-dark { background: #10131a; color: #eef0f6; }
 .bs-stage.bg-checker {

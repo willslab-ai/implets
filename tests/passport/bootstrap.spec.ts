@@ -42,7 +42,7 @@ test('valid preload overrides off, a malformed preload fails closed', async ({ p
     }
   }, identity)
   await page.goto('https://studio.example.com/off/?edit=passport&dna=v1:hex:gloss')
-  await expect(page.getByRole('dialog')).toHaveAccessibleName('Edit Implet Passport')
+  await expect(page.getByRole('dialog')).toHaveAccessibleName('Edit Passport')
   await expect(page.getByRole('dialog').getByRole('textbox')).toHaveValue('Will')
   await page.keyboard.press('Escape')
   await expect(page.locator('.pp-btn')).toContainText('LOOK CHANGED')
