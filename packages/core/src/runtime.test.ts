@@ -3,7 +3,7 @@ import { parseImpletDna } from './dna.js'
 import { configureImpletRuntime, mountImpletSvg } from './runtime.js'
 
 afterEach(() => {
-  configureImpletRuntime({ activeFps: 60, ambientFps: 30, pauseWhenUnfocused: false })
+  configureImpletRuntime({ activeFps: 30, ambientFps: 15, pauseWhenUnfocused: false })
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })

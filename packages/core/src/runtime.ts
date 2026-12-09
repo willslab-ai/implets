@@ -141,15 +141,15 @@ let lastPaintMs = 0
 
 /** Shared animation-loop budget. One loop drives every mounted Implet. */
 export interface ImpletRuntimeOptions {
-  /** Frames per second while the pointer is moving (gaze tracking). Default 60. */
+  /** Frames per second while the pointer is moving (gaze tracking). Default 30 (film-smooth at avatar scale). */
   activeFps?: number
-  /** Frames per second for ambient motion: breathing, blinking, idle gaze. Default 30. */
+  /** Frames per second for ambient motion: breathing, blinking, idle gaze. Default 15. */
   ambientFps?: number
   /** Stop animating while the window does not have focus (desktop apps). Default false. */
   pauseWhenUnfocused?: boolean
 }
 
-const runtimeOptions: Required<ImpletRuntimeOptions> = { activeFps: 60, ambientFps: 30, pauseWhenUnfocused: false }
+const runtimeOptions: Required<ImpletRuntimeOptions> = { activeFps: 30, ambientFps: 15, pauseWhenUnfocused: false }
 
 /** Pointer gaze stays smooth for this long after the last pointer move. */
 const ACTIVE_WINDOW_MS = 4000
