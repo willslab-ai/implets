@@ -21,7 +21,8 @@ import {
   renderAccessoryThumbSvg,
   renderImpletSvg,
   renderEyeGlyphSvg,
-  sanitizeImpletConfig
+  sanitizeImpletConfig,
+  hashSeed
 } from './index.js'
 
 afterEach(() => {
@@ -386,7 +387,7 @@ describe('aviator glasses', () => {
   })
 })
 
-describe('seeded generators stay stable when new glasses ship', () => {
+describe('seed identities stay stable while Randomize grows', () => {
   // Captured from the published @implets/core 0.4.0, before `aviator` existed.
   const SEEDS: Record<string, string> = {
     octocat: 'v1:star:clay:es=almond,n=bandana,c=fb7185',
@@ -401,17 +402,16 @@ describe('seeded generators stay stable when new glasses ship', () => {
     for (const [seed, dna] of Object.entries(SEEDS)) expect(encodeImpletDna(impletFromSeed(seed))).toBe(dna)
   })
 
-  it('keeps a seeded randomImpletConfig identical', () => {
-    let x = 12345
-    const rng = () => ((x = (x * 1103515245 + 12345) % 2147483648), x / 2147483648)
-    const got = Array.from({ length: 6 }, () => encodeImpletDna(randomImpletConfig(rng)))
-    expect(got).toEqual([
-      'v1:drop:gloss:e=1.72,es=anime,t=ponytail,tc=crimson,c=475569',
-      'v1:dome:clay:es=anime,t=mohawk,f=blush,c=38bdf8',
-      'v1:squircle:gloss:e=1.24,es=happy,t=sprout,tc=gold,f=sparkle,fc=auburn,c=10b981',
-      'v1:drop:gloss:e=1,es=anime,t=cat-ears,f=mustache,fc=auburn,c=f43f5e',
-      'v1:drop:gloss:e=1.24,es=almond,t=updo,g=monocle,gc=gold,gt=clear,n=bowtie,nc=raven,f=freckles,fc=cyan,c=10b981',
-      'v1:squircle:clay:e=1.72,t=updo,tc=cyan,g=visor,gt=clear,f=mustache,fc=auburn,c=1f2430'
-    ])
+  it('keeps 500 seed identities identical to 0.4.0', () => {
+    const all = Array.from({ length: 500 }, (_, i) => encodeImpletDna(impletFromSeed(`seed-${i}`))).join('|')
+    expect([hashSeed(all), all.length]).toEqual([2317999413, 22290])
+  })
+
+  it('lets randomImpletConfig draw every glasses style, including new ones', () => {
+    // No topper, then glasses on, then the last glasses style; every later draw is mid-range.
+    const draws = [0.9, 0.1, 0.999]
+    const cfg = randomImpletConfig(() => draws.shift() ?? 0.5)
+    expect(cfg.glasses).toBe(IMPLET_GLASSES[IMPLET_GLASSES.length - 1])
+    expect(cfg.glasses).toBe('aviator')
   })
 })

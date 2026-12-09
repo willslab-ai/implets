@@ -21,11 +21,20 @@ const SLOTS: Record<string, [ImpletSlot, readonly string[]]> = {
 const SLOT_ENTRIES = Object.entries(SLOTS)
 
 /**
- * The glasses that existed when the seeded generators shipped. `impletFromSeed` and a seeded
- * `randomImpletConfig` must keep producing the same Implet, so they draw from this frozen list;
- * newer styles (like `aviator`) are opt-in through the Studio or DNA.
+ * `impletFromSeed` gives a name (an agent, a username, a repo) a stable identity, so it draws from
+ * this frozen snapshot of the 0.4.0 catalogue instead of the live lists. New shapes, colors and
+ * accessories never change an existing seed's Implet; they reach seeds only through DNA.
+ * `randomImpletConfig` uses the live lists, so every new accessory joins Randomize automatically.
  */
-const SEEDED_GLASSES = ['round', 'shades', 'cat', 'visor', 'monocle'] as const
+const SEED_CATALOGUE = {
+  variants: ['pebble', 'orb', 'squircle', 'pill', 'cloud', 'clover', 'star', 'gem', 'drop', 'hex', 'dome', 'wedge'],
+  colors: ['#8b5cf6', '#6366f1', '#38bdf8', '#06b6d4', '#14b8a6', '#10b981', '#84cc16', '#f59e0b', '#f97316', '#fb7185', '#f43f5e', '#d946ef', '#3b82f6', '#eab308', '#c26546', '#475569', '#1f2430', '#e7ecf3'],
+  eyeShapes: ['pill', 'round', 'almond', 'happy', 'anime', 'star'],
+  toppers: ['tuft', 'quiff', 'curly', 'mohawk', 'bob', 'pigtails', 'ponytail', 'bow-hair', 'updo', 'side-part', 'beanie', 'beret', 'cowboy', 'cap', 'crown', 'tophat', 'wizard', 'cat-ears', 'sprout', 'halo'],
+  glasses: ['round', 'shades', 'cat', 'visor', 'monocle'],
+  necks: ['bowtie', 'scarf', 'tie', 'headphones', 'bandana', 'pearls', 'star-necklace'],
+  flairs: ['freckles', 'blush', 'earrings', 'sparkle', 'mustache', 'beard', 'goatee', 'long-beard', 'sideburns']
+} as const
 
 /** A built-in or `@pack/item` token for the slot keyed `key`, else `''` (legacy `stubble` maps to `beard`). */
 function slotToken(key: string, val: unknown): string {
@@ -115,25 +124,30 @@ export function impletFromSeed(seed: string): ImpletConfig {
   const h1 = hashSeed(key)
   const h2 = hashSeed(`${key}:style`)
   const h3 = hashSeed(`${key}:gear`)
+  const S = SEED_CATALOGUE, at = <T,>(list: readonly T[], n: number) => list[n % list.length]
   return {
     ...DEFAULT_IMPLET_CONFIG,
-    variant: IMPLET_VARIANTS[h1 % IMPLET_VARIANTS.length],
+    variant: at(S.variants, h1),
     finish: (h2 & 3) === 0 ? 'gloss' : 'clay',
-    color: BODY_PRESETS[(h1 >>> 4) % (BODY_PRESETS.length - 1)].hex,
-    eyeShape: IMPLET_EYE_SHAPES[(h2 >>> 2) % IMPLET_EYE_SHAPES.length],
-    topper: (h3 & 7) < 5 ? IMPLET_TOPPERS[(h3 >>> 3) % IMPLET_TOPPERS.length] : '',
-    glasses: (h3 >>> 8) % 3 === 0 ? SEEDED_GLASSES[(h3 >>> 10) % SEEDED_GLASSES.length] : '',
-    neck: (h3 >>> 14) % 3 === 0 ? IMPLET_NECKS[(h3 >>> 16) % IMPLET_NECKS.length] : '',
-    flair: (h3 >>> 20) % 4 === 0 ? IMPLET_FLAIRS[(h3 >>> 22) % IMPLET_FLAIRS.length] : ''
+    // The last preset (near-white) is skipped for seeds.
+    color: S.colors[(h1 >>> 4) % (S.colors.length - 1)],
+    eyeShape: at(S.eyeShapes, h2 >>> 2),
+    topper: (h3 & 7) < 5 ? at(S.toppers, h3 >>> 3) : '',
+    glasses: (h3 >>> 8) % 3 === 0 ? at(S.glasses, h3 >>> 10) : '',
+    neck: (h3 >>> 14) % 3 === 0 ? at(S.necks, h3 >>> 16) : '',
+    flair: (h3 >>> 20) % 4 === 0 ? at(S.flairs, h3 >>> 22) : ''
   }
 }
 
-/** Generate a curated random Implet configuration using the given RNG. */
+/**
+ * Generate a curated random Implet using the given RNG. It draws from the live catalogue, so new
+ * shapes and accessories join Randomize as soon as they ship. A seeded RNG is repeatable within one
+ * version only; persist an Implet as DNA, not as a seed.
+ */
 export function randomImpletConfig(rng: () => number = Math.random): ImpletConfig {
   const pick = <T,>(arr: readonly T[]): T => arr[clamp(Math.floor(rng() * arr.length), 0, arr.length - 1)]
-  // The order of rng() draws below is part of the contract: a seeded RNG must keep producing the same Implet.
   const topper = rng() < 0.85 ? pick(IMPLET_TOPPERS) : ''
-  const glasses = rng() < 0.55 ? pick(SEEDED_GLASSES) : ''
+  const glasses = rng() < 0.55 ? pick(IMPLET_GLASSES) : ''
   const flair = rng() < 0.55 ? pick(IMPLET_FLAIRS) : ''
   const neck = rng() < 0.6 ? pick(IMPLET_NECKS) : ''
   const col = (on: string, p: number) => (on && rng() >= p ? pick(ITEM_PRESETS).id : 'auto')
