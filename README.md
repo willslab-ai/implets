@@ -41,7 +41,7 @@ Built by **Will Cunningham** ([WillsLab.ai](https://willslab.ai)) through collab
 Paste these two lines into any HTML page, then move your pointer.
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/npm/@implets/web-component@0.4.1/dist/standalone.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@implets/web-component@0.4.0/dist/standalone.js"></script>
 <implet-face dna="v1:squircle:gloss:es=round,c=2563eb" size="96"></implet-face>
 ```
 
