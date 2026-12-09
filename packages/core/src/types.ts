@@ -49,7 +49,7 @@ export const IMPLET_TOPPER_LABELS: Record<string, string> = itemLabels(IMPLET_TO
   '': 'None', 'bow-hair': 'Hair Bow', 'side-part': 'Side Part', tophat: 'Top Hat', 'cat-ears': 'Cat Ears'
 })
 
-export const IMPLET_GLASSES = ['round', 'shades', 'cat', 'visor', 'monocle'] as const
+export const IMPLET_GLASSES = ['round', 'shades', 'cat', 'visor', 'monocle', 'aviator'] as const
 export type ImpletBaseGlasses = (typeof IMPLET_GLASSES)[number]
 export const IMPLET_GLASSES_TINTS = ['auto', 'clear', 'sun'] as const
 export type ImpletGlassesTint = (typeof IMPLET_GLASSES_TINTS)[number]

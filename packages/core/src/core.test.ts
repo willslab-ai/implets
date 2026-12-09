@@ -185,7 +185,7 @@ describe('@implets/core SVG renderer & pack registry', () => {
       expect(svg).not.toContain('NaN')
     }
     expect(IMPLET_TOPPERS.length).toBe(20)
-    expect(IMPLET_GLASSES.length).toBe(5)
+    expect(IMPLET_GLASSES.length).toBe(6)
     expect(IMPLET_NECKS.length).toBe(7)
     expect(IMPLET_FLAIRS.length).toBe(9)
   })
@@ -364,5 +364,54 @@ describe('@implets/core SVG renderer & pack registry', () => {
       const svg = renderImpletSvg({ variant: 'pebble' }, { animated: false, mood, idPrefix: `m-${mood}` })
       expect(svg).not.toContain('NaN')
     }
+  })
+})
+
+describe('aviator glasses', () => {
+  it('round-trips through DNA and defaults to sun lenses on a silver frame', () => {
+    const cfg = parseImpletDna('v1:dome:clay:g=aviator,c=c2a878')
+    expect(cfg?.glasses).toBe('aviator')
+    expect(encodeImpletDna(cfg!)).toBe('v1:dome:clay:g=aviator,c=c2a878')
+    const svg = renderImpletSvg(cfg!, { animated: false, idPrefix: 'av' })
+    expect(svg).toContain('fill="url(#ln-av)"')
+    expect(svg).toContain('stroke="#94a3b8"')
+    expect(svg).not.toContain('NaN')
+  })
+
+  it('honours clear lenses and a custom frame color', () => {
+    const clear = renderImpletSvg('v1:dome:clay:g=aviator,gt=clear,c=c2a878', { animated: false, idPrefix: 'avc' })
+    expect(clear).not.toContain('fill="url(#ln-avc)"')
+    const navy = renderImpletSvg('v1:dome:clay:g=aviator,gc=crimson,c=c2a878', { animated: false, idPrefix: 'avn' })
+    expect(navy).not.toContain('stroke="#94a3b8"')
+  })
+})
+
+describe('seeded generators stay stable when new glasses ship', () => {
+  // Captured from the published @implets/core 0.4.0, before `aviator` existed.
+  const SEEDS: Record<string, string> = {
+    octocat: 'v1:star:clay:es=almond,n=bandana,c=fb7185',
+    hermes: 'v1:pill:gloss:es=happy,t=tophat,g=visor,c=10b981',
+    claude: 'v1:pill:gloss:t=quiff,g=visor,n=tie,c=06b6d4',
+    dusty: 'v1:cloud:clay:es=happy,g=round,f=long-beard,c=3b82f6',
+    slick: 'v1:wedge:gloss:es=almond,t=crown,g=visor,n=pearls,c=14b8a6',
+    'agent-007': 'v1:squircle:clay:es=star,t=wizard,n=star-necklace,f=goatee,c=1f2430'
+  }
+
+  it('keeps impletFromSeed output identical', () => {
+    for (const [seed, dna] of Object.entries(SEEDS)) expect(encodeImpletDna(impletFromSeed(seed))).toBe(dna)
+  })
+
+  it('keeps a seeded randomImpletConfig identical', () => {
+    let x = 12345
+    const rng = () => ((x = (x * 1103515245 + 12345) % 2147483648), x / 2147483648)
+    const got = Array.from({ length: 6 }, () => encodeImpletDna(randomImpletConfig(rng)))
+    expect(got).toEqual([
+      'v1:drop:gloss:e=1.72,es=anime,t=ponytail,tc=crimson,c=475569',
+      'v1:dome:clay:es=anime,t=mohawk,f=blush,c=38bdf8',
+      'v1:squircle:gloss:e=1.24,es=happy,t=sprout,tc=gold,f=sparkle,fc=auburn,c=10b981',
+      'v1:drop:gloss:e=1,es=anime,t=cat-ears,f=mustache,fc=auburn,c=f43f5e',
+      'v1:drop:gloss:e=1.24,es=almond,t=updo,g=monocle,gc=gold,gt=clear,n=bowtie,nc=raven,f=freckles,fc=cyan,c=10b981',
+      'v1:squircle:clay:e=1.72,t=updo,tc=cyan,g=visor,gt=clear,f=mustache,fc=auburn,c=1f2430'
+    ])
   })
 })

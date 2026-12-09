@@ -36,7 +36,7 @@
   - *Hair (10):* `side-part` (*Side Part*), `tuft`, `quiff`, `curly`, `mohawk`, `bob`, `pigtails`, `ponytail`, `bow-hair` (*Hair Bow*), `updo` (*Updo*)
   - *Hats (10):* `beanie`, `beret`, `cowboy`, `cap`, `crown`, `tophat`, `wizard`, `cat-ears`, `sprout`, `halo`
 - **Face — Glasses (5) + Flair (9):**
-  - *Glasses (5):* `round`, `shades`, `cat` (*Cat-Eye*), `visor`, `monocle`
+  - *Glasses (6):* `round`, `shades`, `cat` (*Cat-Eye*), `visor`, `monocle`, `aviator`
   - *Flair (9):* `freckles`, `blush`, `earrings`, `sparkle`, `mustache`, `beard`, `goatee`, `long-beard`, `sideburns`
   - *Wisdom:* `hw=1` adds silver temple fades and strands to hair. `fw=1` mixes silver strands into facial hair. Legacy `f=stubble` opens as the close-cropped `beard`.
   - *Smart `Auto` Color Rule:* Facial hair (`mustache`, `beard`, `goatee`, `long-beard`, `sideburns`) inherits `topperColor` only when the equipped topper is **Hair** (never a hat); otherwise falls back to `autoHair`.

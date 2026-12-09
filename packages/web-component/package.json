@@ -1,6 +1,6 @@
 {
   "name": "@implets/web-component",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Zero-framework <implet-face> Custom Element for plain HTML, Vue, Svelte, Electron, Gradio, and Streamlit.",
   "license": "MIT",
   "author": "Will Cunningham (WillsLab)",
@@ -46,7 +46,7 @@
     "README.md"
   ],
   "dependencies": {
-    "@implets/core": "^0.4.0"
+    "@implets/core": "^0.4.1"
   },
   "scripts": {
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",

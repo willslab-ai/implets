@@ -20,6 +20,13 @@ const SLOTS: Record<string, [ImpletSlot, readonly string[]]> = {
 }
 const SLOT_ENTRIES = Object.entries(SLOTS)
 
+/**
+ * The glasses that existed when the seeded generators shipped. `impletFromSeed` and a seeded
+ * `randomImpletConfig` must keep producing the same Implet, so they draw from this frozen list;
+ * newer styles (like `aviator`) are opt-in through the Studio or DNA.
+ */
+const SEEDED_GLASSES = ['round', 'shades', 'cat', 'visor', 'monocle'] as const
+
 /** A built-in or `@pack/item` token for the slot keyed `key`, else `''` (legacy `stubble` maps to `beard`). */
 function slotToken(key: string, val: unknown): string {
   if (key === 'f' && val === 'stubble') return 'beard'
@@ -115,7 +122,7 @@ export function impletFromSeed(seed: string): ImpletConfig {
     color: BODY_PRESETS[(h1 >>> 4) % (BODY_PRESETS.length - 1)].hex,
     eyeShape: IMPLET_EYE_SHAPES[(h2 >>> 2) % IMPLET_EYE_SHAPES.length],
     topper: (h3 & 7) < 5 ? IMPLET_TOPPERS[(h3 >>> 3) % IMPLET_TOPPERS.length] : '',
-    glasses: (h3 >>> 8) % 3 === 0 ? IMPLET_GLASSES[(h3 >>> 10) % IMPLET_GLASSES.length] : '',
+    glasses: (h3 >>> 8) % 3 === 0 ? SEEDED_GLASSES[(h3 >>> 10) % SEEDED_GLASSES.length] : '',
     neck: (h3 >>> 14) % 3 === 0 ? IMPLET_NECKS[(h3 >>> 16) % IMPLET_NECKS.length] : '',
     flair: (h3 >>> 20) % 4 === 0 ? IMPLET_FLAIRS[(h3 >>> 22) % IMPLET_FLAIRS.length] : ''
   }
@@ -126,7 +133,7 @@ export function randomImpletConfig(rng: () => number = Math.random): ImpletConfi
   const pick = <T,>(arr: readonly T[]): T => arr[clamp(Math.floor(rng() * arr.length), 0, arr.length - 1)]
   // The order of rng() draws below is part of the contract: a seeded RNG must keep producing the same Implet.
   const topper = rng() < 0.85 ? pick(IMPLET_TOPPERS) : ''
-  const glasses = rng() < 0.55 ? pick(IMPLET_GLASSES) : ''
+  const glasses = rng() < 0.55 ? pick(SEEDED_GLASSES) : ''
   const flair = rng() < 0.55 ? pick(IMPLET_FLAIRS) : ''
   const neck = rng() < 0.6 ? pick(IMPLET_NECKS) : ''
   const col = (on: string, p: number) => (on && rng() >= p ? pick(ITEM_PRESETS).id : 'auto')
