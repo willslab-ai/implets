@@ -105,7 +105,6 @@ export function usePassport(
   }, [])
   useEffect(() => {
     if (!enabled) return
-    void import('./passport-fonts.css')
     if (host) return
     const listen = (e: StorageEvent) => {
       if (e.key !== storageKey && e.key !== null) return

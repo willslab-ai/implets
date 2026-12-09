@@ -873,7 +873,6 @@ export function ImpletStudio({
                     onClick={() => {
                       const next = pickCuteName(name)
                       setName(next)
-                      flashToast(`Meet ${next}!`)
                     }}
                   >
                     <Shuffle size={14} />
