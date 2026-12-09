@@ -296,7 +296,7 @@ export function usePassport(
             ? mark === 'theme'
               ? 'Style saved'
               : mark === 'issue'
-                ? 'Passport issued'
+                ? (saved ? saved.passport.displayName + ' is ready!' : 'Passport issued')
                 : 'Passport updated'
             : base
               ? 'Edit Passport'
@@ -494,7 +494,7 @@ export function usePassport(
                     }}
                   />
                 ) : panel === 'card' && visible ? (
-                  <Card data={visible} hosted={!!host} />
+                  <Card data={visible} hosted={!!host} onCopyLink={host ? () => void copyLink() : undefined} />
                 ) : panel === 'success' && saved ? (
                   <div className="sh-body">
                     <Preview
@@ -506,25 +506,35 @@ export function usePassport(
                       <strong>
                         {saved.passport.displayName} · {printedPid(saved.passport.pid)}
                       </strong>
-                      {!host && mark === 'issue' && <p>Save a backup of your new Passport.</p>}
-                      <button className="btn pri" onClick={() => setPanel('card')}>
-                        Download share card
-                      </button>
-                      <button className="btn" onClick={booklet}>
-                        Open my booklet
-                      </button>
-                      {host ? (
-                        <button className="btn" onClick={() => void copyLink()}>
-                          Copy public link
-                        </button>
-                      ) : (
-                        <button className="btn" onClick={() => backup(saved.passport)}>
-                          Download backup
-                        </button>
+                      {mark === 'issue' && (
+                        <p>
+                          {host
+                            ? (host.next?.blurb ?? 'Your Implet now has an official identity on ' + host.registrar.toLowerCase() + '.')
+                            : 'Your Passport lives in this browser. Save a backup so you never lose it.'}
+                        </p>
                       )}
-                      <button className="btn" onClick={close}>
-                        Back to Studio
+                      {host?.next ? (
+                        <a className="btn pri" href={host.next.href}>
+                          {host.next.label} →
+                        </a>
+                      ) : (
+                        !host && (
+                          <button className="btn pri" onClick={() => backup(saved.passport)}>
+                            Download backup
+                          </button>
+                        )
+                      )}
+                      <button className={'btn' + (host && !host.next ? ' pri' : '')} onClick={booklet}>
+                        {host && mark === 'issue' ? 'See my Passport · save your key' : 'See my Passport'}
                       </button>
+                      <div className="acts-row">
+                        <button className="btn lnk" onClick={() => setPanel('card')}>
+                          Share ↗
+                        </button>
+                        <button className="btn lnk" onClick={close}>
+                          Close
+                        </button>
+                      </div>
                     </section>
                   </div>
                 ) : (

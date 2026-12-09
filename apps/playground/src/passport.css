@@ -514,6 +514,30 @@
 .pp-studio .acts .btn.pri small {
   color: #bfdbfe;
 }
+.pp-studio .acts p {
+  margin: 0 0 4px;
+  color: #a8b6cb;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.pp-studio .acts a.btn.pri {
+  justify-content: center;
+  padding: 11px 14px;
+  font-size: 14px;
+  text-decoration: none;
+}
+.pp-studio .acts-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+.pp-studio .acts-row .btn.lnk {
+  background: none;
+  border: 0;
+  padding: 6px 2px;
+  color: #93c5fd;
+  justify-content: flex-start;
+}
 .pp-studio .mode-tag {
   font-family: var(--mono);
   font-size: 8.5px;

@@ -142,7 +142,7 @@ export function Book({ data, opts }: { data: PassportPublic; opts: BookletOption
   }, [data, opts])
   return <div ref={ref} />
 }
-export function Card({ data, hosted }: { data: PassportPublic; hosted: boolean }) {
+export function Card({ data, hosted, onCopyLink }: { data: PassportPublic; hosted: boolean; onCopyLink?: () => void }) {
   const [file, setFile] = useState<File | null>(null),
     [url, setUrl] = useState(''),
     [error, setError] = useState('')
@@ -182,6 +182,11 @@ export function Card({ data, hosted }: { data: PassportPublic; hosted: boolean }
         <button className="btn" disabled={!file} onClick={() => file && void sharePreparedFile(file)}>
           Share card
         </button>
+        {onCopyLink && (
+          <button className="btn" onClick={onCopyLink}>
+            Copy public link
+          </button>
+        )}
       </div>
     </div>
   )

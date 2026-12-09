@@ -186,6 +186,18 @@ it('binds the host before local reads and validates links before use', () => {
     hostLinks({ ...host(), ownerHref: () => '//elsewhere.example.com' }, p.pid, 'https://example.com')
   ).toThrow()
 })
+it('keeps a valid host next step and drops an unsafe one', () => {
+  const win = (api: unknown) =>
+    ({ location: new URL('https://studio.example.com/'), __IMPLETS_HOST__: api }) as unknown as Window
+  const ok = resolveMode('standalone', win({ ...host(), next: { label: 'Play a game', href: '/games/', blurb: 'Collect stamps.' } }))
+  expect(ok.mode).toBe('hosted')
+  expect(ok.host?.next).toEqual({ label: 'Play a game', href: 'https://studio.example.com/games/', blurb: 'Collect stamps.' })
+  for (const next of [{ label: 'Go', href: 'javascript:alert(1)' }, { label: '', href: '/games/' }, 'nope', null]) {
+    const bad = resolveMode('standalone', win({ ...host(), next }))
+    expect(bad.mode).toBe('hosted')
+    expect(bad.host?.next).toBeUndefined()
+  }
+})
 it('reconciles timeouts and late replies with exactly one success', async () => {
   vi.useFakeTimers()
   let late!: (r: SaveReply) => void

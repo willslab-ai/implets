@@ -35,7 +35,7 @@ test('dirty sheet keeps the submitted draft and explicitly rebases selected fiel
       passport: { displayName: 'Nova', pageStyle: 'ice', signatureStyle: 'doodle', revision: 2 }
     }
   })
-  await dialog.getByText('Back to Studio').click()
+  await dialog.getByRole('button', { name: 'Close', exact: true }).click()
   await page.locator('.pp-btn').click()
   await dialog.getByRole('textbox').fill('Different')
   await peer.evaluate(
@@ -85,7 +85,7 @@ test('raw recovery requires separate reset and a lost write retains the draft', 
   await expect(dialog.getByRole('button', { name: 'Download backup' })).toBeVisible()
   expect(await page.evaluate(() => window.notices.length)).toBe(0)
   await dialog.getByRole('button', { name: 'Issue Passport', exact: true }).click()
-  await expect(dialog).toHaveAccessibleName('Passport issued')
+  await expect(dialog).toHaveAccessibleName(/ is ready!$/)
   expect(await page.evaluate(() => window.notices.length)).toBe(1)
 })
 test('notice style save and disappearance require explicit actions', async ({ page, context }) => {

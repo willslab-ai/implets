@@ -229,6 +229,7 @@ type Outcome = { state: 'pending' | 'absent' } |
 interface PassportPreload {
   registrar: string
   registrarCode?: string
+  next?: { label: string, href: string, blurb?: string }
   initial: { saved: Snapshot | null }
   savePassport(draft: Draft): Promise<SaveReply>
   reconcile(requestId: string): Promise<Outcome>
@@ -238,7 +239,7 @@ interface PassportPreload {
 }
 ```
 
-Every interface member is required except those marked `?`. `initial.saved:null` means hosted first run. Read the saved look directly from `initial.saved.passport.dna` when the snapshot exists. Validate the entire initial snapshot and registrar binding. Keep unsaved drafts in memory. Resolve and validate every href; ownerHref opens the owner's booklet and must be distinct from publicHref, which supplies the public share link. Example paths are `/passport/`, `/passport/?look=7K4M9P2Q8R` and `/passport/#restore`. A URL or a view flag never authorises access.
+Every interface member is required except those marked `?`. `next` is the host's call to action after a save (for example **Play a game →** on a games site). Validate its href like any other; drop an invalid `next` rather than failing. `initial.saved:null` means hosted first run. Read the saved look directly from `initial.saved.passport.dna` when the snapshot exists. Validate the entire initial snapshot and registrar binding. Keep unsaved drafts in memory. Resolve and validate every href; ownerHref opens the owner's booklet and must be distinct from publicHref, which supplies the public share link. Example paths are `/passport/`, `/passport/?look=7K4M9P2Q8R` and `/passport/#restore`. A URL or a view flag never authorises access.
 
 When a preload appears on an origin that already has a standalone identity, ignore the local store for Studio identity and writes. Offer an explicitly selected standalone backup export from that store. Leave local bytes intact. A hosted first run shows **Already have an Implet Passport? Pair or restore →** via restoreHref before the Issue button.
 
@@ -294,7 +295,7 @@ To change a look, try it in Studio, follow the amber indicator to **Edit Implet 
 | Only style differs | **Save style** with current revision | Quiet “Style saved” |
 | No change | Disabled “No changes yet” | No write |
 
-List every changed dimension in the diff. For a rename show **Name: Will → Poppy** even when the look is unchanged. For look changes include side-by-side portraits; for combined edits show the selected style changes as well. The notice-page style picker uses the same explicit save and conflict rules. After saving, offer Download share card, Open my booklet, hosted Copy public link or standalone Download backup, and Back to Studio.
+List every changed dimension in the diff. For a rename show **Name: Will → Poppy** even when the look is unchanged. For look changes include side-by-side portraits; for combined edits show the selected style changes as well. The notice-page style picker uses the same explicit save and conflict rules. After a save, the sheet is titled **<Name> is ready!** on issue. It says what the Passport is for (the host's `next.blurb`, or a backup reminder in standalone), then offers one primary action: the host's `next` link, or **Download backup** in standalone. After that come **See my Passport** (hosted issue: “See my Passport · save your key”) and a small **Share ↗**, which opens the card with download, share and, when hosted, Copy public link. **Close** returns to Studio.
 
 Use a native modal dialog, focus the callsign, trap focus, support Esc/Cancel and restore the opener. Desktop preview and form are side by side. At ≤640 px show a **collapsed** preview summary across the top, then the callsign first in the scrollable form, then the cover, interior and signature pickers on the mid-grey desk tray. Pin primary/cancel actions in a sticky bar above the safe-area inset. Track visualViewport height/offset on resize and scroll, collapse preview and bring the focused callsign into view as the iOS keyboard opens. Keep nav and footer controls reachable at 390 px. `?edit=passport` opens Edit with a saved Implet Passport, Create without one. Consume only that parameter using history.replaceState, preserving other params and hash, even when the flow is disabled.
 
