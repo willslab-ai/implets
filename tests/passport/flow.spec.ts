@@ -21,7 +21,7 @@ test('issue, backup, export, explicitly rename, style, adopt and revert', async 
   await expect(issue).toBeDisabled()
   await name.fill('Will')
   await name.press('Enter')
-  await expect(dialog).toHaveAccessibleName('Passport issued')
+  await expect(dialog).toHaveAccessibleName(/ is ready!$/)
   const key = 'implets:passport:v1'
   const snapshot = () => page.evaluate(k => JSON.parse(localStorage.getItem(k)!), key)
   const first = await snapshot()
@@ -33,7 +33,7 @@ test('issue, backup, export, explicitly rename, style, adopt and revert', async 
   const backup = page.waitForEvent('download')
   await dialog.getByText('Download backup', { exact: true }).click()
   expect((await backup).suggestedFilename()).toBe('will.passport.json')
-  await dialog.getByText('Download share card', { exact: true }).click()
+  await dialog.getByRole('button', { name: 'Share ↗' }).click()
   const poster = dialog.getByRole('img')
   await expect(poster).toBeVisible()
   expect(await poster.evaluate((el: HTMLImageElement) => [el.naturalWidth, el.naturalHeight])).toEqual([
@@ -55,12 +55,12 @@ test('issue, backup, export, explicitly rename, style, adopt and revert', async 
     writeVersion: 2,
     passport: { pid: first.passport.pid, createdAt: first.passport.createdAt, revision: 2, pageStyle: 'ice' }
   })
-  await dialog.getByText('Back to Studio').click()
+  await dialog.getByRole('button', { name: 'Close', exact: true }).click()
   await edit.click()
   await dialog.getByRole('button', { name: 'Signature Doodle' }).click()
   await dialog.getByRole('button', { name: /Save style/ }).click()
   await expect(dialog).toHaveAccessibleName('Style saved')
-  await dialog.getByText('Back to Studio').click()
+  await dialog.getByRole('button', { name: 'Close', exact: true }).click()
   await page.getByRole('button', { name: 'Adopt Gizmo' }).click()
   await expect(edit).toContainText('LOOK CHANGED')
   await expect(page.locator('.bs-name-input')).toHaveValue('Poppy')
@@ -224,6 +224,7 @@ test('checked HTTPS host takes precedence, restores and reconciles exactly once'
     window.__IMPLETS_HOST__ = {
       registrar: 'EXAMPLE.COM',
       initial: { saved: null },
+      next: { label: 'Play a game', href: '/games/', blurb: 'Every game stamps your Passport.' },
       restoreHref: '/passport/#restore',
       ownerHref: () => '/passport/',
       publicHref: pid => '/passport/?look=' + pid,
@@ -262,12 +263,14 @@ test('checked HTTPS host takes precedence, restores and reconciles exactly once'
   )
   await dialog.getByRole('textbox').fill(fields.displayName)
   await dialog.getByRole('button', { name: 'Issue Passport', exact: true }).click()
-  await expect(dialog).toHaveAccessibleName('Passport issued', { timeout: 22000 })
+  await expect(dialog).toHaveAccessibleName(/ is ready!$/, { timeout: 22000 })
   await page.evaluate(() => window.finishSave!(window.outcomes[window.lastDraft!.requestId]))
   expect(await page.evaluate(() => [window.notices, localStorage.getItem('implets:passport:v1')])).toEqual([
     ['save'],
     'keep standalone bytes'
   ])
-  await dialog.getByRole('button', { name: 'Open my booklet' }).click()
+  await expect(dialog.getByText('Every game stamps your Passport.')).toBeVisible()
+  await expect(dialog.getByRole('link', { name: 'Play a game →' })).toHaveAttribute('href', 'https://studio.example.com/games/')
+  await dialog.getByRole('button', { name: /See my Passport/ }).click()
   await expect(page).toHaveURL('https://studio.example.com/passport/')
 })

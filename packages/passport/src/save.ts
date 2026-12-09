@@ -33,9 +33,16 @@ export type Rejection = {
 }
 export type SaveReply = { ok: true; snapshot: Snapshot } | { ok: false; error: Rejection }
 export type Outcome = { state: 'pending' | 'absent' } | { state: 'settled'; reply: SaveReply }
+/** Optional host call to action shown after a save, e.g. "Play a game" on a games site. */
+export interface NextStep {
+  label: string
+  href: string
+  blurb?: string
+}
 export interface PassportPreload {
   registrar: string
   registrarCode?: string
+  next?: NextStep
   initial: { saved: Snapshot | null }
   restoreHref: string
   savePassport(draft: Draft): Promise<SaveReply>
@@ -80,9 +87,21 @@ export function resolveMode(flag: string, global: Window & { __IMPLETS_HOST__?: 
       throw Error()
     const saved = raw.initial.saved === null ? null : snapshot(raw.initial.saved, registrar)
     const api = raw as unknown as PassportPreload
+    let next: NextStep | undefined
+    if (raw.next !== undefined) {
+      const n = plain(raw.next) ? raw.next : {},
+        href = safeHref(n.href, global.location.href),
+        label = clean(n.label).trim().slice(0, 32)
+      // An invalid optional link is omitted, never fatal.
+      if (href && label) {
+        const blurb = clean(n.blurb).trim().slice(0, 160)
+        next = { label, href, ...(blurb && { blurb }) }
+      }
+    }
     const host: PassportPreload = {
       registrar,
       registrarCode: api.registrarCode,
+      ...(next && { next }),
       restoreHref,
       initial: { saved },
       savePassport: api.savePassport.bind(api),
