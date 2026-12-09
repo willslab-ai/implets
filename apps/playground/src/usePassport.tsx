@@ -297,11 +297,11 @@ export function usePassport(
             ? mark === 'theme'
               ? 'Style saved'
               : mark === 'issue'
-                ? 'Passport issued'
-                : 'Passport updated'
+                ? 'Implet Passport issued'
+                : 'Implet Passport updated'
             : base
-              ? 'Edit Passport'
-              : 'Create Passport'
+              ? 'Edit Implet Passport'
+              : 'Create Implet Passport'
   const fieldKeys = conflict
     ? editable.filter(k => !conflict.original || conflict.original.passport[k] !== normal[k])
     : []
@@ -337,7 +337,7 @@ export function usePassport(
             {menu && (
               <div className="menu">
                 <button onClick={e => open(e.currentTarget)}>
-                  {saved ? 'Edit Passport' : 'Create Passport'}
+                  {saved ? 'Edit Implet Passport' : 'Create Implet Passport'}
                 </button>
                 {saved && <button onClick={booklet}>Open my booklet</button>}
                 {saved && changed && (
@@ -376,7 +376,7 @@ export function usePassport(
       wrap(
         <button className={'pp-btn' + (saved ? ' ghost' : '')} onClick={e => open(e.currentTarget)}>
           <Mini cover={cover} width={18} />
-          {saved ? 'Edit Passport' : 'Create Passport'}
+          {saved ? 'Edit Implet Passport' : 'Create Implet Passport'}
           {saved && (
             <small>
               {saved.passport.displayName} · {tagOf(saved.passport.pid)}
@@ -573,7 +573,7 @@ export function usePassport(
                       )}
                       {host && !base && (
                         <a href={host.restoreHref} className="lnk">
-                          Already have a Passport? Pair or restore →
+                          Already have an Implet Passport? Pair or restore →
                         </a>
                       )}
                       {incoming && (
@@ -687,11 +687,11 @@ export function usePassport(
                             {phase === 'saving'
                               ? 'Saving…'
                               : kind === 'issue'
-                                ? 'Issue Passport'
+                                ? 'Issue Implet Passport'
                                 : kind === 'theme'
                                   ? 'Save style · stays ' + revisionLabel(base!.passport.revision)
                                   : kind === 'update'
-                                    ? 'Update Passport · ' +
+                                    ? 'Update Implet Passport · ' +
                                       revisionLabel(base!.passport.revision) +
                                       ' → ' +
                                       revisionLabel(Math.min(9999, base!.passport.revision + 1))

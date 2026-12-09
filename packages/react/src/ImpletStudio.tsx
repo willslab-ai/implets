@@ -247,6 +247,8 @@ export interface ImpletStudioProps {
   extraExportActions?: ExportActions
   /** Optional custom footer slot below the studio grid. */
   footerSlot?: ReactNode
+  /** Optional content pinned to the top center of the stage, for a host's primary call to action. */
+  stageSlot?: ReactNode
   /** Spread SVG layers apart in mid-air while keeping live gaze active. */
   exploded?: boolean
   /** Custom 3D key-light X/Y offset in [-1..1]. */
@@ -337,6 +339,7 @@ export function ImpletStudio({
   showNameInput = true,
   extraExportActions,
   footerSlot,
+  stageSlot,
   exploded = false,
   lightX,
   lightY,
@@ -814,6 +817,7 @@ export function ImpletStudio({
                 )}
               </div>
             </div>
+            {stageSlot && <div className="bs-tc">{stageSlot}</div>}
             {!showDnaBar && toast && (
               <span role="status" aria-live="polite" className="bs-preview-badge">
                 {toast}

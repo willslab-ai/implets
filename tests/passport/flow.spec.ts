@@ -13,7 +13,7 @@ test('issue, backup, export, explicitly rename, style, adopt and revert', async 
   await page.goto('/?edit=passport&keep=one#builder')
   const dialog = page.getByRole('dialog'),
     name = dialog.getByRole('textbox'),
-    issue = dialog.getByRole('button', { name: 'Issue Passport', exact: true })
+    issue = dialog.getByRole('button', { name: 'Issue Implet Passport', exact: true })
   await expect(name).toBeFocused()
   expect(page.url()).toContain('?keep=one#builder')
   expect(await page.evaluate(() => window.notices)).toEqual([])
@@ -21,7 +21,7 @@ test('issue, backup, export, explicitly rename, style, adopt and revert', async 
   await expect(issue).toBeDisabled()
   await name.fill('Will')
   await name.press('Enter')
-  await expect(dialog).toHaveAccessibleName('Passport issued')
+  await expect(dialog).toHaveAccessibleName('Implet Passport issued')
   const key = 'implets:passport:v1'
   const snapshot = () => page.evaluate(k => JSON.parse(localStorage.getItem(k)!), key)
   const first = await snapshot()
@@ -43,14 +43,14 @@ test('issue, backup, export, explicitly rename, style, adopt and revert', async 
   await dialog.getByText('Download PNG').click()
   expect((await png).suggestedFilename()).toBe('will-passport.png')
   await page.keyboard.press('Escape')
-  const edit = page.getByRole('button', { name: /Edit Passport/ })
+  const edit = page.getByRole('button', { name: /Edit Implet Passport/ })
   await edit.click()
   await name.fill('Poppy')
   await expect(dialog.getByText('Name: Will → Poppy')).toBeVisible()
   await dialog.getByRole('button', { name: 'Interior Ice' }).click()
   await expect(dialog.getByText('Interior: cream → ice')).toBeVisible()
-  await dialog.getByRole('button', { name: /Update Passport/ }).click()
-  await expect(dialog).toHaveAccessibleName('Passport updated')
+  await dialog.getByRole('button', { name: /Update Implet Passport/ }).click()
+  await expect(dialog).toHaveAccessibleName('Implet Passport updated')
   expect(await snapshot()).toMatchObject({
     writeVersion: 2,
     passport: { pid: first.passport.pid, createdAt: first.passport.createdAt, revision: 2, pageStyle: 'ice' }
@@ -202,7 +202,7 @@ test('editable restore and unverified facsimile preserve the appropriate identit
   await expect(dialog).toHaveAccessibleName('My Passport')
   const before = await page.evaluate(() => localStorage.getItem('implets:passport:v1'))
   await page.keyboard.press('Escape')
-  await page.getByRole('button', { name: /Edit Passport/ }).click()
+  await page.getByRole('button', { name: /Edit Implet Passport/ }).click()
   await upload({
     ...identity,
     registeredAt: 'EXAMPLE.COM',
@@ -261,8 +261,8 @@ test('checked HTTPS host takes precedence, restores and reconciles exactly once'
     'https://studio.example.com/passport/#restore'
   )
   await dialog.getByRole('textbox').fill(fields.displayName)
-  await dialog.getByRole('button', { name: 'Issue Passport', exact: true }).click()
-  await expect(dialog).toHaveAccessibleName('Passport issued', { timeout: 22000 })
+  await dialog.getByRole('button', { name: 'Issue Implet Passport', exact: true }).click()
+  await expect(dialog).toHaveAccessibleName('Implet Passport issued', { timeout: 22000 })
   await page.evaluate(() => window.finishSave!(window.outcomes[window.lastDraft!.requestId]))
   expect(await page.evaluate(() => [window.notices, localStorage.getItem('implets:passport:v1')])).toEqual([
     ['save'],

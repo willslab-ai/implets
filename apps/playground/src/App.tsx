@@ -215,6 +215,7 @@ export function App() {
           exploded={exploded}
           lightX={lightX}
           lightY={lightY}
+          stageSlot={passport.footer}
           footerSlot={
             <div className="pg-inspector-inline">
               <div className="pg-toggles">
@@ -238,7 +239,6 @@ export function App() {
                   </label>
                 )}
               </div>
-              {passport.footer}
               <span className="pg-stat">
                 {svgMetrics.nodes} SVG nodes · {svgMetrics.kb} kB raw SVG{copiedMsg ? ` · ${copiedMsg}` : ''}
               </span>

@@ -129,6 +129,9 @@
   gap: 4px;
 }
 .bs-tl { top: 8px; left: 8px; }
+/* Host call to action, centered on the top edge; drops below the corner controls on narrow stages. */
+.bs-tc { position: absolute; z-index: 3; top: 8px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 16px); }
+@media (max-width: 640px) { .bs-tc { top: 48px; } }
 .bs-tr { top: 8px; right: 8px; }
 .bs-bl { bottom: 8px; left: 8px; }
 .bs-br {
