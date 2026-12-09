@@ -38,7 +38,8 @@ describe('@implets/react', () => {
     const host = document.createElement('div')
     host.innerHTML = renderToString(<ImpletStudio stageSize={260} showNameInput={false} />)
     expect(host.querySelector('.bs-stage-bot svg')?.getAttribute('width')).toBe('260')
-    expect(host.querySelector('.bs-br')).toBeNull()
+    expect(host.querySelector('.bs-name-input')).toBeNull()
+    expect(host.querySelector('.bs-look-dice')).toBeTruthy()
     host.innerHTML = renderToString(<ImpletStudio />)
     expect(host.querySelector('.bs-stage-bot svg')?.getAttribute('width')).toBe('436')
     expect(host.querySelector('.bs-name-input')).toBeTruthy()
@@ -69,7 +70,7 @@ describe('@implets/react', () => {
       </StrictMode>
     )
 
-    const randomizeBtn = container.querySelector('button[title="Randomize unlocked slots"]') as HTMLButtonElement
+    const randomizeBtn = container.querySelector('button[title="Randomize the look (unlocked slots)"]') as HTMLButtonElement
     expect(randomizeBtn).not.toBeNull()
 
     await click(randomizeBtn)
@@ -88,7 +89,7 @@ describe('@implets/react', () => {
 
     await mount(<ImpletStudio onChange={onChange} />, studioHost)
 
-    const randomizeBtn = studioHost.querySelector('button[title="Randomize unlocked slots"]') as HTMLButtonElement
+    const randomizeBtn = studioHost.querySelector('button[title="Randomize the look (unlocked slots)"]') as HTMLButtonElement
     await click(randomizeBtn)
     expect(onChange).toHaveBeenCalledTimes(1)
 

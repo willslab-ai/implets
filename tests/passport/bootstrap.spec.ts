@@ -63,7 +63,7 @@ test('Studio DNA events represent explicit edits and never write on navigation o
   await page.goto('/?u=example')
   const name = page.locator('.bs-name-input')
   await expect(name).toHaveValue('Will')
-  await page.getByTitle('Randomize unlocked slots').click()
+  await page.getByTitle('Randomize the look (unlocked slots)').click()
   await expect.poll(() => page.evaluate(() => window.notices.length)).toBe(1)
   await expect(name).toHaveValue('Will')
   await page.getByTitle('Suggest a cute Implet name').click()

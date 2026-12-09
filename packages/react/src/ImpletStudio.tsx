@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { Dices, Lock, MoreHorizontal, Undo2, Unlock } from 'lucide-react'
+import { Dices, Lock, MoreHorizontal, Shuffle, Undo2, Unlock } from 'lucide-react'
 import * as C from '@implets/core'
 import type { ImpletConfig, ImpletSlot } from '@implets/core'
 import { Implet, useSvgId } from './Implet.js'
@@ -247,6 +247,8 @@ export interface ImpletStudioProps {
   extraExportActions?: ExportActions
   /** Optional custom footer slot below the studio grid. */
   footerSlot?: ReactNode
+  /** Optional content pinned to the top center of the stage, for a host's primary call to action. */
+  stageSlot?: ReactNode
   /** Spread SVG layers apart in mid-air while keeping live gaze active. */
   exploded?: boolean
   /** Custom 3D key-light X/Y offset in [-1..1]. */
@@ -337,6 +339,7 @@ export function ImpletStudio({
   showNameInput = true,
   extraExportActions,
   footerSlot,
+  stageSlot,
   exploded = false,
   lightX,
   lightY,
@@ -356,6 +359,7 @@ export function ImpletStudio({
   const [backdrop, setBackdrop] = useState<BackdropId>('soft')
   const [locks, setLocks] = useState<Record<TabId, boolean>>({ body: false, eyes: false, head: false, face: false, neck: false })
   const [openMenu, setOpenMenu] = useState(false)
+  const [openBackdrop, setOpenBackdrop] = useState(false)
   const [openColorSlot, setOpenColorSlot] = useState<ColorSlot | null>(null)
   const [undoStack, setUndoStack] = useState<ImpletConfig[]>([])
   const [toast, flashToast] = useToast()
@@ -427,6 +431,7 @@ export function ImpletStudio({
       if (e.key === 'Escape') {
         if (openColorSlot) setOpenColorSlot(null)
         else if (openMenu) setOpenMenu(false)
+        else if (openBackdrop) setOpenBackdrop(false)
       }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
         const active = document.activeElement as HTMLElement | null
@@ -438,7 +443,7 @@ export function ImpletStudio({
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [openColorSlot, openMenu, handleUndo])
+  }, [openColorSlot, openMenu, openBackdrop, handleUndo])
 
   const colorsOnBot = useMemo(() => {
     const out: Array<{ hex: string; label: string }> = []
@@ -722,6 +727,7 @@ export function ImpletStudio({
       onClick={() => {
         if (openColorSlot) setOpenColorSlot(null)
         if (openMenu) setOpenMenu(false)
+        if (openBackdrop) setOpenBackdrop(false)
       }}
     >
       <div className="bs-grid">
@@ -755,25 +761,31 @@ export function ImpletStudio({
         <div className="bs-stage-col">
           <div style={{ minHeight: `min(100cqi, ${stageSize + 8}px)` }} className={`bs-stage${backdrop !== 'soft' ? ` bg-${backdrop}` : ''}`}>
             <div className="bs-tl">
-              <div className="bs-bg-dots" title="Stage backdrop">
-                {BACKDROPS.map(([id, tip]) => (
+              <div className={`bs-bg-dots${openBackdrop ? ' open' : ''}`} role="group" aria-label="Stage backdrop" onClick={e => e.stopPropagation()}>
+                {(openBackdrop ? BACKDROPS : BACKDROPS.filter(([id]) => id === backdrop)).map(([id, tip]) => (
                   <button
                     key={id}
                     type="button"
                     className={`bs-bg-dot d-${id}${backdrop === id ? ' active' : ''}`}
-                    title={`Backdrop: ${tip}`}
-                    onClick={() => setBackdrop(id)}
+                    title={openBackdrop ? `Backdrop: ${tip}` : `Backdrop: ${tip} (change)`}
+                    aria-label={openBackdrop ? `Backdrop: ${tip}` : `Change backdrop (now ${tip})`}
+                    aria-expanded={openBackdrop ? undefined : false}
+                    aria-pressed={openBackdrop ? backdrop === id : undefined}
+                    onClick={() => {
+                      if (!openBackdrop) {
+                        setOpenMenu(false)
+                        setOpenColorSlot(null)
+                        setOpenBackdrop(true)
+                        return
+                      }
+                      setBackdrop(id)
+                      setOpenBackdrop(false)
+                    }}
                   />
                 ))}
               </div>
             </div>
             <div className="bs-tr">
-              <button type="button" className="bs-btn icon" title={`Undo (${undoStack.length})`} disabled={!undoStack.length} onClick={handleUndo}>
-                <Undo2 size={16} />
-              </button>
-              <button type="button" className="bs-btn icon" title="Randomize unlocked slots" onClick={randomize}>
-                <Dices size={16} />
-              </button>
               <div className="bs-menu-anchor" onClick={e => e.stopPropagation()}>
                 <button
                   type="button"
@@ -781,6 +793,7 @@ export function ImpletStudio({
                   title="More actions"
                   onClick={() => {
                     setOpenColorSlot(null)
+                    setOpenBackdrop(false)
                     setOpenMenu(v => !v)
                   }}
                 >
@@ -788,6 +801,18 @@ export function ImpletStudio({
                 </button>
                 {openMenu && (
                   <div className="bs-menu">
+                    <button
+                      type="button"
+                      className="bs-menu-item"
+                      title="Undo (Ctrl/⌘+Z)"
+                      disabled={!undoStack.length}
+                      onClick={() => {
+                        setOpenMenu(false)
+                        handleUndo()
+                      }}
+                    >
+                      <Undo2 size={14} /> Undo{undoStack.length ? ` (${undoStack.length})` : ''}
+                    </button>
                     <button
                       type="button"
                       className="bs-menu-item"
@@ -814,6 +839,7 @@ export function ImpletStudio({
                 )}
               </div>
             </div>
+            {stageSlot && <div className="bs-tc">{stageSlot}</div>}
             {!showDnaBar && toast && (
               <span role="status" aria-live="polite" className="bs-preview-badge">
                 {toast}
@@ -828,30 +854,37 @@ export function ImpletStudio({
                 <span>34px</span>
               </div>
             </div>
-            {showNameInput && (
-              <div className="bs-br">
-                <input
-                  type="text"
-                  className="bs-name-input"
-                  value={name}
-                  placeholder="Name…"
-                  aria-label="Implet name"
-                  onChange={e => setName(e.target.value)}
-                />
-                <button
-                  type="button"
-                  className="bs-name-dice"
-                  title="Suggest a cute Implet name"
-                  onClick={() => {
-                    const next = pickCuteName(name)
-                    setName(next)
-                    flashToast(`Meet ${next}!`)
-                  }}
-                >
-                  <Dices size={14} />
-                </button>
-              </div>
-            )}
+            <div className={`bs-br${showNameInput ? '' : ' bare'}`}>
+              {showNameInput && (
+                <>
+                  <input
+                    type="text"
+                    className="bs-name-input"
+                    value={name}
+                    placeholder="Name…"
+                    aria-label="Implet name"
+                    onChange={e => setName(e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    className="bs-name-dice"
+                    title="Suggest a cute Implet name"
+                    aria-label="Random name"
+                    onClick={() => {
+                      const next = pickCuteName(name)
+                      setName(next)
+                      flashToast(`Meet ${next}!`)
+                    }}
+                  >
+                    <Shuffle size={14} />
+                  </button>
+                  <span className="bs-br-sep" aria-hidden="true" />
+                </>
+              )}
+              <button type="button" className="bs-name-dice bs-look-dice" title="Randomize the look (unlocked slots)" aria-label="Randomize look" onClick={randomize}>
+                <Dices size={15} />
+              </button>
+            </div>
           </div>
         </div>
 

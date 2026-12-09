@@ -32,7 +32,7 @@ A public booklet can display issuer-resolved tiers supplied by its host. An impo
 | Cover copy, top to bottom | IMPLETS · UNIVERSAL REGISTRY, crest, PASSPORT, OFFICIAL IMPLET PASSPORT, chip, OPEN STANDARD · S01. The exterior belongs to the universal registry. |
 | Interior | `obsidian` (Obsidian Holo), `cream` (Banknote Cream), `ice` (Ice Polycarbonate). All twelve cover/paper pairs work. |
 | Signature | `clean` (Caveat), `diplomat` (Sacramento), `flourish` (Herr Von Muellerhoff), `scribble` (initial and FNV-1a name-seeded stroke), `doodle` (Caveat and small face). Regenerate from the normalized bearer name. |
-| Mini cover | Foil bot face and spine on leatherette. Obsidian before issue, then the saved cover. Footer 18 px, nav 13 px, sheet header 30 px. |
+| Mini cover | Foil bot face and spine on leatherette. Obsidian before issue, then the saved cover. Stage pill 18 px, nav 13 px, sheet header 30 px. |
 
 ### Booklet
 
@@ -196,7 +196,7 @@ Return typed errors for missing context, decode, taint and null/failed PNG encod
 
 ## 4. Studio integration
 
-Use the existing controlled name, change callbacks and `footerSlot` in the playground. Keep the `<ImpletStudio />` API and core unchanged. The playground owns the nav chip, sheet, viewer and persistence adapter.
+Use the existing controlled name and change callbacks in the playground, and put the Create/Edit button in `<ImpletStudio />`'s `stageSlot`: a pill centered on the top edge of the stage, between the backdrop picker and the ⋯ menu (Will, 2026-12-09: the footer button was easy to miss). `stageSlot` is the only API addition; keep core unchanged. The playground owns the nav chip, sheet, viewer and persistence adapter.
 
 ### 4.1 Bootstrap and host interface
 
@@ -276,11 +276,11 @@ Validate and project the reply before updating UI. On issue require a valid newl
 
 Keep three distinct values: the saved snapshot, the Studio working look/name, and the sheet draft copied at open. On entry, look precedence is valid `?dna=`, supported adoption/remix input, saved identity, then the playground default. With an Implet Passport, initialize the name from its **displayName** regardless of incoming look. Adopt, randomize and DNA links change only the look. Typing a name or using the name dice is an explicit name edit. Opening the sheet never writes. Cancel/Esc discards sheet edits and preserves the pre-sheet Studio state. Revert restores both saved DNA and saved displayName to Studio; it does not write. A successful save updates both the saved snapshot and Studio name/look.
 
-Canonicalize **both** DNA values through core, normalize both names, compare the three style enums separately. On the footer and nav, use saved cover and bearer identity. First visit shows **Create Implet Passport**. After issue show **Edit Implet Passport** with name and tag; an unsaved Studio identity difference adds amber **LOOK CHANGED**. The nav chip opens the owner menu, with Revert when changed. In standalone offer import and backup; in hosted mode offer the public link. **Open my booklet** always selects the owner destination.
+Canonicalize **both** DNA values through core, normalize both names, compare the three style enums separately. On the stage pill and nav, use saved cover and bearer identity. First visit shows **Create Implet Passport**. After issue show **Edit Implet Passport** with name and tag; an unsaved Studio identity difference adds amber **LOOK CHANGED**. The nav chip opens the owner menu, with Revert when changed. In standalone offer import and backup; in hosted mode offer the public link. **Open my booklet** always selects the owner destination.
 
 #### Where it lives
 
-The Studio nav chip opens the owner menu. The footer opens Create or Edit. From the owner’s booklet, **Customize in Implets Studio ↗** returns to the saved identity. Any bearer can download the share card. Hosted bearers also appear in games and leaderboards, have a public booklet link, and can pair or restore on other devices through their host.
+The Studio nav chip opens the owner menu. The stage pill opens Create or Edit. From the owner’s booklet, **Customize in Implets Studio ↗** returns to the saved identity. Any bearer can download the share card. Hosted bearers also appear in games and leaderboards, have a public booklet link, and can pair or restore on other devices through their host.
 
 To change a look, try it in Studio, follow the amber indicator to **Edit Implet Passport**, review the diff and choose **Update Implet Passport**. Revert restores the saved look and name. Studio opens with the saved look by default. Style edits keep the current printed revision.
 
