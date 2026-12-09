@@ -856,4 +856,8 @@
     font-size: 12px;
     padding: 7px 13px 7px 8px;
   }
+  /* The nav chip already shows the callsign; keep the pill clear of the corner buttons. */
+  .bs-tc .pp-studio .pp-btn small {
+    display: none;
+  }
 }

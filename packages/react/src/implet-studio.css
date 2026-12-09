@@ -129,9 +129,8 @@
   gap: 4px;
 }
 .bs-tl { top: 8px; left: 8px; }
-/* Host call to action, centered on the top edge; drops below the corner controls on narrow stages. */
+/* Host call to action, centered on the top edge between the backdrop and menu buttons. */
 .bs-tc { position: absolute; z-index: 3; top: 8px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 16px); }
-@media (max-width: 640px) { .bs-tc { top: 48px; } }
 .bs-tr { top: 8px; right: 8px; }
 .bs-bl { bottom: 8px; left: 8px; }
 .bs-br {
@@ -143,6 +142,9 @@
   border: 1px solid rgba(255, 255, 255, 0.2);
   backdrop-filter: blur(6px);
 }
+.bs-br.bare { padding: 2px 3px; }
+.bs-br-sep { width: 1px; align-self: stretch; margin: 3px 1px; background: rgba(255, 255, 255, 0.22); }
+.bs-stage.bg-light .bs-br-sep { background: rgba(22, 24, 34, 0.18); }
 .bs-bg-dots {
   display: inline-flex;
   align-items: center;
@@ -196,7 +198,10 @@
   padding: 0;
 }
 .bs-name-dice:hover { background: rgba(255, 255, 255, 0.26); }
+.bs-look-dice { width: 28px; height: 28px; background: rgba(59, 130, 246, 0.42); }
+.bs-look-dice:hover { background: rgba(59, 130, 246, 0.62); }
 .bs-stage.bg-light .bs-name-dice { background: rgba(22, 24, 34, 0.08); color: #161822; }
+.bs-stage.bg-light .bs-look-dice { background: rgba(37, 99, 235, 0.16); }
 
 .bs-roster-inset {
   display: inline-flex;
@@ -313,6 +318,8 @@
   cursor: pointer;
 }
 .bs-menu-item:hover { background: var(--bs-secondary); }
+.bs-menu-item { display: flex; align-items: center; gap: 6px; }
+.bs-menu-item:disabled { opacity: 0.45; cursor: default; }
 .bs-menu-item.danger { color: #f87171; }
 
 .bs-editor { min-height: 268px; gap: 10px; }

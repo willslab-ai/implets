@@ -196,7 +196,7 @@ Return typed errors for missing context, decode, taint and null/failed PNG encod
 
 ## 4. Studio integration
 
-Use the existing controlled name and change callbacks in the playground, and put the Create/Edit button in `<ImpletStudio />`'s `stageSlot`: a pill centered on the top edge of the stage (Will, 2026-12-09: the footer button was easy to miss). `stageSlot` is the only API addition; keep core unchanged. The playground owns the nav chip, sheet, viewer and persistence adapter.
+Use the existing controlled name and change callbacks in the playground, and put the Create/Edit button in `<ImpletStudio />`'s `stageSlot`: a pill centered on the top edge of the stage, between the backdrop picker and the ⋯ menu (Will, 2026-12-09: the footer button was easy to miss). `stageSlot` is the only API addition; keep core unchanged. The playground owns the nav chip, sheet, viewer and persistence adapter.
 
 ### 4.1 Bootstrap and host interface
 
