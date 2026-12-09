@@ -3,7 +3,7 @@
   "version": "0.4.1",
   "description": "React <Implet /> avatar component and drop-in <ImpletStudio /> customizer.",
   "license": "MIT",
-  "author": "Will Cunningham (WillsLab)",
+  "author": "WillsLab",
   "homepage": "https://willslab.ai/implets/",
   "repository": {
     "type": "git",

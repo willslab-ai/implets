@@ -3,7 +3,7 @@
   "version": "0.4.1",
   "description": "Zero-framework <implet-face> Custom Element for plain HTML, Vue, Svelte, Electron, Gradio, and Streamlit.",
   "license": "MIT",
-  "author": "Will Cunningham (WillsLab)",
+  "author": "WillsLab",
   "homepage": "https://willslab.ai/implets/",
   "repository": {
     "type": "git",

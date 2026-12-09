@@ -13,4 +13,4 @@ const svg = renderImpletSvg(config, { size: 128 })
 
 ## License
 
-MIT © Will Cunningham (WillsLab)
+MIT © WillsLab

@@ -1,9 +1,9 @@
 {
   "name": "@implets/passport",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Portable Implet passports, booklets and share cards.",
   "license": "MIT",
-  "author": "Will Cunningham (WillsLab)",
+  "author": "WillsLab",
   "homepage": "https://willslab.ai/implets/",
   "repository": {
     "type": "git",
