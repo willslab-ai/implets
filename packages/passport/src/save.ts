@@ -39,7 +39,14 @@ export interface NextStep {
   href: string
   blurb?: string
 }
+export interface KeepStep {
+  label: string
+  available(): boolean
+  signInAvailable?(): boolean
+  run(): Promise<'saved' | 'cancelled' | 'unavailable' | 'already'>
+}
 export interface PassportPreload {
+  keep?: KeepStep
   registrar: string
   registrarCode?: string
   next?: NextStep
@@ -98,7 +105,14 @@ export function resolveMode(flag: string, global: Window & { __IMPLETS_HOST__?: 
         next = { label, href, ...(blurb && { blurb }) }
       }
     }
+    const action = api.keep
+    const keep = action && typeof action.label === 'string' && clean(action.label).trim() &&
+      action.label.length <= 32 && typeof action.available === 'function' && typeof action.run === 'function'
+      ? { label: clean(action.label).trim(), available: action.available.bind(action), run: action.run.bind(action),
+          ...(typeof action.signInAvailable === 'function' && { signInAvailable: action.signInAvailable.bind(action) }) }
+      : undefined
     const host: PassportPreload = {
+      ...(keep && { keep }),
       registrar,
       registrarCode: api.registrarCode,
       ...(next && { next }),

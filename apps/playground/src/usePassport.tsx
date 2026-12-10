@@ -63,6 +63,21 @@ export function usePassport(
   const [evicted, setEvicted] = useState(false),
     [reset, setReset] = useState(false)
   const [recoveryBackup, setRecoveryBackup] = useState<PassportPublic | null>(null)
+  const [keepState, setKeepState] = useState<'idle' | 'busy' | 'saved' | 'unavailable'>('idle')
+  const [keepNote, setKeepNote] = useState('')
+  const showKeep = panel === 'success' && mark === 'issue' && host?.keep && (keepState !== 'idle' || host.keep.available())
+  async function keepPassport() {
+    if (!host?.keep || keepState === 'busy') return
+    setKeepState('busy')
+    setKeepNote('')
+    try {
+      const result = await host.keep.run()
+      setKeepState(result === 'already' ? 'saved' : result === 'cancelled' ? 'idle' : result)
+    } catch (e) {
+      setKeepNote(e instanceof Error && e.message === 'Tap again' ? 'Tap again' : 'Try again.')
+      setKeepState('idle')
+    }
+  }
   const [incoming, setIncoming] = useState<PassportPublic | null>(null)
   const intent = useRef<ReturnType<typeof hostedIntent> | null>(null),
     busy = useRef(false)
@@ -175,6 +190,8 @@ export function usePassport(
     setMark(kind)
     setMsg(origin === 'book' ? 'Style saved' : '')
     setConflict(null)
+    setKeepState('idle')
+    setKeepNote('')
     setPanel(origin === 'book' ? 'book' : 'success')
     setEvicted(false)
     window.dispatchEvent(
@@ -524,8 +541,14 @@ export function usePassport(
                           </button>
                         )
                       )}
+                      {showKeep && (keepState === 'unavailable'
+                        ? <span role="status">Passkeys aren't available here</span>
+                        : <button className="btn" disabled={keepState !== 'idle'} onClick={keepPassport}>
+                            {keepState === 'saved' ? '✓ Saved with a passkey' : host.keep!.label}
+                          </button>)}
+                      {keepNote && <span role="status">{keepNote}</span>}
                       <button className={'btn' + (host && !host.next ? ' pri' : '')} onClick={booklet}>
-                        {host && mark === 'issue' ? 'See my Passport · save your key' : 'See my Passport'}
+                        {host && mark === 'issue' && (!showKeep || keepState === 'unavailable') ? 'See my Passport · save your key' : 'See my Passport'}
                       </button>
                       <div className="acts-row">
                         <button className="btn lnk" onClick={() => setPanel('card')}>
@@ -582,7 +605,7 @@ export function usePassport(
                       )}
                       {host && !base && (
                         <a href={host.restoreHref} className="lnk">
-                          Already have a Passport? Pair or restore →
+                          {host?.keep && (host.keep.signInAvailable?.() ?? true) ? 'Already have a Passport? Sign in →' : 'Already have a Passport? Pair or restore →'}
                         </a>
                       )}
                       {incoming && (

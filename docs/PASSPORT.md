@@ -200,6 +200,8 @@ Use the existing controlled name and change callbacks in the playground, and put
 
 ### 4.1 Bootstrap and host interface
 
+A host can supply an optional `keep` action with a label (1–32 characters), synchronous `available()` and `run()` returning a promise of `saved`, `already`, `cancelled` or `unavailable`. The optional `signInAvailable()` controls the restore link wording independently of enrollment. Studio validates and binds these methods to the host action.
+
 Resolve mode **once**, before reading local identity. `VITE_PASSPORT` accepts `standalone` (default when unset) or `off`. Invalid build values fail configuration validation. A valid preload supplied before the Studio module selects **hosted**, including on an `off` deployment. With **no preload**, `off` hides all Implet Passport entry points and ignores the edit deep link; `standalone` enables the local flow. A present but malformed preload fails closed with a host integration error and disables issue/edit. This lets a deployment stage the host script while every ordinary deployment ships standalone.
 
 The host places `window.__IMPLETS_HOST__` before Studio loads. Require `registrar` to be a valid domain equal to `location.hostname` or a parent at a **dot boundary**, ignoring case. A sibling, suffix-only match, IP literal or public suffix alone is invalid. The host checks the public suffix list before emitting its preload and explicitly configures any owned parent registrar. The client validates domain syntax and dot-boundary hostname binding. For local development and Playwright, use a test-only DNS or hosts mapping from `studio.example.com` to loopback and serve the fixture over locally trusted HTTPS with registrar `EXAMPLE.COM`. Exercise the same binding checks as production. Never infer the operating mode from `registeredAt`.
@@ -274,6 +276,8 @@ Validate and project the reply before updating UI. On issue require a valid newl
 4. **R-SAVE-11** — Prompt for a downloadable backup immediately after standalone issue. Export only `{format:'passport',v:1,passport}`. Confirm before replacing a readable identity. Import takes the active local writeVersion + 1, or 1 if empty, and retains validated revision, registrar, createdAt and PID.
 
 ### 4.3 Editing and presentation
+
+On issue, an available host keep action follows the next step. Studio invokes it directly in the click gesture. Saved and already enrolled show the saved confirmation. Cancellation leaves the action available. An unavailable action restores the recovery-key link label.
 
 Keep three distinct values: the saved snapshot, the Studio working look/name, and the sheet draft copied at open. On entry, look precedence is valid `?dna=`, supported adoption/remix input, saved identity, then the playground default. With an Implet Passport, initialize the name from its **displayName** regardless of incoming look. Adopt, randomize and DNA links change only the look. Typing a name or using the name dice is an explicit name edit. Opening the sheet never writes. Cancel/Esc discards sheet edits and preserves the pre-sheet Studio state. Revert restores both saved DNA and saved displayName to Studio; it does not write. A successful save updates both the saved snapshot and Studio name/look.
 
