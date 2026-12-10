@@ -514,6 +514,33 @@
 .pp-studio .acts .btn.pri small {
   color: #bfdbfe;
 }
+.pp-studio .acts p {
+  margin: 0 0 4px;
+  color: #a8b6cb;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.pp-studio .acts > .btn {
+  justify-content: center;
+}
+.pp-studio .acts a.btn.pri {
+  justify-content: center;
+  padding: 11px 14px;
+  font-size: 14px;
+  text-decoration: none;
+}
+.pp-studio .acts-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+.pp-studio .acts-row .btn.lnk {
+  background: none;
+  border: 0;
+  padding: 6px 2px;
+  color: #93c5fd;
+  justify-content: flex-start;
+}
 .pp-studio .mode-tag {
   font-family: var(--mono);
   font-size: 8.5px;
@@ -831,5 +858,33 @@
   }
   .pp-studio .pp-wide .sh-top svg {
     height: 24px;
+  }
+}
+
+/* Primary entry point, pinned to the top center of the Studio stage. */
+.bs-tc .pp-studio .pp-btn {
+  position: relative;
+  padding: 8px 16px 8px 9px;
+  border-radius: 999px;
+  font-size: 13px;
+  white-space: nowrap;
+  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.bs-tc .pp-studio .pp-btn.ghost {
+  background: rgba(15, 23, 42, 0.82);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+}
+.bs-tc .pp-studio .pp-btn small {
+  font-size: 10px;
+}
+@media (max-width: 640px) {
+  .bs-tc .pp-studio .pp-btn {
+    font-size: 12px;
+    padding: 7px 13px 7px 8px;
+  }
+  /* The nav chip already shows the callsign; keep the pill clear of the corner buttons. */
+  .bs-tc .pp-studio .pp-btn small {
+    display: none;
   }
 }

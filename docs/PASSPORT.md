@@ -32,7 +32,7 @@ A public booklet can display issuer-resolved tiers supplied by its host. An impo
 | Cover copy, top to bottom | IMPLETS · UNIVERSAL REGISTRY, crest, PASSPORT, OFFICIAL IMPLET PASSPORT, chip, OPEN STANDARD · S01. The exterior belongs to the universal registry. |
 | Interior | `obsidian` (Obsidian Holo), `cream` (Banknote Cream), `ice` (Ice Polycarbonate). All twelve cover/paper pairs work. |
 | Signature | `clean` (Caveat), `diplomat` (Sacramento), `flourish` (Herr Von Muellerhoff), `scribble` (initial and FNV-1a name-seeded stroke), `doodle` (Caveat and small face). Regenerate from the normalized bearer name. |
-| Mini cover | Foil bot face and spine on leatherette. Obsidian before issue, then the saved cover. Footer 18 px, nav 13 px, sheet header 30 px. |
+| Mini cover | Foil bot face and spine on leatherette. Obsidian before issue, then the saved cover. Stage pill 18 px, nav 13 px, sheet header 30 px. |
 
 ### Booklet
 
@@ -70,7 +70,7 @@ For `n` unique stamps the number of visa leaves is `2 × ceil((ceil(n/4) + 1) / 
 
 Ship `@implets/passport` as framework-agnostic ESM. Declare `@implets/core` as a **peerDependency** `>=0.4.0 <1` and a matching devDependency for workspace builds. Externalize core. Build after core with esbuild, terser and declaration emit. Export JS and types from `.`, scoped styles from `./passport.css`, and list CSS in `sideEffects`. Wire the workspace into root build/typecheck and alias `@implets/passport` to its source in Vitest. Core keeps its own 25 kB gzip gate. Measure the published Implet Passport JS entry (≤20 kB gzip, core external) and **passport.css** (≤6 kB gzip) separately. Smoke-test a packed tarball in a clean consumer by importing the JS, compiling the types and resolving the CSS.
 
-No top-level access to window, document, fonts, canvas or ResizeObserver. Create observers, listeners and unique SVG ID counters per mount, seeded by a document-unique mount prefix. Disconnect and dispose on unmount. Scope CSS resets, custom properties and selectors to the Implet Passport root. Mounting the package initiates zero requests. The Studio supplies fonts; its standalone flow makes zero **third-party** requests. Lazy-load first-party Latin WOFF2 faces at the first Implet Passport surface or export. Include their SIL OFL files. The six comp fonts together occupy under 200 KiB, the total Studio font transfer budget before HTTP compression.
+No top-level access to window, document, fonts, canvas or ResizeObserver. Create observers, listeners and unique SVG ID counters per mount, seeded by a document-unique mount prefix. Disconnect and dispose on unmount. Scope CSS resets, custom properties and selectors to the Implet Passport root. Mounting the package initiates zero requests. The Studio supplies fonts; its standalone flow makes zero **third-party** requests. Lazy-load first-party Latin WOFF2 faces at the first Implet Passport surface or export. The Studio shows its Passport pill on first paint, so it loads its faces with its first stylesheet and preloads the three UI faces, which means its text never re-measures after drawing. Include their SIL OFL files. The six comp fonts together occupy under 200 KiB, the total Studio font transfer budget before HTTP compression.
 
 | Family | Required weights | Role |
 |---|---|---|
@@ -196,9 +196,11 @@ Return typed errors for missing context, decode, taint and null/failed PNG encod
 
 ## 4. Studio integration
 
-Use the existing controlled name, change callbacks and `footerSlot` in the playground. Keep the `<ImpletStudio />` API and core unchanged. The playground owns the nav chip, sheet, viewer and persistence adapter.
+Use the existing controlled name and change callbacks in the playground, and put the Create/Edit button in `<ImpletStudio />`'s `stageSlot`: a pill centered on the top edge of the stage, between the backdrop picker and the ⋯ menu (Will, 2026-12-09: the footer button was easy to miss). `stageSlot` is the only API addition; keep core unchanged. The playground owns the nav chip, sheet, viewer and persistence adapter.
 
 ### 4.1 Bootstrap and host interface
+
+A host can supply an optional `keep` action with a label (1–32 characters), synchronous `available()` and `run()` returning a promise of `saved`, `already`, `cancelled` or `unavailable`. The optional `signInAvailable()` controls the restore link wording independently of enrollment. Studio validates and binds these methods to the host action.
 
 Resolve mode **once**, before reading local identity. `VITE_PASSPORT` accepts `standalone` (default when unset) or `off`. Invalid build values fail configuration validation. A valid preload supplied before the Studio module selects **hosted**, including on an `off` deployment. With **no preload**, `off` hides all Implet Passport entry points and ignores the edit deep link; `standalone` enables the local flow. A present but malformed preload fails closed with a host integration error and disables issue/edit. This lets a deployment stage the host script while every ordinary deployment ships standalone.
 
@@ -229,6 +231,7 @@ type Outcome = { state: 'pending' | 'absent' } |
 interface PassportPreload {
   registrar: string
   registrarCode?: string
+  next?: { label: string, href: string, blurb?: string }
   initial: { saved: Snapshot | null }
   savePassport(draft: Draft): Promise<SaveReply>
   reconcile(requestId: string): Promise<Outcome>
@@ -238,7 +241,7 @@ interface PassportPreload {
 }
 ```
 
-Every interface member is required except those marked `?`. `initial.saved:null` means hosted first run. Read the saved look directly from `initial.saved.passport.dna` when the snapshot exists. Validate the entire initial snapshot and registrar binding. Keep unsaved drafts in memory. Resolve and validate every href; ownerHref opens the owner's booklet and must be distinct from publicHref, which supplies the public share link. Example paths are `/passport/`, `/passport/?look=7K4M9P2Q8R` and `/passport/#restore`. A URL or a view flag never authorises access.
+Every interface member is required except those marked `?`. `next` is the host's call to action after a save (for example **Play a game →** on a games site). Validate its href like any other; drop an invalid `next` rather than failing. `initial.saved:null` means hosted first run. Read the saved look directly from `initial.saved.passport.dna` when the snapshot exists. Validate the entire initial snapshot and registrar binding. Keep unsaved drafts in memory. Resolve and validate every href; ownerHref opens the owner's booklet and must be distinct from publicHref, which supplies the public share link. Example paths are `/passport/`, `/passport/?look=7K4M9P2Q8R` and `/passport/#restore`. A URL or a view flag never authorises access.
 
 When a preload appears on an origin that already has a standalone identity, ignore the local store for Studio identity and writes. Offer an explicitly selected standalone backup export from that store. Leave local bytes intact. A hosted first run shows **Already have an Implet Passport? Pair or restore →** via restoreHref before the Issue button.
 
@@ -274,13 +277,15 @@ Validate and project the reply before updating UI. On issue require a valid newl
 
 ### 4.3 Editing and presentation
 
+On issue, an available host keep action follows the next step. Studio invokes it directly in the click gesture. Saved and already enrolled show the saved confirmation. Cancellation leaves the action available. An unavailable action restores the recovery-key link label.
+
 Keep three distinct values: the saved snapshot, the Studio working look/name, and the sheet draft copied at open. On entry, look precedence is valid `?dna=`, supported adoption/remix input, saved identity, then the playground default. With an Implet Passport, initialize the name from its **displayName** regardless of incoming look. Adopt, randomize and DNA links change only the look. Typing a name or using the name dice is an explicit name edit. Opening the sheet never writes. Cancel/Esc discards sheet edits and preserves the pre-sheet Studio state. Revert restores both saved DNA and saved displayName to Studio; it does not write. A successful save updates both the saved snapshot and Studio name/look.
 
-Canonicalize **both** DNA values through core, normalize both names, compare the three style enums separately. On the footer and nav, use saved cover and bearer identity. First visit shows **Create Implet Passport**. After issue show **Edit Implet Passport** with name and tag; an unsaved Studio identity difference adds amber **LOOK CHANGED**. The nav chip opens the owner menu, with Revert when changed. In standalone offer import and backup; in hosted mode offer the public link. **Open my booklet** always selects the owner destination.
+Canonicalize **both** DNA values through core, normalize both names, compare the three style enums separately. On the stage pill and nav, use saved cover and bearer identity. First visit shows **Create Implet Passport**. After issue show **Edit Implet Passport** with name and tag; an unsaved Studio identity difference adds amber **LOOK CHANGED**. The nav chip opens the owner menu, with Revert when changed. In standalone offer import and backup; in hosted mode offer the public link. **Open my booklet** always selects the owner destination.
 
 #### Where it lives
 
-The Studio nav chip opens the owner menu. The footer opens Create or Edit. From the owner’s booklet, **Customize in Implets Studio ↗** returns to the saved identity. Any bearer can download the share card. Hosted bearers also appear in games and leaderboards, have a public booklet link, and can pair or restore on other devices through their host.
+The Studio nav chip opens the owner menu. The stage pill opens Create or Edit. From the owner’s booklet, **Customize in Implets Studio ↗** returns to the saved identity. Any bearer can download the share card. Hosted bearers also appear in games and leaderboards, have a public booklet link, and can pair or restore on other devices through their host.
 
 To change a look, try it in Studio, follow the amber indicator to **Edit Implet Passport**, review the diff and choose **Update Implet Passport**. Revert restores the saved look and name. Studio opens with the saved look by default. Style edits keep the current printed revision.
 
@@ -294,11 +299,23 @@ To change a look, try it in Studio, follow the amber indicator to **Edit Implet 
 | Only style differs | **Save style** with current revision | Quiet “Style saved” |
 | No change | Disabled “No changes yet” | No write |
 
-List every changed dimension in the diff. For a rename show **Name: Will → Poppy** even when the look is unchanged. For look changes include side-by-side portraits; for combined edits show the selected style changes as well. The notice-page style picker uses the same explicit save and conflict rules. After saving, offer Download share card, Open my booklet, hosted Copy public link or standalone Download backup, and Back to Studio.
+List every changed dimension in the diff. For a rename show **Name: Will → Poppy** even when the look is unchanged. For look changes include side-by-side portraits; for combined edits show the selected style changes as well. The notice-page style picker uses the same explicit save and conflict rules. After a save, the sheet is titled **<Name> is ready!** on issue. It says what the Passport is for (the host's `next.blurb`, or a backup reminder in standalone), then offers one primary action: the host's `next` link, or **Download backup** in standalone. After that come **See my Passport** (hosted issue: “See my Passport · save your key”) and a small **Share ↗**, which opens the card with download, share and, when hosted, Copy public link. **Close** returns to Studio.
 
 Use a native modal dialog, focus the callsign, trap focus, support Esc/Cancel and restore the opener. Desktop preview and form are side by side. At ≤640 px show a **collapsed** preview summary across the top, then the callsign first in the scrollable form, then the cover, interior and signature pickers on the mid-grey desk tray. Pin primary/cancel actions in a sticky bar above the safe-area inset. Track visualViewport height/offset on resize and scroll, collapse preview and bring the focused callsign into view as the iOS keyboard opens. Keep nav and footer controls reachable at 390 px. `?edit=passport` opens Edit with a saved Implet Passport, Create without one. Consume only that parameter using history.replaceState, preserving other params and hash, even when the flow is disabled.
 
 Emit `implets:dna-change` on window with public `{dna,name}`, debounced 400 ms after user-driven working-look/name changes and **never on mount**. Cancel an outstanding debounce on teardown. Emit `implets:passport-save` once per acknowledged save with `{passport,reason:'issue'|'update'|'theme'}`, including reconciled success. These notifications do not persist or authorise anything.
+
+## Signed stamps v1
+
+`stampMessage(stamp, passport)` encodes six UTF-8 lines joined with LF and no trailing newline. In order, they contain `implet-stamp/v1`, the lowercase ASCII registrar domain, canonical ten-character Passport pid, lowercase ASCII issuer domain, stamp ID and decimal integer epoch milliseconds. Titles, metadata, tier and artwork are presentation fields outside the signature.
+
+`verifyStamp(stamp, passport, keys)` accepts a trusted map in the form `{ [issuer]: { [kid]: rawPublicKeyBase64url } }`. It performs no network requests. The wire signature is `ed25519:<kid>:<unpadded base64url signature>`. The key ID is the first 12 base64url characters of SHA-256 of the raw 32-byte public key. Results are `valid`, `invalid`, `unsigned`, `unknown-key` or `unsupported` when WebCrypto Ed25519 is unavailable.
+
+The issuer publishes `/.well-known/passport-issuer.json` containing `issuer`, `spec: "implet-stamp/v1"` and a `keys` array. Each key has `kid`, `alg: "Ed25519"`, `publicKey` and `status` (`active` or `retired`). Active keys sign on read. Retired keys continue to verify saved copies. Remove compromised keys from the trusted set. There is no per-stamp revocation. Saved stamps on deleted Passports and purged stamps continue to verify while their key is trusted.
+
+### Changelog
+
+**0.2.0** adds the optional hosted keep action, canonical stamp message encoder, offline Ed25519 verifier and shared test vector.
 
 ## 5. Tests and acceptance
 
