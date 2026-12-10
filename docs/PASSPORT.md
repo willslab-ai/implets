@@ -200,6 +200,8 @@ Use the existing controlled name and change callbacks in the playground, and put
 
 ### 4.1 Bootstrap and host interface
 
+A host can supply an optional `keep` action with a label (1–32 characters), synchronous `available()` and `run()` returning a promise of `saved`, `already`, `cancelled` or `unavailable`. The optional `signInAvailable()` controls the restore link wording independently of enrollment. Studio validates and binds these methods to the host action.
+
 Resolve mode **once**, before reading local identity. `VITE_PASSPORT` accepts `standalone` (default when unset) or `off`. Invalid build values fail configuration validation. A valid preload supplied before the Studio module selects **hosted**, including on an `off` deployment. With **no preload**, `off` hides all Implet Passport entry points and ignores the edit deep link; `standalone` enables the local flow. A present but malformed preload fails closed with a host integration error and disables issue/edit. This lets a deployment stage the host script while every ordinary deployment ships standalone.
 
 The host places `window.__IMPLETS_HOST__` before Studio loads. Require `registrar` to be a valid domain equal to `location.hostname` or a parent at a **dot boundary**, ignoring case. A sibling, suffix-only match, IP literal or public suffix alone is invalid. The host checks the public suffix list before emitting its preload and explicitly configures any owned parent registrar. The client validates domain syntax and dot-boundary hostname binding. For local development and Playwright, use a test-only DNS or hosts mapping from `studio.example.com` to loopback and serve the fixture over locally trusted HTTPS with registrar `EXAMPLE.COM`. Exercise the same binding checks as production. Never infer the operating mode from `registeredAt`.
@@ -275,6 +277,8 @@ Validate and project the reply before updating UI. On issue require a valid newl
 
 ### 4.3 Editing and presentation
 
+On issue, an available host keep action follows the next step. Studio invokes it directly in the click gesture. Saved and already enrolled show the saved confirmation. Cancellation leaves the action available. An unavailable action restores the recovery-key link label.
+
 Keep three distinct values: the saved snapshot, the Studio working look/name, and the sheet draft copied at open. On entry, look precedence is valid `?dna=`, supported adoption/remix input, saved identity, then the playground default. With an Implet Passport, initialize the name from its **displayName** regardless of incoming look. Adopt, randomize and DNA links change only the look. Typing a name or using the name dice is an explicit name edit. Opening the sheet never writes. Cancel/Esc discards sheet edits and preserves the pre-sheet Studio state. Revert restores both saved DNA and saved displayName to Studio; it does not write. A successful save updates both the saved snapshot and Studio name/look.
 
 Canonicalize **both** DNA values through core, normalize both names, compare the three style enums separately. On the stage pill and nav, use saved cover and bearer identity. First visit shows **Create Implet Passport**. After issue show **Edit Implet Passport** with name and tag; an unsaved Studio identity difference adds amber **LOOK CHANGED**. The nav chip opens the owner menu, with Revert when changed. In standalone offer import and backup; in hosted mode offer the public link. **Open my booklet** always selects the owner destination.
@@ -300,6 +304,18 @@ List every changed dimension in the diff. For a rename show **Name: Will → Pop
 Use a native modal dialog, focus the callsign, trap focus, support Esc/Cancel and restore the opener. Desktop preview and form are side by side. At ≤640 px show a **collapsed** preview summary across the top, then the callsign first in the scrollable form, then the cover, interior and signature pickers on the mid-grey desk tray. Pin primary/cancel actions in a sticky bar above the safe-area inset. Track visualViewport height/offset on resize and scroll, collapse preview and bring the focused callsign into view as the iOS keyboard opens. Keep nav and footer controls reachable at 390 px. `?edit=passport` opens Edit with a saved Implet Passport, Create without one. Consume only that parameter using history.replaceState, preserving other params and hash, even when the flow is disabled.
 
 Emit `implets:dna-change` on window with public `{dna,name}`, debounced 400 ms after user-driven working-look/name changes and **never on mount**. Cancel an outstanding debounce on teardown. Emit `implets:passport-save` once per acknowledged save with `{passport,reason:'issue'|'update'|'theme'}`, including reconciled success. These notifications do not persist or authorise anything.
+
+## Signed stamps v1
+
+`stampMessage(stamp, passport)` encodes six UTF-8 lines joined with LF and no trailing newline. In order, they contain `implet-stamp/v1`, the lowercase ASCII registrar domain, canonical ten-character Passport pid, lowercase ASCII issuer domain, stamp ID and decimal integer epoch milliseconds. Titles, metadata, tier and artwork are presentation fields outside the signature.
+
+`verifyStamp(stamp, passport, keys)` accepts a trusted map in the form `{ [issuer]: { [kid]: rawPublicKeyBase64url } }`. It performs no network requests. The wire signature is `ed25519:<kid>:<unpadded base64url signature>`. The key ID is the first 12 base64url characters of SHA-256 of the raw 32-byte public key. Results are `valid`, `invalid`, `unsigned`, `unknown-key` or `unsupported` when WebCrypto Ed25519 is unavailable.
+
+The issuer publishes `/.well-known/passport-issuer.json` containing `issuer`, `spec: "implet-stamp/v1"` and a `keys` array. Each key has `kid`, `alg: "Ed25519"`, `publicKey` and `status` (`active` or `retired`). Active keys sign on read. Retired keys continue to verify saved copies. Remove compromised keys from the trusted set. There is no per-stamp revocation. Saved stamps on deleted Passports and purged stamps continue to verify while their key is trusted.
+
+### Changelog
+
+**0.2.0** adds the optional hosted keep action, canonical stamp message encoder, offline Ed25519 verifier and shared test vector.
 
 ## 5. Tests and acceptance
 

@@ -186,6 +186,15 @@ it('binds the host before local reads and validates links before use', () => {
     hostLinks({ ...host(), ownerHref: () => '//elsewhere.example.com' }, p.pid, 'https://example.com')
   ).toThrow()
 })
+it('binds a valid keep action and omits missing or invalid actions', async () => {
+  const win = (keep: unknown) => ({ location: new URL('https://example.com/'), __IMPLETS_HOST__: { ...host(), keep } }) as unknown as Window
+  const action = { label: 'Save with a passkey', available() { return this === action }, async run() { return this === action ? 'saved' : 'unavailable' } }
+  const keep = resolveMode('off', win(action)).host!.keep!
+  expect(keep.available()).toBe(true)
+  expect(await keep.run()).toBe('saved')
+  for (const invalid of [undefined, null, {}, { ...action, label: '' }, { ...action, label: 'x'.repeat(33) }, { ...action, run: true }])
+    expect(resolveMode('off', win(invalid)).host!.keep).toBeUndefined()
+})
 it('keeps a valid host next step and drops an unsafe one', () => {
   const win = (api: unknown) =>
     ({ location: new URL('https://studio.example.com/'), __IMPLETS_HOST__: api }) as unknown as Window
