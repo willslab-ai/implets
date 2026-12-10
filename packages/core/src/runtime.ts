@@ -136,12 +136,46 @@ let observer: IntersectionObserver | undefined
 let listenersBound = false
 let docHidden = false
 let wakeUntilMs = 0
+let windowFocused = true
+let lastPaintMs = 0
+
+/** Shared animation-loop budget. One loop drives every mounted Implet. */
+export interface ImpletRuntimeOptions {
+  /** Frames per second while the pointer is moving (gaze tracking). Default 30 (film-smooth at avatar scale). */
+  activeFps?: number
+  /** Frames per second for ambient motion: breathing, blinking, idle gaze. Default 15. */
+  ambientFps?: number
+  /** Stop animating while the window does not have focus (desktop apps). Default false. */
+  pauseWhenUnfocused?: boolean
+}
+
+const runtimeOptions: Required<ImpletRuntimeOptions> = { activeFps: 30, ambientFps: 15, pauseWhenUnfocused: false }
+
+/** Pointer gaze stays smooth for this long after the last pointer move. */
+const ACTIVE_WINDOW_MS = 4000
+
+/** Tune the shared animation loop for the host (e.g. a desktop app showing many avatars). */
+export function configureImpletRuntime(options: ImpletRuntimeOptions): void {
+  const fps = (value: number | undefined, fallback: number) =>
+    typeof value === 'number' && Number.isFinite(value) && value > 0 ? Math.min(120, value) : fallback
+  runtimeOptions.activeFps = fps(options.activeFps, runtimeOptions.activeFps)
+  runtimeOptions.ambientFps = fps(options.ambientFps, runtimeOptions.ambientFps)
+  if (typeof options.pauseWhenUnfocused === 'boolean') runtimeOptions.pauseWhenUnfocused = options.pauseWhenUnfocused
+  syncClock()
+}
 
 const PTR_EVENTS = ['pointermove', 'pointerdown'] as const
+
+function onFocusChange() {
+  windowFocused = typeof document === 'undefined' || document.hasFocus()
+  syncClock()
+}
 
 function unbindGlobalListeners() {
   if (!listenersBound || typeof window === 'undefined') return
   for (const ev of PTR_EVENTS) window.removeEventListener(ev, onPointerMove)
+  window.removeEventListener('focus', onFocusChange)
+  window.removeEventListener('blur', onFocusChange)
   document.removeEventListener('visibilitychange', onVisibilityChange)
   motion?.removeEventListener('change', syncClock)
   observer?.disconnect()
@@ -185,7 +219,16 @@ function forget(entry: MountedEntry) {
 
 function stepAll(now: number) {
   rafId = 0
-  const dtMs = lastTickMs ? Math.min(60, Math.max(1, now - lastTickMs)) : 16
+  // Frame budget: ambient motion needs far fewer frames than pointer gaze. A skipped frame
+  // only re-arms the clock, so many mounted avatars cost nothing between painted frames.
+  const pointerRecent = pointerActive && now - pointerLastMove < ACTIVE_WINDOW_MS
+  const frameMs = 1000 / (pointerRecent ? runtimeOptions.activeFps : runtimeOptions.ambientFps)
+  if (lastPaintMs && now - lastPaintMs < frameMs - 1) {
+    syncClock()
+    return
+  }
+  lastPaintMs = now
+  const dtMs = lastTickMs ? Math.min(100, Math.max(1, now - lastTickMs)) : 16
   lastTickMs = now
   const t = now / 1000
   const blend = pointerActive ? 1 - smoothstep((now - pointerLastMove - 2400) / 1600) : 0
@@ -199,18 +242,20 @@ function stepAll(now: number) {
     if (observer && !visible.has(svg)) continue
     const mood = (svg.dataset.mood as ImpletMood) || 'idle'
     const phase = Number(svg.dataset.phase) || 0.4
-    const rect = svg.getBoundingClientRect()
-    const center = { cx: rect.left + rect.width / 2, cy: rect.top + rect.height / 2, radius: rect.width / 2 }
     const ambient = idleAmbientAim(t, phase)
     const explicitTarget = opts.getLookTarget?.() ?? null
     const shyNow = opts.getShy?.() ?? false
     const fixedAim = moodGaze(mood, t, phase)
+    const tracksPointer = !shyNow && !explicitTarget && !fixedAim && opts.interactive !== false && blend > 0.01
+    // Layout reads force a style/layout pass: only measure when the gaze needs the avatar's position.
+    const rect = !shyNow && (explicitTarget || tracksPointer) ? svg.getBoundingClientRect() : null
+    const center = rect ? { cx: rect.left + rect.width / 2, cy: rect.top + rect.height / 2, radius: rect.width / 2 } : null
 
     let aim = ambient
     if (shyNow) aim = SHY_AIM
-    else if (explicitTarget && rect.width > 0) aim = computeLookAtAim(center, explicitTarget)
+    else if (explicitTarget && center && center.radius > 0) aim = computeLookAtAim(center, explicitTarget)
     else if (fixedAim) aim = fixedAim
-    else if (opts.interactive !== false && blend > 0.01 && rect.width > 0) {
+    else if (tracksPointer && center && center.radius > 0) {
       const sample = samplePointerAt(now - (opts.waveDelayMs ?? 0))
       if (sample) {
         const stepped = stepPointerGaze({
@@ -236,13 +281,15 @@ function stepAll(now: number) {
 }
 
 function syncClock() {
-  const awake = entries.size > 0 && !docHidden && !motion?.matches && (!observer || visible.size > 0)
+  if (typeof window === 'undefined') return
+  const focusAllowed = !runtimeOptions.pauseWhenUnfocused || windowFocused
+  const awake = entries.size > 0 && !docHidden && focusAllowed && !motion?.matches && (!observer || visible.size > 0)
   if (awake) {
     rafId ||= requestAnimationFrame(stepAll)
     return
   }
   if (rafId) cancelAnimationFrame(rafId)
-  rafId = lastTickMs = 0
+  rafId = lastTickMs = lastPaintMs = 0
   if (!entries.size) unbindGlobalListeners()
 }
 
@@ -250,6 +297,9 @@ export function mountImpletSvg(svg: SVGSVGElement, opts: MountImpletOptions = {}
   if (typeof window === 'undefined') return () => {}
   if (!listenersBound) {
     docHidden = typeof document !== 'undefined' ? document.hidden : false
+    windowFocused = typeof document === 'undefined' || document.hasFocus()
+    window.addEventListener('focus', onFocusChange)
+    window.addEventListener('blur', onFocusChange)
     for (const ev of PTR_EVENTS) window.addEventListener(ev, onPointerMove, { passive: true })
     document.addEventListener('visibilitychange', onVisibilityChange)
     motion = window.matchMedia?.('(prefers-reduced-motion: reduce)')
