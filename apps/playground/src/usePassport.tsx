@@ -64,6 +64,14 @@ export function usePassport(
     [reset, setReset] = useState(false)
   const [recoveryBackup, setRecoveryBackup] = useState<PassportPublic | null>(null)
   const [keepState, setKeepState] = useState<'idle' | 'busy' | 'saved' | 'unavailable'>('idle')
+  const [showSignIn, setShowSignIn] = useState(false)
+  useEffect(() => {
+    if (panel !== 'sheet' || !host?.keep) return
+    let active = true
+    Promise.resolve().then(() => host.keep?.signInAvailable?.() ?? true)
+      .then(value => { if (active) setShowSignIn(value) }, () => { if (active) setShowSignIn(false) })
+    return () => { active = false }
+  }, [panel, host])
   const [keepNote, setKeepNote] = useState('')
   const showKeep = panel === 'success' && mark === 'issue' && host?.keep && (keepState !== 'idle' || host.keep.available())
   async function keepPassport() {
@@ -519,7 +527,7 @@ export function usePassport(
                       bio={saved.passport}
                       mark={mark === 'issue' ? 'ISSUED' : mark === 'update' ? 'AMENDED' : undefined}
                     />
-                    <section className="sh-form acts">
+                    <section className="sh-form acts" data-keep={showKeep || undefined}>
                       <strong>
                         {saved.passport.displayName} · {printedPid(saved.passport.pid)}
                       </strong>
@@ -605,7 +613,7 @@ export function usePassport(
                       )}
                       {host && !base && (
                         <a href={host.restoreHref} className="lnk">
-                          {host?.keep && (host.keep.signInAvailable?.() ?? true) ? 'Already have a Passport? Sign in →' : 'Already have a Passport? Pair or restore →'}
+                          {showSignIn ? 'Already have a Passport? Sign in →' : 'Already have a Passport? Pair or restore →'}
                         </a>
                       )}
                       {incoming && (

@@ -42,7 +42,7 @@ export interface NextStep {
 export interface KeepStep {
   label: string
   available(): boolean
-  signInAvailable?(): boolean
+  signInAvailable?(): boolean | Promise<boolean>
   run(): Promise<'saved' | 'cancelled' | 'unavailable' | 'already'>
 }
 export interface PassportPreload {

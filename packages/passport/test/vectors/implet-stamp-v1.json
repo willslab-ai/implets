@@ -1,0 +1,17 @@
+{
+  "description": "Public RFC 8032 test key. Never use this key for issuance.",
+  "testPkcs8": "MC4CAQAwBQYDK2VwBCIEIJ1hsZ3v_VpguoRK9JLsLMREScVpezJpGXA7rAMcrn9g",
+  "publicKey": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo",
+  "kid": "If4x36FUomFi",
+  "passport": {
+    "registeredAt": "willslab.ai",
+    "pid": "7K4M9P2Q8R"
+  },
+  "stamp": {
+    "issuer": "willslab.ai",
+    "stampId": "drop_first",
+    "earnedAt": 1796601600000,
+    "sig": "ed25519:If4x36FUomFi:ymep-f9pIArMsiZ7iAui-Q0WV3HBUinH_7dlq_Gp6SdyEduMLUC6xvJl4m-NefqXox-RFg6uE4uZ1-8pUGURAA"
+  },
+  "messageHex": "696d706c65742d7374616d702f76310a77696c6c736c61622e61690a374b344d3950325138520a77696c6c736c61622e61690a64726f705f66697273740a31373936363031363030303030"
+}

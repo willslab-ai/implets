@@ -138,6 +138,10 @@ body {
   gap: 16px;
 }
 @media (max-width: 680px) { .pg-use-grid { grid-template-columns: 1fr; } }
+/* Keep the underlying gallery inside the narrow viewport while the hosted keep sheet is open. */
+@media (max-width: 680px) {
+  :root:has(.pp-dialog [data-keep]) .pg-use-grid { grid-template-columns: minmax(0, 1fr); }
+}
 .pg-use-card {
   display: flex;
   flex-direction: column;

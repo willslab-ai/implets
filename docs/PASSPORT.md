@@ -305,6 +305,18 @@ Use a native modal dialog, focus the callsign, trap focus, support Esc/Cancel an
 
 Emit `implets:dna-change` on window with public `{dna,name}`, debounced 400 ms after user-driven working-look/name changes and **never on mount**. Cancel an outstanding debounce on teardown. Emit `implets:passport-save` once per acknowledged save with `{passport,reason:'issue'|'update'|'theme'}`, including reconciled success. These notifications do not persist or authorise anything.
 
+## Signed stamps v1
+
+`stampMessage(stamp, passport)` encodes six UTF-8 lines joined with LF and no trailing newline. In order, they contain `implet-stamp/v1`, the lowercase ASCII registrar domain, canonical ten-character Passport pid, lowercase ASCII issuer domain, stamp ID and decimal integer epoch milliseconds. Titles, metadata, tier and artwork are presentation fields outside the signature.
+
+`verifyStamp(stamp, passport, keys)` accepts a trusted map in the form `{ [issuer]: { [kid]: rawPublicKeyBase64url } }`. It performs no network requests. The wire signature is `ed25519:<kid>:<unpadded base64url signature>`. The key ID is the first 12 base64url characters of SHA-256 of the raw 32-byte public key. Results are `valid`, `invalid`, `unsigned`, `unknown-key` or `unsupported` when WebCrypto Ed25519 is unavailable.
+
+The issuer publishes `/.well-known/passport-issuer.json` containing `issuer`, `spec: "implet-stamp/v1"` and a `keys` array. Each key has `kid`, `alg: "Ed25519"`, `publicKey` and `status` (`active` or `retired`). Active keys sign on read. Retired keys continue to verify saved copies. Remove compromised keys from the trusted set. There is no per-stamp revocation. Saved stamps on deleted Passports and purged stamps continue to verify while their key is trusted.
+
+### Changelog
+
+**0.2.0** adds the optional hosted keep action, canonical stamp message encoder, offline Ed25519 verifier and shared test vector.
+
 ## 5. Tests and acceptance
 
 The design comps illustrate the flow; the following tests gate the implementation. Run the existing root typecheck, test, build and check:size gates as well.

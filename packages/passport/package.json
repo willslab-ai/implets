@@ -42,6 +42,7 @@
   },
   "files": [
     "dist",
+    "test/vectors/implet-stamp-v1.json",
     "fonts",
     "LICENSE",
     "README.md"
