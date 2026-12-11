@@ -35,7 +35,47 @@ export interface MountImpletOptions {
   poseState?: ImpletPoseState
 }
 
+interface CachedSvgHandles {
+  elements: Map<string, Element>
+  dots: NodeListOf<Element>
+  zzz: NodeListOf<Element>
+  width: number
+}
+
+const svgHandles = new WeakMap<SVGSVGElement, CachedSvgHandles>()
+const attributes = new WeakMap<Element, Record<string, string>>()
+
+function handlesFor(svg: SVGSVGElement): CachedSvgHandles {
+  let handles = svgHandles.get(svg)
+  if (!handles) {
+    const elements = new Map<string, Element>()
+    for (const child of svg.querySelectorAll('*')) {
+      for (const name of child.getAttributeNames()) {
+        const selector = `[${name}]`
+        if (name.startsWith('data-') && !elements.has(selector)) elements.set(selector, child)
+      }
+    }
+    handles = { elements, dots: svg.querySelectorAll('[data-dot]'), zzz: svg.querySelectorAll('[data-z]'), width: 0 }
+    svgHandles.set(svg, handles)
+  }
+  return handles
+}
+
+function writeAttribute(element: Element, name: string, value: string) {
+  let last = attributes.get(element)
+  if (!last) {
+    last = {}
+    attributes.set(element, last)
+  }
+  if (last[name] === value) return
+  element.setAttribute(name, value)
+  last[name] = value
+}
+
 export function applyImpletPose(svg: SVGSVGElement, st: ImpletPoseState, t: number, dtMs?: number): void {
+  const handles = handlesFor(svg)
+  const scale = handles.width > 64 ? 20 : 10
+  const coord = (value: number) => String(Math.round(value * scale) / scale)
   const data = svg.dataset
   const v = ((IMPLET_VARIANTS as readonly string[]).includes(data.v ?? '') ? data.v : 'pebble') as ImpletVariant
   const es = num(data.es, 0) > 0 ? Number(data.es) : 1.48
@@ -50,9 +90,13 @@ export function applyImpletPose(svg: SVGSVGElement, st: ImpletPoseState, t: numb
 
   const mixed = typeof st.shyMix === 'number'
   const shyMix = mixed ? clamp(st.shyMix!, 0, 1) : st.shy ? 1 : 0
-  const ax = mixed || !st.shy ? st.ax : SHY_AIM.x
-  const ay = mixed || !st.shy ? st.ay : SHY_AIM.y
+  const rawX = mixed || !st.shy ? st.ax : SHY_AIM.x
+  const rawY = mixed || !st.shy ? st.ay : SHY_AIM.y
 
+  // Quantize projected gaze before generating the long silhouette and eyelid paths.
+  const aimScale = scale * 5
+  const ax = Math.round(rawX * aimScale) / aimScale
+  const ay = Math.round(rawY * aimScale) / aimScale
   const expressive = shyMix <= 0.35
   const tgt = moodTarget(expressive ? activeMood : 'none', expressive ? moodStr : 0)[2]
   if (activeMood === 'sleepy' && expressive) {
@@ -77,43 +121,43 @@ export function applyImpletPose(svg: SVGSVGElement, st: ImpletPoseState, t: numb
   const [m, , bodyD, hideEyes, useStars, eyes] = computePoseFrame(v, es, esh, ax, ay, roll, buf, blink, expressive)
 
   const set = (sel: string, attrs: Record<string, string>) => {
-    const el = svg.querySelector(sel)
-    if (el) for (const name in attrs) el.setAttribute(name, attrs[name])
+    const el = handles.elements.get(sel)
+    if (el) for (const name in attrs) writeAttribute(el, name, attrs[name])
   }
   for (const sel of ['[data-b]', '[data-clip]', '[data-rm]']) set(sel, { d: bodyD })
-  set('[data-h]', { transform: `translate(${f2(ax * 1.15 + alertJitter)} ${f2(ay * 0.85 + bob)})` })
-  set('[data-face]', { transform: `translate(${f2(ax * 1.4)} ${f2(ay)})` })
+  set('[data-h]', { transform: `translate(${coord(ax * 1.15 + alertJitter)} ${coord(ay * 0.85 + bob)})` })
+  set('[data-face]', { transform: `translate(${coord(ax * 1.4)} ${coord(ay)})` })
   set('[data-blush]', { opacity: f2(mBlush * 0.58) })
-  const spx = f2(num(data.spx, 17.1) - ax * 1.9)
-  const spy = f2(num(data.spy, 13.8) - ay * 1.4)
+  const spx = coord(num(data.spx, 17.1) - ax * 1.9)
+  const spy = coord(num(data.spy, 13.8) - ay * 1.4)
   set('[data-sp]', { cx: spx, cy: spy, transform: `rotate(-16 ${spx} ${spy})` })
-  set('[data-sh]', { rx: f2(13 - bob * 0.45) })
+  set('[data-sh]', { rx: coord(13 - bob * 0.45) })
   set('[data-eye]', { opacity: hideEyes ? '0' : '1' })
   set('[data-star]', { opacity: useStars ? '1' : '0' })
 
   for (const [s, , x0, y0, ew, eh, rx, d, hx, gY, gR, hx2, hy2, rectOp, go, go2, arcD, arcOp, starD, starOp] of eyes) {
-    const box = { x: f2(x0), y: f2(y0), width: f2(ew), height: f2(eh), rx: f2(rx), opacity: f2(rectOp) }
+    const box = { x: coord(x0), y: coord(y0), width: coord(ew), height: coord(eh), rx: coord(rx), opacity: f2(rectOp) }
     set(`[data-r${s}]`, box)
     set(`[data-e${s}]`, box)
     set(`[data-cl${s}]`, { d })
-    set(`[data-h${s}]`, { cx: f2(hx), cy: f2(gY), r: f2(gR), opacity: f2(go) })
-    set(`[data-h${s}2]`, { cx: f2(hx2), cy: f2(hy2), opacity: f2(go2) })
+    set(`[data-h${s}]`, { cx: coord(hx), cy: coord(gY), r: coord(gR), opacity: f2(go) })
+    set(`[data-h${s}2]`, { cx: coord(hx2), cy: coord(hy2), opacity: f2(go2) })
     set(`[data-arc${s}]`, { d: arcD, opacity: f2(arcOp) })
     if (useStars) set(`[data-star${s}]`, { d: starD, opacity: String(starOp) })
   }
 
   const busy = mood === 'think' || mood === 'work'
   const spd = mood === 'work' ? 5.6 : 3.6
-  svg.querySelectorAll('[data-dot]').forEach((dot, i) => {
-    dot.setAttribute('opacity', busy ? f2(0.26 + 0.74 * (0.5 + 0.5 * Math.sin(t * spd - i * 1.1))) : '0')
+  handles.dots.forEach((dot, i) => {
+    writeAttribute(dot, 'opacity', busy ? f2(0.26 + 0.74 * (0.5 + 0.5 * Math.sin(t * spd - i * 1.1))) : '0')
   })
 
   set('[data-zzz]', { opacity: f2(mSlp) })
   if (mSlp > 0.04) {
-    svg.querySelectorAll('[data-z]').forEach((zEl, i) => {
+    handles.zzz.forEach((zEl, i) => {
       const [xf, op] = zzzFrame(t * 0.37 + i / 3, m)
-      zEl.setAttribute('transform', xf)
-      zEl.setAttribute('opacity', f2(op))
+      writeAttribute(zEl, 'transform', xf)
+      writeAttribute(zEl, 'opacity', f2(op))
     })
   }
 }
@@ -122,9 +166,15 @@ interface MountedEntry {
   svg: SVGSVGElement
   state: ImpletPoseState
   opts: MountImpletOptions
+  cx: number
+  cy: number
+  radius: number
+  dirty: boolean
+  intersecting: boolean
 }
 
 const entries = new Set<MountedEntry>()
+const bySvg = new WeakMap<Element, MountedEntry>()
 const visible = new Set<Element>()
 const pointerTrail: Array<{ t: number; x: number; y: number }> = []
 let pointerActive = false
@@ -133,6 +183,8 @@ let rafId = 0
 let lastTickMs = 0
 let motion: MediaQueryList | undefined
 let observer: IntersectionObserver | undefined
+let resizeObserver: ResizeObserver | undefined
+let visibilityTimer: number | undefined
 let listenersBound = false
 let docHidden = false
 let wakeUntilMs = 0
@@ -166,6 +218,32 @@ export function configureImpletRuntime(options: ImpletRuntimeOptions): void {
 
 const PTR_EVENTS = ['pointermove', 'pointerdown'] as const
 
+function cacheRect(entry: MountedEntry, rect: DOMRectReadOnly) {
+  entry.cx = rect.left + rect.width / 2
+  entry.cy = rect.top + rect.height / 2
+  entry.radius = rect.width / 2
+  handlesFor(entry.svg).width = rect.width
+  entry.dirty = false
+}
+
+function invalidatePositions() {
+  for (const entry of entries) entry.dirty = true
+}
+
+function refreshVisibility(entry: MountedEntry) {
+  if (entry.intersecting && entry.svg.isConnected &&
+      entry.svg.checkVisibility?.({ checkOpacity: true, checkVisibilityCSS: true }) !== false) visible.add(entry.svg)
+  else visible.delete(entry.svg)
+}
+
+function checkVisibility() {
+  for (const entry of entries) {
+    if (!entry.svg.isConnected) forget(entry)
+    else refreshVisibility(entry)
+  }
+  syncClock()
+}
+
 function onFocusChange() {
   windowFocused = typeof document === 'undefined' || document.hasFocus()
   syncClock()
@@ -178,6 +256,11 @@ function unbindGlobalListeners() {
   window.removeEventListener('blur', onFocusChange)
   document.removeEventListener('visibilitychange', onVisibilityChange)
   motion?.removeEventListener('change', syncClock)
+  window.removeEventListener('resize', invalidatePositions)
+  window.removeEventListener('scroll', invalidatePositions, true)
+  window.clearInterval(visibilityTimer)
+  resizeObserver?.disconnect()
+  resizeObserver = undefined
   observer?.disconnect()
   observer = motion = undefined
   visible.clear()
@@ -212,6 +295,9 @@ function samplePointerAt(targetTime: number): { x: number; y: number } | null {
 }
 
 function forget(entry: MountedEntry) {
+  bySvg.delete(entry.svg)
+  svgHandles.delete(entry.svg)
+  resizeObserver?.unobserve(entry.svg)
   observer?.unobserve(entry.svg)
   visible.delete(entry.svg)
   entries.delete(entry)
@@ -234,12 +320,15 @@ function stepAll(now: number) {
   const blend = pointerActive ? 1 - smoothstep((now - pointerLastMove - 2400) / 1600) : 0
 
   for (const entry of entries) {
+    if (entry.dirty && entry.svg.isConnected && visible.has(entry.svg)) cacheRect(entry, entry.svg.getBoundingClientRect())
+  }
+  for (const entry of entries) {
     const { svg, state, opts } = entry
     if (!svg.isConnected) {
       forget(entry)
       continue
     }
-    if (observer && !visible.has(svg)) continue
+    if (!visible.has(svg)) continue
     const mood = (svg.dataset.mood as ImpletMood) || 'idle'
     const phase = Number(svg.dataset.phase) || 0.4
     const ambient = idleAmbientAim(t, phase)
@@ -247,9 +336,7 @@ function stepAll(now: number) {
     const shyNow = opts.getShy?.() ?? false
     const fixedAim = moodGaze(mood, t, phase)
     const tracksPointer = !shyNow && !explicitTarget && !fixedAim && opts.interactive !== false && blend > 0.01
-    // Layout reads force a style/layout pass: only measure when the gaze needs the avatar's position.
-    const rect = !shyNow && (explicitTarget || tracksPointer) ? svg.getBoundingClientRect() : null
-    const center = rect ? { cx: rect.left + rect.width / 2, cy: rect.top + rect.height / 2, radius: rect.width / 2 } : null
+    const center = entry
 
     let aim = ambient
     if (shyNow) aim = SHY_AIM
@@ -274,7 +361,10 @@ function stepAll(now: number) {
     state.shyMix = curShy + ((shyNow ? 1 : 0) - curShy) * (1 - Math.exp(-dtMs / 75))
     state.asleep = Boolean(opts.sleepOnTabBlur && docHidden)
     state.startled = Boolean(opts.sleepOnTabBlur && !docHidden && now < wakeUntilMs)
-    applyImpletPose(svg, state, t, dtMs)
+  }
+  // Host look-target callbacks may also measure layout. Finish all of them before painting.
+  for (const { svg, state } of entries) {
+    if (visible.has(svg)) applyImpletPose(svg, state, t, dtMs)
   }
 
   syncClock()
@@ -283,7 +373,7 @@ function stepAll(now: number) {
 function syncClock() {
   if (typeof window === 'undefined') return
   const focusAllowed = !runtimeOptions.pauseWhenUnfocused || windowFocused
-  const awake = entries.size > 0 && !docHidden && focusAllowed && !motion?.matches && (!observer || visible.size > 0)
+  const awake = entries.size > 0 && !docHidden && focusAllowed && !motion?.matches && visible.size > 0
   if (awake) {
     rafId ||= requestAnimationFrame(stepAll)
     return
@@ -304,11 +394,25 @@ export function mountImpletSvg(svg: SVGSVGElement, opts: MountImpletOptions = {}
     document.addEventListener('visibilitychange', onVisibilityChange)
     motion = window.matchMedia?.('(prefers-reduced-motion: reduce)')
     motion?.addEventListener('change', syncClock)
+    window.addEventListener('scroll', invalidatePositions, { passive: true, capture: true })
+    window.addEventListener('resize', invalidatePositions, { passive: true })
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(records => {
+        for (const record of records) {
+          const entry = bySvg.get(record.target)
+          if (entry) entry.dirty = true
+        }
+      })
+    }
+    if (typeof svg.checkVisibility === 'function') visibilityTimer = window.setInterval(checkVisibility, 1000)
     if (typeof IntersectionObserver !== 'undefined') {
       observer = new IntersectionObserver(records => {
-        for (const { target, isIntersecting } of records) {
-          if (isIntersecting && target.isConnected) visible.add(target)
-          else visible.delete(target)
+        for (const { target, isIntersecting, boundingClientRect } of records) {
+          const entry = bySvg.get(target)
+          if (!entry) continue
+          entry.intersecting = isIntersecting
+          if (boundingClientRect) cacheRect(entry, boundingClientRect)
+          refreshVisibility(entry)
         }
         syncClock()
       })
@@ -322,8 +426,11 @@ export function mountImpletSvg(svg: SVGSVGElement, opts: MountImpletOptions = {}
     state.ax = SHY_AIM.x
     state.ay = SHY_AIM.y
   }
-  const entry: MountedEntry = { svg, state, opts }
+  const entry: MountedEntry = { svg, state, opts, cx: 0, cy: 0, radius: 0, dirty: true, intersecting: !observer }
+  bySvg.set(svg, entry)
   entries.add(entry)
+  if (!observer) refreshVisibility(entry)
+  resizeObserver?.observe(svg)
   applyImpletPose(svg, state, performance.now() / 1000, state._m ? 1 : undefined)
   observer?.observe(svg)
   syncClock()
