@@ -19,7 +19,7 @@ const raw = {
   pid: '7K4M9P2Q8R',
   registeredAt: 'EXAMPLE.COM',
   displayName: 'Will',
-  dna: 'v1:orb:clay',
+  dna: 'v2:orb:clay',
   createdAt: Date.UTC(2026, 11, 7),
   revision: 1
 }

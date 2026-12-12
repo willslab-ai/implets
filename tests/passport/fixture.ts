@@ -16,7 +16,7 @@ declare global {
 export const test = base
 export { expect }
 export const fields = {
-  dna: 'v1:orb:clay',
+  dna: 'v2:orb:clay',
   displayName: 'Will',
   coverStyle: 'obsidian',
   pageStyle: 'cream',

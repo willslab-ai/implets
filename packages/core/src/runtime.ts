@@ -118,7 +118,7 @@ export function applyImpletPose(svg: SVGSVGElement, st: ImpletPoseState, t: numb
   const alertJitter = activeMood === 'alert' ? Math.sin(t * 13.5) * 0.45 : 0
   const bob = Math.sin(t * (activeMood === 'asleep' ? 1.1 : activeMood === 'happy' ? 3.2 : 1.9) + phase) * (activeMood === 'happy' ? 0.7 : 0.48) + mDropY
   const roll = clamp(ax * -3 + mRoll - 6 * shyMix, -11, 11)
-  const [m, , bodyD, hideEyes, useStars, eyes] = computePoseFrame(v, es, esh, ax, ay, roll, buf, blink, expressive)
+  const [m, , bodyD, hideEyes, useStars, eyes] = computePoseFrame(v, es, esh, ax, ay, roll, buf, blink, expressive, !!data.framed)
 
   const set = (sel: string, attrs: Record<string, string>) => {
     const el = handles.elements.get(sel)

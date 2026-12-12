@@ -41,15 +41,15 @@ Built by **Will Cunningham** ([WillsLab.ai](https://willslab.ai)) through collab
 Paste these two lines into any HTML page, then move your pointer.
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/npm/@implets/web-component@0.4.0/dist/standalone.js"></script>
-<implet-face dna="v1:squircle:gloss:es=round,c=2563eb" size="96"></implet-face>
+<script defer src="https://willslab.ai/implets/assets/implet-face-v2.js"></script>
+<implet-face dna="v2:squircle:gloss:es=round,c=2563eb" size="96"></implet-face>
 ```
 
 Swap the `dna` for any look you design in the Studio.
 
 ## Design yours in Implet Studio
 
-Pick from **12 body shapes**, **40+ accessories**, gloss or clay finishes and any color. Hit randomize until one feels like yours, then copy its DNA, download it as SVG or PNG, or share a link.
+Pick from **12 body shapes**, **60 accessories**, gloss or clay finishes and any color. Select a prop to wear it and select it again to take it off. Try **Surprise me** until one feels like yours, then copy its DNA, download it as SVG or PNG, or share a link.
 
 <p align="center">
   <a href="https://willslab.ai/implets/"><img src="./docs/assets/studio.gif" alt="Implet Studio: randomizing looks and switching body shapes while the Implet watches the cursor" width="100%" /></a>
@@ -67,7 +67,7 @@ Switch expressions with one prop—15 expressive moods including `happy`, `think
 
 ## Play as your Implet!
 
-Your Implet isn't just an avatar—take it into the **Implets Arcade** on willslab.ai and play as it! Every game accepts a `?dna=` link, so a friend can play as the exact Implet you built.
+Play the **Implets Arcade** on willslab.ai. Games that support DNA v2 and the Studio pack can load your full look from a `?dna=` link.
 
 <table>
 <tr>
@@ -86,7 +86,7 @@ Your Implet isn't just an avatar—take it into the **Implets Arcade** on willsl
 </tr>
 </table>
 
-Try it: [play Survivor as Slick](https://willslab.ai/games/implet-survivor/?dna=v1:pill:gloss:e=1,es=round,t=quiff,tc=gold,g=shades,gc=raven,gt=sun,n=tie,nc=crimson,c=1e293b) or [play Drop as Dusty](https://willslab.ai/games/implet-drop/?dna=v1:dome:clay:e=1,t=cowboy,tc=espresso,n=bandana,nc=crimson,f=mustache,fc=espresso,c=f59e0b).
+Open [Slick](https://willslab.ai/implets/?dna=v2:pill:gloss:e=1,es=round,h=quiff,hc=gold,g=shades,gc=raven,gt=sun,n=tie,nc=crimson,c=1e293b) or [Dusty](https://willslab.ai/implets/?dna=v2:dome:clay:e=1,t=cowboy,tc=espresso,n=bandana,nc=crimson,f=mustache,fc=espresso,c=f59e0b) in Studio.
 
 ## Where Implets can live
 
@@ -118,7 +118,7 @@ import { Implet, ImpletStudio } from '@implets/react'
 import '@implets/react/studio.css' // only needed when embedding <ImpletStudio />
 
 export function Mascot() {
-  return <Implet dna="v1:squircle:gloss:es=round,c=2563eb" mood="work" size={64} />
+  return <Implet dna="v2:squircle:gloss:es=round,c=2563eb" mood="work" size={64} />
 }
 ```
 
@@ -127,7 +127,7 @@ export function Mascot() {
 Use the two-line snippet above, or install `@implets/web-component` from npm to share the `@implets/core` accessory pack registry with your bundler.
 
 ```html
-<implet-face dna="v1:hex:gloss:e=1,es=almond,t=mohawk,tc=crimson,g=visor,gc=cyan,gt=clear,n=headphones,nc=silver,c=06b6d4" mood="think" size="64"></implet-face>
+<implet-face dna="v2:hex:gloss:e=1,es=almond,h=mohawk,hc=crimson,g=visor,gc=cyan,gt=clear,a=headphones,ac=silver,c=06b6d4" mood="think" size="64"></implet-face>
 ```
 
 ### TypeScript and server-side rendering (zero dependencies)
@@ -137,11 +137,16 @@ npm install @implets/core
 ```
 
 ```ts
-import { impletFromSeed, renderImpletSvg } from '@implets/core'
+import { impletFromSeed, registerPack, renderImpletSvg } from '@implets/core'
+import { studioPack } from '@implets/core/studio-pack'
+
+registerPack(studioPack) // Include all 60 Studio props when opening shared DNA.
 
 const config = impletFromSeed('my-project-bot')
 const svg = renderImpletSvg(config, { size: 128 })
 ```
+
+The core entry includes 40 props. React, the web component and Passport automatically register the 20 additional Studio props. The v2 format uses independent accessory layers. Use matching package versions when sharing DNA across apps.
 
 ### Lazy-loaded accessory packs (0 bytes in core)
 

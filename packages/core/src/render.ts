@@ -4,9 +4,9 @@ import { hashSeed } from './gaze.js'
 import { clamp, happyArcPath, starEyePath } from './geometry.js'
 import { computePoseFrame, moodTarget, zzzFrame } from './moods.js'
 import { resolvePackItem } from './packs.js'
-import { buildAccessoryPalette, buildImpletPalette, isHairTopper, isFacialHair } from './palette.js'
+import { buildAccessoryPalette, buildImpletPalette } from './palette.js'
 import {
-  IMPLET_EYE_SHAPE_ASPECT, IMPLET_MOODS, type ImpletConfig, type ImpletEyeShape,
+  IMPLET_SLOTS, IMPLET_EYE_SHAPE_ASPECT, IMPLET_MOODS, type ImpletConfig, type ImpletEyeShape,
   type ImpletMood, type ImpletSlot
 } from './types.js'
 
@@ -18,13 +18,18 @@ const stopTag = (off: number | string, col: string, op?: number | string) =>
   `<stop offset="${off}%" stop-color="${col}"${op !== undefined ? ` stop-opacity="${op}"` : ''}/>`
 
 function grad(radial: boolean, id: string, uid: string, lit: string, mid: string, shade: string,
-  a = radial ? 36 : 14, b = radial ? 24 : 8, c = radial ? 76 : 86, d = 92, m = radial ? 52 : 54): string {
+  a = radial ? 36 : 14, b = radial ? 24 : 8, c = radial ? 76 : 86, d = 92, sunset = false): string {
   const tag = radial ? 'radialGradient' : 'linearGradient'
+  const bands = id === 'gd'
+    ? stopTag(23, '#fffad1') + stopTag(38, mid) + stopTag(63, '#fff4ac') + stopTag(78, mid)
+    : sunset
+      ? stopTag(38, '#6650ac') + stopTag(62, '#f98984') + stopTag(73, '#ffcf83')
+      : stopTag(radial ? 52 : 54, mid) + stopTag(86, shade) + stopTag(94, mid)
   const attrs = radial ? `cx="${a}%" cy="${b}%" r="${c}%"` : `x1="${a}%" y1="${b}%" x2="${c}%" y2="${d}%"`
-  return `<${tag} id="${id}-${uid}" ${attrs}>${stopTag(0, lit)}${stopTag(m, mid)}${stopTag(100, shade)}</${tag}>`
+  return `<${tag} id="${id}-${uid}" ${attrs}>${stopTag(0, lit)}${bands}${stopTag(100, shade)}</${tag}>`
 }
 
-// Object-relative paint stays inside the original hair contours, including scaled sideburns.
+// Object-relative paint stays inside the original hair contours.
 function wisdomPaint(uid: string, hair: boolean, emitFade: boolean): string {
   const strands = hair
     ? 'M19 58Q36 7 66 13M30 49Q53 6 79 24M65 33Q82 29 94 62'
@@ -93,11 +98,11 @@ export function renderImpletSvg(input: string | Partial<ImpletConfig>, opts: Ren
 
   const p = buildImpletPalette(cfg.color, cfg.finish)
   const acc = buildAccessoryPalette(cfg.color, cfg)
-  const [m, baseW, path, poseHide, poseStars, eyes] = computePoseFrame(cfg.variant, cfg.eyeSize, cfg.eyeShape, ax, ay, mRoll, mv, 1, true)
+  const [m, baseW, path, poseHide, poseStars, eyes] = computePoseFrame(cfg.variant, cfg.eyeSize, cfg.eyeShape, ax, ay, mRoll, mv, 1, true, !!cfg.glasses)
   const parts = renderAccessoryParts(cfg, uid, p, acc)
 
-  const hasHairW = cfg.topperWisdom && isHairTopper(cfg.topper)
-  const hasFlairW = cfg.flairWisdom && isFacialHair(cfg.flair)
+  const hasHairW = cfg.hairWisdom && cfg.hair
+  const hasFlairW = cfg.flairWisdom && cfg.flair
   const wisdom = (hasHairW ? wisdomPaint(uid, true, true) : '') + (hasFlairW ? wisdomPaint(uid, false, !hasHairW) : '')
 
   const pct = (offset: number) => (50 + offset).toFixed(1)
@@ -107,7 +112,7 @@ export function renderImpletSvg(input: string | Partial<ImpletConfig>, opts: Ren
   const label = typeof opts.ariaLabel === 'string' && opts.ariaLabel.trim() ? opts.ariaLabel.trim() : 'Implet avatar'
   const a11yAttrs = mutedBody ? 'aria-hidden="true"' : `role="img" aria-label="${escapeAttr(label)}"`
   const dataAttrs = animated
-    ? ` data-bot="1" data-v="${cfg.variant}" data-es="${cfg.eyeSize}" data-esh="${cfg.eyeShape}" data-mood="${moodAttr}" data-phase="${f2(finite(opts.phase, 0.4))}" data-spx="${specCx}" data-spy="${specCy}"`
+    ? `${cfg.glasses ? ' data-framed="1"' : ''} data-bot="1" data-v="${cfg.variant}" data-es="${cfg.eyeSize}" data-esh="${cfg.eyeShape}" data-mood="${moodAttr}" data-phase="${f2(finite(opts.phase, 0.4))}" data-spx="${specCx}" data-spy="${specCy}"`
     : ''
 
   const readmeStyle = isReadme
@@ -127,11 +132,11 @@ export function renderImpletSvg(input: string | Partial<ImpletConfig>, opts: Ren
         return `<g transform="translate(0 .38)" clip-path="url(#l${s}-${uid})"><rect data-r${s}="1" ${rect} fill="${p.eyeRecess}"${op}/></g><g clip-path="url(#l${s}-${uid})"><rect data-e${s}="1" ${rect} fill="${p.eyeFill}"${op}/><circle data-h${s}="1" cx="${f2(hx)}" cy="${f2(gY)}" r="${f2(gR)}" fill="${p.eyeSheen}" opacity="${f2(go)}"/><circle data-h${s}2="1" cx="${f2(hx2)}" cy="${f2(hy2)}" r="${f2(Math.max(0.42, ew * 0.12))}" fill="${p.eyeSheen}" opacity="${f2(go2)}"/></g>`
       }).join('')}</g><g data-arc="1" fill="none" stroke="${p.eyeFill}" stroke-linecap="round" stroke-width="${f2(Math.max(1.5, baseW * 0.34))}">${eyes.map(e => `<path data-arc${e[0]}="1" d="${e[16]}" opacity="${f2(e[17])}"/>`).join('')}</g><g data-star="1" fill="${p.eyeFill}" opacity="${poseStars ? 1 : 0}">${eyes.map(e => `<path data-star${e[0]}="1" d="${e[18]}"${e[19] < 1 ? ' opacity="0"' : ''}/>`).join('')}</g></g>`
 
-  const moodBlush = !mutedBody && !hideEyes && cfg.flair !== 'blush' && (animated || mBlush > 0)
+  const moodBlush = !mutedBody && !hideEyes && cfg.cheeks !== 'blush' && (animated || mBlush > 0)
     ? `<g data-blush="1" fill="#fb7185" opacity="${f2(mBlush * 0.58)}">${[eyes[0][1] - 2.5, eyes[1][1] + 2.5].map(cx => `<ellipse cx="${f2(cx)}" cy="${f2(Math.min(m.chinY - 2.2, m.eyeY + m.eyeH * 0.56 + 2))}" rx="2.9" ry="1.55"/>`).join('')}</g>`
     : ''
 
-  const defs = `<defs><radialGradient id="bf-${uid}" cx="${pct(lx * 32)}%" cy="${pct(ly * 32)}%" fx="${pct(lx * 42)}%" fy="${pct(ly * 42)}%" r="74%">${stopTag(0, p.highlight)}${stopTag(24, p.lit)}${stopTag(62, p.mid)}${stopTag(89, p.shadow)}${stopTag(100, p.deepShadow)}</radialGradient><radialGradient id="bs-${uid}" cx="34%" cy="23%" r="48%">${stopTag(0, '#fff', p.specularOpacity)}${stopTag(46, '#fff', f2(p.specularOpacity * 0.24))}${stopTag(100, '#fff', 0)}</radialGradient><linearGradient id="br-${uid}" x1="16%" y1="10%" x2="84%" y2="94%">${stopTag(0, '#fff', '.34')}${stopTag(48, '#fff', 0)}${stopTag(100, p.rim, p.rimOpacity)}</linearGradient>${grad(true, 'hr', uid, acc.hairLit, acc.hairMid, acc.hairShadow)}${grad(false, 'ht', uid, acc.hatLit, acc.hatMid, acc.hatShadow)}${grad(false, 'gl', uid, acc.glassesLit, acc.glassesMid, acc.glassesShadow)}${grad(false, 'nk', uid, acc.neckLit, acc.neckMid, acc.neckShadow)}${grad(true, 'fl', uid, acc.flairLit, acc.flairMid, acc.flairShadow)}${grad(false, 'gd', uid, '#fef08a', '#f59e0b', '#b45309')}${grad(true, 'pr', uid, '#fff', '#f1f5f9', '#cbd5e1', 32, 28, 72)}${grad(false, 'lt', uid, '#c98448', '#8b4f24', '#522b10')}${grad(false, 'ln', uid, '#334155', '#141821', '#090c12', 0, 0, 100, 100, 52)}${wisdom}${lidClips}<clipPath id="cp-${uid}"><path data-clip="1" d="${path}"/></clipPath></defs>`
+  const defs = `<defs><radialGradient id="bf-${uid}" cx="${pct(lx * 32)}%" cy="${pct(ly * 32)}%" fx="${pct(lx * 42)}%" fy="${pct(ly * 42)}%" r="74%">${stopTag(0, p.highlight)}${stopTag(24, p.lit)}${stopTag(62, p.mid)}${stopTag(89, p.shadow)}${stopTag(100, p.deepShadow)}</radialGradient><radialGradient id="bs-${uid}" cx="34%" cy="23%" r="48%">${stopTag(0, '#fff', p.specularOpacity)}${stopTag(46, '#fff', f2(p.specularOpacity * 0.24))}${stopTag(100, '#fff', 0)}</radialGradient><linearGradient id="br-${uid}" x1="16%" y1="10%" x2="84%" y2="94%">${stopTag(0, '#fff', '.34')}${stopTag(48, '#fff', 0)}${stopTag(100, p.rim, p.rimOpacity)}</linearGradient>${grad(true, 'hr', uid, acc.hairLit, acc.hairMid, acc.hairShadow)}${grad(true, 'ht', uid, acc.hatLit, acc.hatMid, acc.hatShadow)}${grad(false, 'gl', uid, acc.glassesLit, acc.glassesMid, acc.glassesShadow)}${grad(true, 'nk', uid, acc.neckLit, acc.neckMid, acc.neckShadow)}${grad(true, 'fl', uid, acc.flairLit, acc.flairMid, acc.flairShadow)}${cfg.topper === 'wizard' || cfg.topper === 'tophat' ? grad(true, 'vel', uid, '#cfadff', '#7951d8', '#352267') : ''}${grad(false, 'gd', uid, '#c36a0b', '#f9aa21', '#b45309')}${grad(true, 'pr', uid, '#fff', '#fff4ec', '#a9afd6', 32, 28, 72)}${grad(false, 'lt', uid, '#c98448', '#8b4f24', '#522b10')}${grad(false, 'ln', uid, cfg.glasses === 'aviator' ? '#242044' : '#475788', '#252d54', '#090c20', 0, 0, 100, 100, cfg.glasses === 'aviator')}${wisdom}${lidClips}<clipPath id="cp-${uid}"><path data-clip="1" d="${path}"/></clipPath></defs>`
   const groundShadow = mutedBody ? '' : `<ellipse data-layer="shadow" data-sh="1" cx="22" cy="40.6" rx="13" ry="2.2" fill="${p.groundShadow}"/>`
   const headAttrs = `${isReadme ? ` class="bf-${uid}"` : ''}${tf(ax * 1.15, ay * 0.85 + mDropY)}`
   const faceAttrs = tf(ax * 1.4, ay)
@@ -165,26 +170,15 @@ export function renderEyeGlyphSvg(shape: ImpletEyeShape): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="34" height="26" viewBox="0 0 36 28">${inner}</svg>`
 }
 
-const WIDE_HAIR_VB = '-3 -10 50 48', SIDE_VB = '-2 10 48 30', BEARD_VB = '4 16 36 27'
-const THUMB_VB: Record<string, string> = {
-  bob: WIDE_HAIR_VB, pigtails: WIDE_HAIR_VB, ponytail: WIDE_HAIR_VB, 'bow-hair': WIDE_HAIR_VB,
-  headphones: '-2 -6 48 44', sparkle: '14 -2 32 28', 'long-beard': '2 16 40 32',
-  sideburns: SIDE_VB, earrings: SIDE_VB, beard: BEARD_VB, goatee: BEARD_VB
-}
-const SLOT_VB: Record<ImpletSlot, string> = { topper: '2 -13 40 32', glasses: '5 8 34 24', neck: '2 22 40 30', flair: '4 14 36 26' }
-
 export function renderAccessoryThumbSvg(
   slot: ImpletSlot, itemId: string, cfg: Partial<ImpletConfig> = {}, size = 32, idPrefix?: string
 ): string {
   const c = sanitizeImpletConfig(cfg)
-  const matchHair = slot === 'flair' && isFacialHair(itemId) && isHairTopper(c.topper) && c.flairColor === 'auto'
-  const base = sanitizeImpletConfig({
-    ...c, variant: 'orb', eyeSize: 1, topper: '', glasses: '', neck: '', flair: '',
-    topperScale: 1, glassesScale: 1, neckScale: 1, flairScale: 1,
-    flairColor: matchHair ? c.topperColor : c.flairColor,
-    [slot]: itemId
-  })
-  const packViewBox = resolvePackItem(slot, itemId)?.thumbViewBox
-  const viewBox = packViewBox ? sanitizeViewBox(packViewBox, '0 0 44 44') : (THUMB_VB[itemId] ?? SLOT_VB[slot] ?? '0 0 44 44')
+  for (const key of IMPLET_SLOTS) {
+    c[key] = ''
+    c[`${key}Scale`] = 1
+  }
+  const base = { ...c, variant: 'orb' as const, [slot]: itemId }
+  const viewBox = sanitizeViewBox(resolvePackItem(slot, itemId)?.thumbViewBox, '-8 -16 60 68')
   return renderImpletSvg(base, { size, viewBox, animated: false, mutedBody: true, hideEyes: true, idPrefix: idPrefix ?? `th-${slot}-${itemId}` })
 }

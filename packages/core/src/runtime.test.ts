@@ -92,7 +92,7 @@ it('stops the loop while the window is unfocused when the host opts in', () => {
 })
 
 it('rejects DNA without a finish segment and the retired brand prefix', () => {
-  expect(parseImpletDna('v1:squircle')).toBeNull()
+  expect(parseImpletDna('v2:squircle')).toBeNull()
   expect(parseImpletDna('implet:squircle')).toBeNull()
   expect(parseImpletDna('implet:squircle:clay')).toBeNull()
 })

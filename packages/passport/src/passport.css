@@ -531,6 +531,9 @@
   display: flex;
   height: var(--ph);
   transform-origin: top center;
+}
+/* Animate recentering only during a page turn. Opening and resizing must fit immediately. */
+.pp-reader .pp-spread:has(.turn) {
   transition: transform 0.55s ease;
 }
 .pp-reader .blank {
@@ -651,10 +654,13 @@
   overflow: visible;
 }
 .pp-reader .data .pp-body {
-  grid-template-columns: minmax(92px, 36%) 1fr;
+  grid-template-columns: minmax(92px, 40%) minmax(0, 1fr);
   align-items: start;
-  margin: 25px 0;
+  margin: 15px 0;
 }
+.pp-reader .data .pp-lbl { font-size: 10px; }
+.pp-reader .data .pp-val { font-size: 13px; }
+.pp-reader .data .pp-val-lg { white-space: normal; overflow-wrap: anywhere; }
 .pp-reader .data .pp-fields {
   grid-template-columns: minmax(0, 1fr);
   gap: 8px;
@@ -672,11 +678,11 @@
   height: 48px;
 }
 .pp-reader .data .pp-photo {
-  height: 170px;
+  height: 193px;
 }
 .pp-reader .data .pp-photo .portrait {
-  width: 126px;
-  height: 126px;
+  width: 142px;
+  height: 142px;
   max-width: 100%;
 }
 .pp-reader .visas {
@@ -823,7 +829,7 @@
   cursor: default;
 }
 @media (prefers-reduced-motion: reduce) {
-  .pp-reader .pp-spread {
+  .pp-reader .pp-spread:has(.turn) {
     transition: none;
   }
 }
@@ -856,4 +862,24 @@
   .pp-reader .desk {
     margin: 0;
   }
+}
+
+.pp-reader .desk {
+  background: radial-gradient(ellipse at 50% 48%, #215047, #101826 80%);
+  border-color: #ffffff20;
+  border-radius: 18px;
+}
+.pp-reader nav button { min-height: 42px; border-radius: 11px; }
+.pp-reader nav button[aria-current=page] { color: white; background: #6845df; border-color: #947dff; }
+@media (max-width: 640px) and (orientation: portrait) {
+  .pp-reader .desk { margin: 4px 0 10px; padding: 8px; }
+  .pp-reader nav { gap: 3px; }
+  .pp-reader .pp-jump { justify-content: center; gap: 2px; }
+  .pp-reader .pp-jump button { padding: 4px clamp(3px,1.2vw,8px); }
+  .pp-reader nav :is(.pp-prev,.pp-next) { font-size: 0; min-width: 35px; padding: 0; }
+  .pp-reader .pp-prev::after { content: '←'; font-size: 17px; }
+  .pp-reader .pp-next::after { content: '→'; font-size: 17px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .pp-reader .pp-jump button { min-height: 28px; }
 }

@@ -10,7 +10,7 @@ afterEach(() => {
 describe('@implets/web-component', () => {
   it('blocks markup injection through the mood attribute and ignores non-numeric light attrs', () => {
     const el = document.createElement('implet-face')
-    el.setAttribute('dna', 'v1:pebble:clay:c=8b5cf6')
+    el.setAttribute('dna', 'v2:pebble:clay:c=8b5cf6')
     el.setAttribute('mood', '"><img src=x onerror=alert(1)>')
     el.setAttribute('light-x', 'not-a-number')
     el.setAttribute('static', '')
@@ -38,7 +38,7 @@ describe('@implets/web-component', () => {
     })
 
     const el = document.createElement('implet-face')
-    el.setAttribute('dna', 'v1:pebble:clay:t=@holidays/santa,c=8b5cf6')
+    el.setAttribute('dna', 'v2:pebble:clay:t=@holidays/santa,c=8b5cf6')
     el.setAttribute('static', '')
     document.body.appendChild(el)
 

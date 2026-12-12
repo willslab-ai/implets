@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { Dices, Lock, MoreHorizontal, Shuffle, Undo2, Unlock } from 'lucide-react'
+import { Check, Crown, Dices, Eye, Glasses, Image, Lock, MoreHorizontal, Shapes, Shirt, Shuffle, Undo2, Unlock } from 'lucide-react'
 import * as C from '@implets/core'
 import type { ImpletConfig, ImpletSlot } from '@implets/core'
 import { Implet, useSvgId } from './Implet.js'
 
-type TabId = 'body' | 'eyes' | 'head' | 'face' | 'neck'
+type TabId = 'body' | 'eyes' | 'head' | 'face' | 'extras'
 type BackdropId = 'soft' | 'light' | 'dark' | 'checker'
 type ColorSlot = 'body' | ImpletSlot
 type ExportActions = (ctx: { dna: string; config: ImpletConfig; name: string; svg: string }) => ReactNode
@@ -14,8 +14,10 @@ const TABS: readonly [TabId, string][] = [
   ['eyes', 'Eyes'],
   ['head', 'Head'],
   ['face', 'Face'],
-  ['neck', 'Neck']
+  ['extras', 'Extras']
 ]
+
+const TAB_ICONS = { body: Shapes, eyes: Eye, head: Crown, face: Glasses, extras: Shirt }
 
 const BACKDROPS: readonly [BackdropId, string][] = [
   ['soft', 'Soft studio'],
@@ -24,32 +26,35 @@ const BACKDROPS: readonly [BackdropId, string][] = [
   ['checker', 'Transparent grid']
 ]
 
-const SLOT_POP_TITLES: Record<ColorSlot, string> = {
-  body: 'Body color',
-  topper: 'Hair & hat color',
-  glasses: 'Glasses color',
-  neck: 'Neck & gear color',
-  flair: 'Flair color'
+type CollectionTab = Exclude<TabId, 'body' | 'eyes'>
+const COLLECTIONS: Record<CollectionTab, [string, ImpletSlot[]][]> = {
+  head: [['Hats', ['topper']], ['Hair', ['hair']], ['Features', ['feature']]],
+  face: [['Glasses', ['glasses']], ['Facial hair', ['flair']], ['Cheeks', ['cheeks']]],
+  extras: [['Neckwear', ['neck']], ['Jewelry', ['pendant', 'earrings']], ['Audio', ['audio']],
+    ['Wings', ['wings']], ['Effects', ['effect']]]
 }
-
-/** Config fields Randomize rerolls together; locking a tab keeps its group. */
+const TITLES: Record<ColorSlot, string> = {
+  body: 'Body', hair: 'Hair', topper: 'Hat', feature: 'Feature', glasses: 'Glasses',
+  flair: 'Facial hair', cheeks: 'Cheeks', neck: 'Neckwear', pendant: 'Necklace',
+  earrings: 'Earrings', audio: 'Audio', wings: 'Wings', effect: 'Effect'
+}
+const fields = (tab: CollectionTab) => COLLECTIONS[tab].flatMap(([, slots]) =>
+  slots.flatMap(slot => [slot, `${slot}Color`, `${slot}Scale`] as const))
 const LOCK_FIELDS: Record<TabId, readonly (keyof ImpletConfig)[]> = {
-  body: ['variant', 'finish', 'color'],
-  eyes: ['eyeSize', 'eyeShape'],
-  head: ['topper', 'topperColor', 'topperWisdom', 'topperScale'],
-  face: ['glasses', 'glassesColor', 'glassesScale', 'glassesTint', 'flair', 'flairColor', 'flairWisdom', 'flairScale'],
-  neck: ['neck', 'neckColor', 'neckScale']
+  body: ['variant', 'finish', 'color'], eyes: ['eyeSize', 'eyeShape'],
+  head: [...fields('head'), 'hairWisdom'], face: [...fields('face'), 'glassesTint', 'flairWisdom'],
+  extras: fields('extras')
 }
 
 const STUDIO_DEFAULT: ImpletConfig = {
   ...C.DEFAULT_IMPLET_CONFIG,
   eyeShape: 'round',
   topper: 'bow-hair',
-  topperColor: 'espresso',
+  hair: 'bob', hairColor: 'espresso',
   glasses: 'cat',
   glassesColor: 'rose',
-  neck: 'pearls',
-  flair: 'earrings'
+  pendant: 'pearls',
+  earrings: 'earrings'
 }
 
 const checkColor = (hex: string) => (C.relativeLuminance(C.parseCssColor(hex)) < 0.32 ? '#ffffff' : '#141720')
@@ -74,6 +79,7 @@ function SegControl<T extends string>({
   onSelect,
   disabled,
   ariaLabel,
+  marked,
   style
 }: {
   options: readonly [T, string][]
@@ -81,6 +87,7 @@ function SegControl<T extends string>({
   onSelect: (v: T) => void
   disabled?: boolean
   ariaLabel?: string
+  marked?: readonly T[]
   style?: CSSProperties
 }) {
   return (
@@ -90,6 +97,8 @@ function SegControl<T extends string>({
           key={id}
           type="button"
           disabled={disabled}
+          aria-pressed={value === id}
+          data-equipped={marked?.includes(id) || undefined}
           className={`bs-seg-btn${value === id ? ' active' : ''}`}
           onClick={() => onSelect(id)}
         >
@@ -101,26 +110,27 @@ function SegControl<T extends string>({
 }
 
 function TileGrid({
-  cols,
   items,
   activeId,
   onSelect
 }: {
-  cols: number
-  items: Array<{ id: string; label: string; svg?: string }>
+  items: Array<{ id: string; label: string; svg: string }>
   activeId: string
   onSelect: (id: string) => void
 }) {
   return (
-    <div className={`bs-tiles cols-${cols}`}>
+    <div className="bs-tiles">
       {items.map(item => (
         <button
           key={item.id || 'none'}
           type="button"
           className={`bs-tile${activeId === item.id ? ' active' : ''}`}
+          aria-label={item.label}
+          aria-pressed={activeId === item.id}
           onClick={() => onSelect(item.id)}
         >
-          {item.svg ? <span dangerouslySetInnerHTML={{ __html: item.svg }} /> : <span className="bs-none-glyph">∅</span>}
+          {activeId === item.id && <Check className="bs-check" size={16} aria-hidden />}
+          <span aria-hidden dangerouslySetInnerHTML={{ __html: item.svg }} />
           <span className="bs-tile-lbl">{item.label}</span>
         </button>
       ))}
@@ -129,7 +139,7 @@ function TileGrid({
 }
 
 export interface ImpletDnaBarProps {
-  /** Current Implet DNA string (`v1:...`). */
+  /** Current Implet DNA string (`v2:...`). */
   dna: string
   /** Optional pre-resolved Implet config matching `dna`. */
   config?: ImpletConfig
@@ -225,7 +235,7 @@ export function ImpletDnaBar({
 }
 
 export interface ImpletStudioProps {
-  /** Controlled DNA string (`v1:...`). */
+  /** Controlled DNA string (`v2:...`). */
   value?: string
   /** Initial DNA string for uncontrolled usage. */
   defaultValue?: string
@@ -296,6 +306,7 @@ function SizeSlider({
           value={idx}
           disabled={disabled}
           aria-label={ariaLabel}
+          aria-valuetext={fmt(idx)}
           onPointerDown={() => {
             pushedRef.current = false
           }}
@@ -355,9 +366,9 @@ export function ImpletStudio({
   }
 
   const [tab, setTab] = useState<TabId>('body')
-  const [headFilter, setHeadFilter] = useState<'all' | 'hair' | 'hats'>('all')
+  const [filters, setFilters] = useState<Partial<Record<CollectionTab, string>>>({})
   const [backdrop, setBackdrop] = useState<BackdropId>('soft')
-  const [locks, setLocks] = useState<Record<TabId, boolean>>({ body: false, eyes: false, head: false, face: false, neck: false })
+  const [locks, setLocks] = useState<Record<TabId, boolean>>({ body: false, eyes: false, head: false, face: false, extras: false })
   const [openMenu, setOpenMenu] = useState(false)
   const [openBackdrop, setOpenBackdrop] = useState(false)
   const [openColorSlot, setOpenColorSlot] = useState<ColorSlot | null>(null)
@@ -373,12 +384,9 @@ export function ImpletStudio({
   configRef.current = config
   undoStackRef.current = undoStack
 
-  const rememberedRef = useRef<Record<ImpletSlot, { color: string; scale: number }>>({
-    topper: { color: initialConfig.topperColor, scale: initialConfig.topperScale },
-    glasses: { color: initialConfig.glassesColor, scale: initialConfig.glassesScale },
-    neck: { color: initialConfig.neckColor, scale: initialConfig.neckScale },
-    flair: { color: initialConfig.flairColor, scale: initialConfig.flairScale }
-  })
+  const rememberedRef = useRef(Object.fromEntries(C.IMPLET_SLOTS.map(slot =>
+    [slot, { color: initialConfig[`${slot}Color`], scale: initialConfig[`${slot}Scale`] }]
+  )))
 
   useEffect(() => {
     const parsed = value ? C.parseImpletDna(value) : null
@@ -452,14 +460,14 @@ export function ImpletStudio({
       if (h && !out.some(x => x.hex === h)) out.push({ hex: h, label })
     }
     push(config.color, 'Body')
-    for (const [slot, lbl] of [['topper', 'Head'], ['glasses', 'Glasses'], ['neck', 'Neck'], ['flair', 'Flair']] as const) {
-      if (config[slot]) push(C.itemColorHex(config[`${slot}Color`]) ?? C.autoColorForSlot(slot, config.color, config), lbl)
+    for (const slot of C.IMPLET_SLOTS) {
+      if (config[slot]) push(C.itemColorHex(config[`${slot}Color`]) ?? C.autoColorForSlot(slot, config.color, config), TITLES[slot])
     }
     return out
   }, [config])
 
   const selectSlotItem = (slot: ImpletSlot, itemId: string) => {
-    if (config[slot] === itemId) return
+    if (config[slot] === itemId) itemId = ''
     commit(prev => {
       const ck = `${slot}Color` as const
       const sk = `${slot}Scale` as const
@@ -509,6 +517,9 @@ export function ImpletStudio({
           className={`bs-swatch${active ? ' active' : ''}`}
           style={{ background: hex, color: checkColor(hex) }}
           title={title}
+          aria-label={title}
+          aria-pressed={active}
+          disabled={disabled}
           onClick={() => setSlotColor(val)}
         >
           {active ? '✓' : ''}
@@ -518,8 +529,15 @@ export function ImpletStudio({
 
     return (
       <div className="bs-color-wrap" onClick={e => e.stopPropagation()}>
+        <div className="bs-quick-colors" role="group" aria-label={TITLES[slot] + ' color'}>
+          {['#8b5cf6', '#3b82f6', '#14b8a6', '#10b981', '#f59e0b', '#f97316', '#f43f5e', '#1f2430'].map(hex =>
+            swatch(hex, C.labelForBodyColor(hex), isBody ? hex : C.canonicalItemColor(hex))
+          )}
+        </div>
         <button
           type="button"
+          aria-label={`More ${TITLES[slot].toLowerCase()} color options`}
+          aria-expanded={isOpen}
           className="bs-color-chip"
           disabled={disabled}
           onClick={() => {
@@ -534,7 +552,7 @@ export function ImpletStudio({
         {isOpen && (
           <div className="bs-popover">
             <div className="bs-pop-head">
-              <span>{SLOT_POP_TITLES[slot]}</span>
+              <span>{TITLES[slot] + ' color'}</span>
               <button type="button" className="bs-btn" style={{ padding: '2px 7px', fontSize: 11 }} onClick={() => setOpenColorSlot(null)}>
                 Done
               </button>
@@ -599,125 +617,96 @@ export function ImpletStudio({
     )
   }
 
-  const slotThumbCfg = useMemo(
-    () => ({
-      color: config.color,
-      topper: config.topper,
-      topperColor: config.topperColor,
-      topperWisdom: config.topperWisdom,
-      flairWisdom: config.flairWisdom,
-      glassesColor: config.glassesColor,
-      glassesTint: config.glassesTint,
-      neckColor: config.neckColor,
-      flairColor: config.flairColor
-    }),
-    [
-      config.color,
-      config.topper,
-      config.topperWisdom,
-      config.flairWisdom,
-      config.topperColor,
-      config.glassesColor,
-      config.glassesTint,
-      config.neckColor,
-      config.flairColor
+  // Use the same resolved look as selecting a tile, including the last unequipped size.
+  const preview = (patch: Partial<ImpletConfig>, id: string) =>
+    C.renderImpletSvg({ ...config, ...patch }, {
+      size: 82, animated: false, lightX, lightY, idPrefix: `${studioUid}-${id}`
+    })
+  const bodyItems = tab === 'body' ? C.IMPLET_VARIANTS.map(v => ({
+    id: v, label: C.IMPLET_VARIANT_LABELS[v], svg: preview({ variant: v }, `body-${v}`)
+  })) : []
+
+  const renderSlotSection = (slot: ImpletSlot, select: () => void) => {
+    const title = TITLES[slot]
+    const ids: readonly string[] = Object.values(C.IMPLET_CATALOG).find(([key]) => key === slot)![1]
+    const list = [
+      ...ids.map(id => ({ id, label: C.IMPLET_ITEM_LABELS[id] })),
+      ...C.getPackItemsForSlot(slot).map(p => ({ id: p.token, label: p.item.label }))
     ]
-  )
-
-  const bodyItems = useMemo(
-    () =>
-      C.IMPLET_VARIANTS.map(v => ({
-        id: v,
-        label: C.IMPLET_VARIANT_LABELS[v],
-        svg: C.renderImpletSvg(
-          { variant: v, finish: config.finish, color: config.color, eyeSize: C.IMPLET_EYE_SIZE_DEFAULT, eyeShape: 'pill' },
-          { size: 32, viewBox: '0 0 44 44', animated: false, idPrefix: `${studioUid}-body-${v}` }
-        )
-      })),
-    [config.finish, config.color, studioUid]
-  )
-
-  const renderSlotSection = (
-    slot: ImpletSlot,
-    title: string,
-    baseIds: readonly string[],
-    labels: Record<string, string>,
-    cols: number,
-    prefix: string,
-    filterBar?: ReactNode,
-    extraControl?: ReactNode,
-    overrideItems?: Array<{ id: string; label: string }>
-  ) => {
-    const packItems = C.getPackItemsForSlot(slot)
-    const activeLabel = labels[config[slot]] ?? packItems.find(p => p.token === config[slot])?.item.label ?? 'None'
     const equipped = Boolean(config[slot])
     const scaleKey = `${slot}Scale` as const
-    const wisdomKey = slot === 'topper' ? 'topperWisdom' : slot === 'flair' ? 'flairWisdom' : null
-    const hasHair = slot === 'topper' ? C.isHairTopper(config.topper) : C.isFacialHair(config.flair)
-    const list =
-      overrideItems ?? [
-        { id: '', label: 'None' },
-        ...baseIds.map(id => ({ id, label: labels[id] })),
-        ...packItems.map(p => ({ id: p.token, label: p.item.label }))
-      ]
-
+    const wisdomKey = slot === 'hair' ? 'hairWisdom' : slot === 'flair' ? 'flairWisdom' : null
+    const remembered = rememberedRef.current[slot]
+    const activeLabel = list.find(item => item.id === config[slot])?.label
     return (
-      <>
-        <div className="bs-slot-hdr">
-          <div className="bs-slot-title-wrap">
-            <span className="bs-slot-title">{title}</span>
-            <span className="bs-slot-active">· {activeLabel}</span>
+      <div className="bs-collection" key={slot}>
+        {(equipped || slot === 'pendant' || slot === 'earrings') && (
+          <div className="bs-slot-hdr">
+            <div className="bs-slot-title-wrap">
+              <span className="bs-slot-title">{title}</span>
+              {activeLabel && <span className="bs-slot-active">· {activeLabel}</span>}
+            </div>
+            <div className={`bs-slot-controls${equipped ? '' : ' disabled'}`}>
+              {slot === 'glasses' && <SegControl ariaLabel="Lens style" value={effectiveTint}
+                options={[['clear', 'Clear'], ['sun', 'Sun']]}
+                onSelect={id => { if (effectiveTint !== id) commit(p => ({ ...p, glassesTint: id })) }} />}
+              {wisdomKey && (
+                <button
+                  type="button"
+                  className="bs-wisdom"
+                  aria-pressed={config[wisdomKey]}
+                  onClick={() => commit(p => ({ ...p, [wisdomKey]: !p[wisdomKey] }))}
+                >
+                  Wisdom
+                </button>
+              )}
+              <SizeSlider
+                steps={C.IMPLET_ITEM_SCALE_STEPS}
+                value={config[scaleKey]}
+                defaultIdx={C.IMPLET_ITEM_SCALE_DEFAULT_IDX}
+                disabled={!equipped}
+                ariaLabel={`${title} size`}
+                onCommitStart={pushUndo}
+                onChange={v => {
+                  rememberedRef.current[slot].scale = v
+                  updateConfig(p => ({ ...p, [scaleKey]: v }))
+                }}
+              />
+            </div>
           </div>
-          <div className={`bs-slot-controls${equipped ? '' : ' disabled'}`}>
-            {extraControl}
-            {renderColorControl(slot, !equipped, true)}
-            {wisdomKey && (
-              <button
-                type="button"
-                className="bs-wisdom"
-                disabled={!hasHair}
-                aria-pressed={hasHair && config[wisdomKey]}
-                onClick={() => commit(p => ({ ...p, [wisdomKey]: !p[wisdomKey] }))}
-              >
-                Wisdom
-              </button>
-            )}
-            <SizeSlider
-              steps={C.IMPLET_ITEM_SCALE_STEPS}
-              value={config[scaleKey]}
-              defaultIdx={C.IMPLET_ITEM_SCALE_DEFAULT_IDX}
-              disabled={!equipped}
-              ariaLabel={`${title} size`}
-              onCommitStart={pushUndo}
-              onChange={v => {
-                rememberedRef.current[slot].scale = v
-                updateConfig(p => ({ ...p, [scaleKey]: v }))
-              }}
-            />
-          </div>
-        </div>
-        {filterBar}
+        )}
         <TileGrid
-          cols={cols}
           activeId={config[slot]}
-          onSelect={id => selectSlotItem(slot, id)}
+          onSelect={id => { select(); selectSlotItem(slot, id) }}
           items={list.map(i => ({
             ...i,
-            svg: i.id ? C.renderAccessoryThumbSvg(slot, i.id, slotThumbCfg, 32, `${studioUid}-${prefix}-${i.id}`) : undefined
+            svg: preview({
+              [slot]: i.id,
+              ...(!equipped ? { [scaleKey]: remembered.scale, [`${slot}Color`]: remembered.color } : {})
+            }, `${slot}-${i.id.replace(/[^a-z0-9-]/g, '-')}`)
           }))}
         />
-      </>
+        {equipped && renderColorControl(slot, false, true)}
+      </div>
     )
   }
 
-  const packToppers = C.getPackItemsForSlot('topper')
-  const headBase = headFilter === 'hair' ? C.IMPLET_HAIR_TOPPERS : headFilter === 'hats' ? C.IMPLET_HAT_TOPPERS : C.IMPLET_TOPPERS
-  const headPack = headFilter === 'all' ? packToppers : packToppers.filter(p => (headFilter === 'hair') === (p.item.category === 'hair'))
-  const headItems = [
-    { id: '', label: 'None' },
-    ...headBase.map(id => ({ id, label: C.IMPLET_TOPPER_LABELS[id] })),
-    ...headPack.map(p => ({ id: p.token, label: p.item.label }))
-  ]
+  const renderCollections = (key: CollectionTab) => {
+    const collections = COLLECTIONS[key]
+    const worn = collections.filter(([, slots]) => slots.some(slot => config[slot]))
+    const current = collections.find(([name]) => name === filters[key]) ?? worn[0] ?? collections[0]
+    const select = (name: string) => {
+      setOpenColorSlot(null)
+      setFilters(prev => ({ ...prev, [key]: name }))
+    }
+    return (
+      <>
+        <SegControl ariaLabel="Collection" value={current[0]} marked={worn.map(([name]) => name)}
+          options={collections.map(([name]) => [name, name])} onSelect={select} />
+        {current[1].map(slot => renderSlotSection(slot, () => select(current[0])))}
+      </>
+    )
+  }
   const effectiveTint = config.glassesTint === 'auto' ? (config.glasses === 'shades' || config.glasses === 'aviator' ? 'sun' : 'clear') : config.glassesTint
 
   return (
@@ -731,36 +720,12 @@ export function ImpletStudio({
       }}
     >
       <div className="bs-grid">
-        <div className="bs-rail">
-          {TABS.map(([id, lbl]) => (
-            <div className="bs-rail-row" key={id}>
-              <button
-                type="button"
-                className={`bs-rail-btn${tab === id ? ' active' : ''}`}
-                onClick={() => {
-                  setOpenColorSlot(null)
-                  setTab(id)
-                }}
-              >
-                {lbl}
-              </button>
-              <button
-                type="button"
-                className={`bs-lock-btn${locks[id] ? ' locked' : ''}`}
-                aria-pressed={locks[id]}
-                aria-label={locks[id] ? `Unlock ${lbl}` : `Lock ${lbl} during Randomize`}
-                title={locks[id] ? `Unlock ${lbl}` : `Lock ${lbl} during Randomize`}
-                onClick={() => setLocks(p => ({ ...p, [id]: !p[id] }))}
-              >
-                {locks[id] ? <Lock size={13} /> : <Unlock size={13} />}
-              </button>
-            </div>
-          ))}
-        </div>
-
         <div className="bs-stage-col">
-          <div style={{ minHeight: `min(100cqi, ${stageSize + 8}px)` }} className={`bs-stage${backdrop !== 'soft' ? ` bg-${backdrop}` : ''}`}>
+          <div className={`bs-stage${backdrop !== 'soft' ? ` bg-${backdrop}` : ''}`}>
             <div className="bs-tl">
+              <button type="button" className="bs-btn icon" title="Undo" aria-label="Undo last change" disabled={!undoStack.length} onClick={handleUndo}>
+                <Undo2 size={16} />
+              </button>
               <div className={`bs-bg-dots${openBackdrop ? ' open' : ''}`} role="group" aria-label="Stage backdrop" onClick={e => e.stopPropagation()}>
                 {(openBackdrop ? BACKDROPS : BACKDROPS.filter(([id]) => id === backdrop)).map(([id, tip]) => (
                   <button
@@ -781,7 +746,7 @@ export function ImpletStudio({
                       setBackdrop(id)
                       setOpenBackdrop(false)
                     }}
-                  />
+                  >{!openBackdrop && <Image size={16} />}</button>
                 ))}
               </div>
             </div>
@@ -818,7 +783,7 @@ export function ImpletStudio({
                       className="bs-menu-item"
                       onClick={() => {
                         setOpenMenu(false)
-                        commit(p => ({ ...p, topper: '', glasses: '', neck: '', flair: '' }))
+                        commit(p => ({ ...p, ...Object.fromEntries(C.IMPLET_SLOTS.map(slot => [slot, ''])) }))
                         flashToast('Cleared accessories')
                       }}
                     >
@@ -881,13 +846,32 @@ export function ImpletStudio({
                 </>
               )}
               <button type="button" className="bs-name-dice bs-look-dice" title="Randomize the look (unlocked slots)" aria-label="Randomize look" onClick={randomize}>
-                <Dices size={15} />
+                <Dices size={17} /><span>Surprise me</span>
               </button>
             </div>
           </div>
         </div>
 
-        <div className="bs-editor">
+        <div className="bs-editor" data-tab={tab}>
+          <div className="bs-rail" role="group" aria-label="Customize">
+            {TABS.map(([id, label]) => {
+              const Icon = TAB_ICONS[id]
+              return (
+                <button key={id} type="button" aria-pressed={tab === id}
+                  className={`bs-rail-btn${tab === id ? ' active' : ''}`}
+                  onClick={() => { setOpenColorSlot(null); setTab(id) }}>
+                  <Icon size={19} />{label}{locks[id] && <Lock size={11} />}
+                </button>
+              )
+            })}
+          </div>
+          <div className="bs-edit-tools">
+            <button type="button" className="bs-lock-btn" aria-pressed={locks[tab]}
+              title={`${locks[tab] ? 'Unlock' : 'Lock'} ${tab} during Randomize`}
+              onClick={() => setLocks(p => ({ ...p, [tab]: !p[tab] }))}>
+              {locks[tab] ? <Lock size={14} /> : <Unlock size={14} />}{locks[tab] ? 'Locked' : 'Lock'}
+            </button>
+          </div>
           {tab === 'body' && (
             <>
               <div className="bs-slot-hdr">
@@ -897,7 +881,6 @@ export function ImpletStudio({
                 </div>
               </div>
               <TileGrid
-                cols={6}
                 items={bodyItems}
                 activeId={config.variant}
                 onSelect={v => {
@@ -912,8 +895,8 @@ export function ImpletStudio({
                     if (config.finish !== id) commit(p => ({ ...p, finish: id }))
                   }}
                 />
-                {renderColorControl('body', false, false)}
               </div>
+              {renderColorControl('body', false, false)}
             </>
           )}
           {tab === 'eyes' && (
@@ -934,7 +917,6 @@ export function ImpletStudio({
                 />
               </div>
               <TileGrid
-                cols={6}
                 activeId={config.eyeShape}
                 onSelect={sh => {
                   if (config.eyeShape !== sh) commit(p => ({ ...p, eyeShape: sh as ImpletConfig['eyeShape'] }))
@@ -942,57 +924,12 @@ export function ImpletStudio({
                 items={C.IMPLET_EYE_SHAPES.map(sh => ({
                   id: sh,
                   label: C.IMPLET_EYE_SHAPE_LABELS[sh],
-                  svg: C.renderEyeGlyphSvg(sh)
+                  svg: preview({ eyeShape: sh }, `eye-${sh}`)
                 }))}
               />
             </>
           )}
-          {tab === 'head' &&
-            renderSlotSection(
-              'topper',
-              'Head',
-              C.IMPLET_TOPPERS,
-              C.IMPLET_TOPPER_LABELS,
-              6,
-              't',
-              <SegControl
-                style={{ alignSelf: 'flex-start' }}
-                value={headFilter}
-                onSelect={setHeadFilter}
-                options={[
-                  ['all', `All (${C.IMPLET_TOPPERS.length + packToppers.length})`],
-                  ['hair', `Hair (${C.IMPLET_HAIR_TOPPERS.length + packToppers.filter(p => p.item.category === 'hair').length})`],
-                  ['hats', `Hats (${C.IMPLET_HAT_TOPPERS.length + packToppers.filter(p => p.item.category !== 'hair').length})`]
-                ]}
-              />,
-              undefined,
-              headItems
-            )}
-          {tab === 'face' && (
-            <>
-              {renderSlotSection(
-                'glasses',
-                'Glasses',
-                C.IMPLET_GLASSES,
-                C.IMPLET_GLASSES_LABELS,
-                6,
-                'g',
-                undefined,
-                <SegControl
-                  ariaLabel="Lens style"
-                  disabled={!config.glasses}
-                  value={effectiveTint}
-                  options={[['clear', 'Clear'], ['sun', 'Sun']]}
-                  onSelect={id => {
-                    if (effectiveTint !== id) commit(p => ({ ...p, glassesTint: id }))
-                  }}
-                />
-              )}
-              <div className="bs-divider" />
-              {renderSlotSection('flair', 'Flair', C.IMPLET_FLAIRS, C.IMPLET_FLAIR_LABELS, 5, 'f')}
-            </>
-          )}
-          {tab === 'neck' && renderSlotSection('neck', 'Neck', C.IMPLET_NECKS, C.IMPLET_NECK_LABELS, 4, 'n')}
+          {tab !== 'body' && tab !== 'eyes' && renderCollections(tab)}
         </div>
       </div>
 

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Download, Layers, Link2, Sun } from 'lucide-react'
+import { Download, Layers, Link2, Moon, Share2, Sun } from 'lucide-react'
 import { Implet, ImpletDnaBar, ImpletStudio } from '@implets/react'
 import {
   CUTE_IMPLET_NAMES,
@@ -71,6 +71,17 @@ const CODE_TABS = [
 ] as const
 
 export function App() {
+  const [theme, setTheme] = useState(() => {
+    try {
+      const saved = localStorage.getItem('implets:theme')
+      if (saved === 'light' || saved === 'dark') return saved
+    } catch { /* Storage is optional. */ }
+    return window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+  })
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    return () => { delete document.documentElement.dataset.theme }
+  }, [theme])
   const [boot] = useState(bootstrap)
   const [initialState] = useState(() => {
     const params = new URLSearchParams(window.location.search)
@@ -136,12 +147,13 @@ export function App() {
     }
   }
 
+  const embedUrl = new URL(import.meta.env.BASE_URL + 'assets/implet-face-v2.js', window.location.href).href
   const snippet =
     codeTab === 'react'
       ? `import { Implet } from '@implets/react'\n\n<Implet dna="${canonicalDna}" mood="idle" size={64} />`
       : codeTab === 'html'
-        ? `<script type="module" src="https://cdn.jsdelivr.net/npm/@implets/web-component@0.4.0/dist/standalone.js"></script>\n<implet-face dna="${canonicalDna}" mood="idle" size="64"></implet-face>`
-        : `import { renderImpletSvg } from '@implets/core'\n\nconst svg = renderImpletSvg("${canonicalDna}", { size: 128 })`
+        ? `<script defer src="${embedUrl}"></script>\n<implet-face dna="${canonicalDna}" mood="idle" size="64"></implet-face>`
+        : `import { registerPack, renderImpletSvg } from '@implets/core'\nimport { studioPack } from '@implets/core/studio-pack'\n\nregisterPack(studioPack)\nconst svg = renderImpletSvg("${canonicalDna}", { size: 128 })`
 
   const useCases = [
     {
@@ -191,22 +203,31 @@ export function App() {
   return (
     <div className="pg-wrap">
       <header className="pg-nav">
-        <div className="pg-brand">
-          <Implet dna={canonicalDna} size={60} mood="idle" />
-          <span className="pg-brand-title">Implets</span>
-          <span className="pg-badge">v0.4 · pure SVG · 0 WebGL</span>
-        </div>
-        <nav className="pg-nav-links">
-          <a href="#use-cases">Use Cases</a>
-          <a href="#gallery">Adopt</a>
-          <a href="#moods">Moods</a>
-          <a href="#embed">Embed</a>
-          {passport.nav}
+        <h1 className="pg-brand">Implets <span>Studio</span></h1>
+        <nav className="pg-nav-links" aria-label="Studio actions">
+          <div className="pg-theme" role="group" aria-label="Appearance">
+            {(['light', 'dark'] as const).map(mode => (
+              <button key={mode} type="button" aria-label={mode === 'light' ? 'Light mode' : 'Dark mode'}
+                aria-pressed={theme === mode} onClick={() => {
+                  setTheme(mode)
+                  try { localStorage.setItem('implets:theme', mode) } catch { /* Session only. */ }
+                }}>
+                {mode === 'light' ? <Sun size={18} /> : <Moon size={18} />}
+              </button>
+            ))}
+          </div>
+          {passport.action && <div className="pg-passport">{passport.action}{passport.nav}</div>}
+          <button className="pg-share" type="button" aria-label="Copy share link"
+            onClick={() => void copyWithFeedback(`${location.origin}${location.pathname}?dna=${encodeURIComponent(canonicalDna)}`, 'Link copied', 'share')}>
+            <Share2 size={16} /><span>Share</span>
+          </button>
+          {shareMsg && <span className="pg-feedback" role="status">{shareMsg}</span>}
         </nav>
       </header>
 
       <section id="builder" aria-label="Implet builder">
         <ImpletStudio
+          stageSize={488}
           value={canonicalDna}
           name={impletName}
           onChange={changeDna}
@@ -215,38 +236,49 @@ export function App() {
           exploded={exploded}
           lightX={lightX}
           lightY={lightY}
-          stageSlot={passport.footer}
-          footerSlot={
-            <div className="pg-inspector-inline">
-              <div className="pg-toggles">
-                <button type="button" className={`pg-chip-btn${exploded ? ' active' : ''}`} onClick={() => setExploded(v => !v)}>
-                  <Layers size={14} />
-                  {exploded ? 'Collapse SVG Layers' : 'Show me the SVG (Explode)'}
-                </button>
-                <button
-                  type="button"
-                  className={`pg-chip-btn${lightAngle !== null ? ' active' : ''}`}
-                  onClick={() => setLightAngle(p => (p === null ? -135 : null))}
-                >
-                  <Sun size={14} />
-                  {lightAngle !== null ? 'Reset 3D Light' : '3D Light Source'}
-                </button>
-                {lightAngle !== null && (
-                  <label className="pg-light-pad">
-                    <span>Angle</span>
-                    <input type="range" min={-180} max={180} value={lightAngle} onChange={e => setLightAngle(Number(e.target.value))} />
-                    <span>{lightAngle}°</span>
-                  </label>
-                )}
-              </div>
-              <span className="pg-stat">
-                {svgMetrics.nodes} SVG nodes · {svgMetrics.kb} kB raw SVG{copiedMsg ? ` · ${copiedMsg}` : ''}
-              </span>
-            </div>
-          }
         />
       </section>
 
+      <AdoptionWall
+        onAdopt={(nextDna, nextName) => {
+          setDna(nextDna)
+          if (boot.mode === 'off') setImpletName(nextName)
+          notify(nextDna,impletName)
+        }}
+      />
+
+      <div className="pg-inspector-inline">
+        <div className="pg-toggles">
+          <button type="button" className={`pg-chip-btn${exploded ? ' active' : ''}`} onClick={() => setExploded(v => !v)}>
+            <Layers size={14} />
+            {exploded ? 'Collapse SVG Layers' : 'Show me the SVG (Explode)'}
+          </button>
+          <button
+            type="button"
+            className={`pg-chip-btn${lightAngle !== null ? ' active' : ''}`}
+            onClick={() => setLightAngle(p => (p === null ? -135 : null))}
+          >
+            <Sun size={14} />
+            {lightAngle !== null ? 'Reset 3D Light' : '3D Light Source'}
+          </button>
+          {lightAngle !== null && (
+            <label className="pg-light-pad">
+              <span>Angle</span>
+              <input type="range" min={-180} max={180} value={lightAngle} onChange={e => setLightAngle(Number(e.target.value))} />
+              <span>{lightAngle}°</span>
+            </label>
+          )}
+        </div>
+        <span className="pg-stat">
+          {svgMetrics.nodes} SVG nodes · {svgMetrics.kb} kB raw SVG{copiedMsg ? ` · ${copiedMsg}` : ''}
+        </span>
+      </div>
+      <nav className="pg-nav-links pg-explore" aria-label="Examples">
+        <a href="#use-cases">Use Cases</a>
+        <a href="#gallery">Adopt</a>
+        <a href="#moods">Moods</a>
+        <a href="#embed">Embed</a>
+      </nav>
       {passport.surface}
       <section id="use-cases" className="pg-section">
         <div className="pg-sec-head">
@@ -332,14 +364,6 @@ export function App() {
         />
         <LoginBuddy dna={canonicalDna} />
       </div>
-
-      <AdoptionWall
-        onAdopt={(nextDna, nextName) => {
-          setDna(nextDna)
-          if (boot.mode === 'off') setImpletName(nextName)
-          notify(nextDna,impletName)
-        }}
-      />
 
       <div className="pg-two-col">
         <section id="moods" className="pg-section">

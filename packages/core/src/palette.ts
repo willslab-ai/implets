@@ -1,6 +1,7 @@
+import { resolvePackItem } from './packs.js'
 import { clamp } from './geometry.js'
 import {
-  IMPLET_FLAIRS, IMPLET_HAIR_TOPPERS, type ImpletAccessoryPalette, type ImpletConfig, type ImpletFinish,
+  IMPLET_CATALOG, type ImpletAccessoryPalette, type ImpletConfig, type ImpletFinish,
   type ImpletPalette, type ImpletSlot
 } from './types.js'
 
@@ -159,11 +160,11 @@ export function buildImpletPalette(color: string, finish: ImpletFinish = 'clay')
 }
 
 export function isFacialHair(flair: string): boolean {
-  return (IMPLET_FLAIRS as readonly string[]).indexOf(flair) >= 4
+  return (IMPLET_CATALOG.f[1] as readonly string[]).includes(flair)
 }
 
 export function isHairTopper(topper: string): boolean {
-  return (IMPLET_HAIR_TOPPERS as readonly string[]).includes(topper)
+  return (IMPLET_CATALOG.h[1] as readonly string[]).includes(topper)
 }
 
 function autoBase(bodyColor: string) {
@@ -181,20 +182,20 @@ const AUTO_SLOT_HEX: Record<string, string> = Object.fromEntries(
     .map(([k, hex]) => [k, `#${hex}`])
 )
 
-export function autoColorForSlot(slot: ImpletSlot, bodyColor: string, cfg: Pick<ImpletConfig, 'topper' | 'topperColor' | 'glasses' | 'neck' | 'flair'>): string {
+export function autoColorForSlot(slot: ImpletSlot, bodyColor: string, cfg: Partial<ImpletConfig>): string {
   const { isDark, autoAccent, autoHair } = autoBase(bodyColor)
-  const item = cfg[slot]
-  if (slot === 'topper' && isHairTopper(item)) return autoHair
-  if (slot === 'topper' && item === 'cat-ears') return bodyColor
-  if (slot === 'flair' && item === 'freckles') return isDark ? '#f5d7af' : '#8a4424'
+  const item = cfg[slot] || ''
+  if (slot === 'hair') return autoHair
+  if (slot === 'feature' && item === 'cat-ears') return bodyColor
+  if (slot === 'cheeks' && item === 'freckles') return isDark ? '#f5d7af' : '#8a4424'
   // Facial hair follows a hair topper's colour; everything else falls back to the body's accent.
-  const fallback = slot === 'flair' ? ((isHairTopper(cfg.topper) ? itemColorHex(cfg.topperColor) : undefined) ?? autoHair) : autoAccent
-  return AUTO_SLOT_HEX[item] ?? fallback
+  const fallback = slot === 'flair' ? ((cfg.hair ? itemColorHex(cfg.hairColor) : undefined) ?? autoHair) : autoAccent
+  return AUTO_SLOT_HEX[item] ?? normalizeHex(resolvePackItem(slot, item)?.defaultColor) ?? fallback
 }
 
 export function buildAccessoryPalette(
   bodyColor: string,
-  cfg: Pick<ImpletConfig, 'topper' | 'topperColor' | 'glassesColor' | 'neckColor' | 'flairColor'>
+  cfg: ImpletConfig
 ): ImpletAccessoryPalette {
   const { isDark, autoAccent, autoHair } = autoBase(bodyColor)
   const tc = itemColorHex(cfg.topperColor)
@@ -207,14 +208,14 @@ export function buildAccessoryPalette(
   }
 
   return {
-    ...ramp('hair', tc ?? autoHair),
+    ...ramp('hair', itemColorHex(cfg.hairColor) ?? autoHair),
     ...ramp('hat', tc ?? autoAccent),
     ...ramp('glasses', gc ?? autoAccent),
     ...ramp('neck', nc ?? autoAccent),
-    ...ramp('flair', fc ?? (isHairTopper(cfg.topper) ? tc : undefined) ?? autoHair),
+    ...ramp('flair', fc ?? (cfg.hair ? itemColorHex(cfg.hairColor) : undefined) ?? autoHair),
     hasCustomTopperColor: Boolean(tc), hasCustomGlassesColor: Boolean(gc), hasCustomNeckColor: Boolean(nc), hasCustomFlairColor: Boolean(fc),
     innerEar: 'rgba(255,138,174,0.56)',
-    freckle: fc ?? (isDark ? 'rgba(245,215,175,0.68)' : 'rgba(138,68,36,0.65)'),
+    freckle: itemColorHex(cfg.cheeksColor) ?? (isDark ? 'rgba(245,215,175,0.68)' : 'rgba(138,68,36,0.65)'),
     goldLit: '#fde047',
     goldShadow: '#ca8a04'
   } as ImpletAccessoryPalette

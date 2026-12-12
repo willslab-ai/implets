@@ -4,7 +4,7 @@ Thanks for helping Implets grow. Here are the best ways to pitch in.
 
 ## 1. Build an accessory pack
 
-Accessory packs are the easiest way to add something new without touching the core budget. A pack registers items for a slot (`topper`, `glasses`, `neck` or `flair`) and adds **0 bytes** to `@implets/core`.
+Accessory packs are the easiest way to add something new without touching the core budget. A pack registers items for one of the 12 layers in `IMPLET_CATALOG` and adds **0 bytes** to `@implets/core`.
 
 ```ts
 import { registerPack } from '@implets/core'
@@ -17,7 +17,7 @@ registerPack({
       id: 'santa',
       slot: 'topper',
       label: 'Santa Hat',
-      draw: (anchors, palette, acc) => `<path d="..." fill="${palette.base}" />`
+      draw: ({ metrics }, palette) => ({ front: `<circle cx="22" cy="${metrics.crownY}" r="4" fill="${palette.mid}"/>` })
     }
   ]
 })

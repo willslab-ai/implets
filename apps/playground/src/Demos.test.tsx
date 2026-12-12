@@ -87,7 +87,7 @@ it('randomizes initial Implet on load without query params while preserving ?dna
   expect(secondDna).not.toBe(firstDna)
 
   // Mounting with ?dna= stays deterministic regardless of Math.random
-  const pinnedDna = 'v1:orb:gloss:t=crown,c=3b82f6'
+  const pinnedDna = 'v2:orb:gloss:t=crown,c=3b82f6'
   await act(async () => root.unmount())
   history.replaceState(null, '', `/?dna=${encodeURIComponent(pinnedDna)}`)
   root = createRoot(host)

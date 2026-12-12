@@ -1,3 +1,4 @@
+import { studioPack } from '@implets/core/studio-pack'
 import {
   botPhaseOffset,
   listPacks,
@@ -7,6 +8,8 @@ import {
   unregisterPack,
   type ImpletMood
 } from '@implets/core'
+
+registerPack(studioPack)
 
 export { listPacks, registerPack, unregisterPack }
 

@@ -13,10 +13,10 @@
      - Web Component (Vue, Svelte, plain HTML, Gradio/Streamlit, Electron): `<implet-face dna="..." mood="think"></implet-face>`
      - Pure TS / SSR / static SVG: `renderImpletSvg(dna)` & `impletFromSeed(name)`
   2. **Studio (optional drop-in customizer):**
-     - `<ImpletStudio value={dna} onChange={setDna} />` (with `@implets/react/studio.css`) — mount in-app or let users customize on `willslab.ai/implets/` and copy the ~50-byte `v1:` DNA string.
+     - `<ImpletStudio value={dna} onChange={setDna} />` (with `@implets/react/studio.css`) — mount in-app or let users customize on `willslab.ai/implets/` and copy the `v2:` DNA string.
 
 ### Monorepo Layout (Shipped in `v0.1.0`)
-- `packages/core` (`@implets/core`) — Zero-dependency TypeScript geometry, SVG renderer, gaze math, WCAG contrast solver, versioned `v1:` DNA codec, strict input sanitizer, pack registry, and animation runtime. Hard budget: **`≤ 25 kB` gzip** for the full base catalog (12 bodies + 40 base accessories + gaze physics + pack registry; currently ~22 kB gzipped, CI-enforced via `.github/workflows/ci.yml`).
+- `packages/core` (`@implets/core`) — Zero-dependency TypeScript geometry, SVG renderer, gaze math, WCAG contrast solver, versioned `v2:` DNA codec, strict input sanitizer, pack registry, and animation runtime. Hard budget: **`≤ 25 kB` gzip** for the full base catalog (12 bodies + 40 base accessories + gaze physics + pack registry; currently ~23 kB gzipped, CI-enforced via `.github/workflows/ci.yml`).
 - `packages/react` (`@implets/react`) — `<Implet />` and `<ImpletStudio />`.
 - `packages/web-component` (`@implets/web-component`) — Zero-framework `<implet-face>` custom element (npm entry sharing `@implets/core` plus self-contained `@implets/web-component/standalone` browser bundle).
 - `apps/playground` — Hosted at **`https://willslab.ai/implets/`** (Vite static build).
@@ -32,38 +32,41 @@
   - **Default Eye Size:** **Large (`1.48` / `L`)** — centered on the 7-step scale `[0.78, 1, 1.24, 1.48, 1.72, 1.98, 2.22]` (`XS`, `S`, `M`, `L`, `XL`, `2XL`, `Max`).
 - **6 Feelings:** `Lively` (`auto`), `Calm` (`none`), `Happy`, `Wink`, `Curious`, `Sleepy`
 - **5 Studio Audition Moods:** `Idle`, `Think`, `Work`, `Happy`, `Alert`
-- **Head — 20 Items (10 Hair + 10 Hats):**
-  - *Hair (10):* `side-part` (*Side Part*), `tuft`, `quiff`, `curly`, `mohawk`, `bob`, `pigtails`, `ponytail`, `bow-hair` (*Hair Bow*), `updo` (*Updo*)
-  - *Hats (10):* `beanie`, `beret`, `cowboy`, `cap`, `crown`, `tophat`, `wizard`, `cat-ears`, `sprout`, `halo`
-- **Face — Glasses (5) + Flair (9):**
-  - *Glasses (6):* `round`, `shades`, `cat` (*Cat-Eye*), `visor`, `monocle`, `aviator`
-  - *Flair (9):* `freckles`, `blush`, `earrings`, `sparkle`, `mustache`, `beard`, `goatee`, `long-beard`, `sideburns`
-  - *Wisdom:* `hw=1` adds silver temple fades and strands to hair. `fw=1` mixes silver strands into facial hair. Legacy `f=stubble` opens as the close-cropped `beard`.
-  - *Smart `Auto` Color Rule:* Facial hair (`mustache`, `beard`, `goatee`, `long-beard`, `sideburns`) inherits `topperColor` only when the equipped topper is **Hair** (never a hat); otherwise falls back to `autoHair`.
-- **Neck & Gear — 7 Items:** `bowtie`, `scarf`, `tie`, `headphones`, `bandana`, `pearls`, `star-necklace` (*Star Charm*)
-- **Per-Item Scaling:** Every accessory slot supports 7 steps `[0.6, 0.8, 1, 1.2, 1.4, 1.6, 1.8]` (`60%` … `180%`, default `100%`). Bilateral cheek/ear items (`sideburns`, `earrings`) scale individually around each left/right anchor.
+### v2 wardrobe
 
----
+Each row is a separately editable layer. Studio registers the 20 extra items from `@implets/core/studio-pack` alongside 40 core items. Pack IDs in the last column use the `@studio/` prefix in DNA.
 
-## 3. `<ImpletStudio />` UI / UX Spec (Shipped in `v0.1.0`)
+| Tab | Layer | Key | Core | Studio |
+| --- | --- | --- | --- | --- |
+| Head | Hair | h | quiff, curly, mohawk, bob, pigtails, ponytail, updo, side-part | afro, braids |
+| Head | Hats | t | beanie, beret, cowboy, cap, crown, tophat, wizard, bow-hair | bucket |
+| Head | Features | r | cat-ears, sprout, halo | rabbit, fox, bear, horns, antenna |
+| Face | Glasses | g | round, shades, cat, visor, monocle, aviator | |
+| Face | Facial hair | f | mustache, beard, goatee, long-beard | |
+| Face | Cheeks | d | freckles, blush | heart, patch, star |
+| Extras | Neckwear | n | bowtie, scarf, tie, bandana | |
+| Extras | Necklaces | j | pearls, star-necklace | |
+| Extras | Earrings | i | earrings | hoops |
+| Extras | Audio | a | headphones | headset |
+| Extras | Wings | b | | angel, bat, fairy, cape |
+| Extras | Effects | x | sparkle | hearts, bolt, planet |
 
-- **3-Column Responsive Shell:** Left category rail (`Body | Eyes | Head | Face | Neck`) with per-category Lock/Unlock buttons for Randomize → Center pinned live stage → Right inspector pane.
-- **Stage Controls & Backdrop:**
-  - Default **Soft** backdrop is a mid-tone neutral studio gradient (`#858d9e → #687082 → #545b6c`) so both Obsidian and Pearl silhouettes read clearly.
-  - Top-left: 4-dot backdrop switcher (`Soft | Light | Dark | Checker`).
-  - Top-right: 16px Lucide SVG icons (`Undo2`, `Dices`, `MoreHorizontal`) — 30-step Undo, Randomize respecting locks, and Clear/Reset overflow.
-  - Bottom-left: Actual-size **34px mini preview** inset.
-  - Bottom-right: Inline editable **Implet name** + cute-name generator.
-  - Below stage: 5-button **Live Mood Audition** strip (`Idle | Think | Work | Happy | Alert`).
-- **High-Contrast Stepped Size Sliders:** Rounded 5px track with active fill, end labels (`XS` … `Max` / `60%` … `180%`), and click-to-reset current value badge; stay mounted and disabled when `None` is selected.
-- **Single Compact Color Chip + Popover:** Shows resolved color (with `✦` indicator when `Auto`), `On this bot` dynamic strip, curated presets, color well, and `#RRGGBB` hex input.
-- **Bottom DNA & Export Bar:** Live editable DNA input, **Copy DNA**, **Copy SVG**, plus playground actions (**Download SVG**, **Download PNG**, **Share Link**).
+Each key can take a color suffix `c` and scale suffix `s`. Eight size steps run from 60% to 200% in 20% increments. For example, `v2:orb:gloss:h=bob,hc=espresso,t=beanie,ts=1.2,d=freckles,i=earrings,c=14b8a6` combines a bob and beanie with freckles and earrings. Hair and facial hair have separate silver streak options (`hw=1` and `fw=1`). Facial hair inherits the hair color by default. V2 replaces the four-slot format and establishes a new seed mapping.
+
+## 3. Studio
+
+The live character sits beside the editor on large screens and above it on phones. Body and Eyes lead directly to their choices. Head, Face and Extras each open one collection at a time. Jewelry groups two independent layers. Dots identify collections with equipped items.
+
+- Select a tile to equip its prop. Select it again to remove it. Only equipped items show size and color controls.
+- Surprise me mixes curated looks and open combinations. A tab lock preserves all its layers. Undo restores up to 30 changes.
+- The playground remembers light or dark appearance and initially follows the system preference.
+- The DNA and export controls support editable DNA, SVG, PNG and share links. The HTML snippet uses the same v2 renderer as the playground.
 
 ---
 
 ## 4. Lazy-Loaded Add-On Packs Architecture
 
-- **Shipped in `v0.1.0` (`@implets/core`):**
+- **Shipped in `@implets/core`:**
   - Module contract `{ id, slot, label, draw(anchors, palette, acc), thumbViewBox? }`.
   - Namespaced `@pack/item` DNA tokens (e.g., `t=@holidays/santa`); unknown/unloaded tokens render nothing gracefully.
   - Opt-in runtime registration via `registerPack(pack)`.

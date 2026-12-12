@@ -47,7 +47,7 @@ describe('@implets/react', () => {
 
   it('hydrates SSR <Implet /> without SVG ID mismatch', async () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
-    const element = <Implet dna="v1:pebble:clay:t=bow-hair,c=8b5cf6" animated={false} size={64} />
+    const element = <Implet dna="v2:pebble:clay:t=bow-hair,c=8b5cf6" animated={false} size={64} />
     const html = renderToString(element)
     const container = document.createElement('div')
     container.innerHTML = html
@@ -105,7 +105,7 @@ describe('@implets/react', () => {
 
   it('toggles hair and facial Wisdom separately on the stage and in thumbnails', async () => {
     const changes = vi.fn()
-    const container = await mount(<ImpletStudio defaultValue="orb:clay:t=side-part,f=beard" onChange={changes} />)
+    const container = await mount(<ImpletStudio defaultValue="orb:clay:h=side-part,f=beard" onChange={changes} />)
     const click = async (label: string) => {
       const button = [...container.querySelectorAll('button')].find(b => b.textContent?.trim() === label)!
       await act(async () => button.click())
@@ -117,34 +117,37 @@ describe('@implets/react', () => {
       expect(container.querySelector(`.bs-stage pattern[id^="${key}-"]`)).toBeTruthy()
       expect(container.querySelector(`.bs-tile pattern[id^="${key}-"]`)).toBeTruthy()
     }
+    await click('Cheeks')
     await click('Freckles')
-    expect([...container.querySelectorAll('button')].find(b => b.textContent === 'Wisdom')?.disabled).toBe(true)
+    expect(changes.mock.lastCall?.[0]).toContain('f=beard,d=freckles')
   })
 
-  it('filters pack toppers and keeps the selected pack label when its filter is hidden', async () => {
+  it('keeps hair and hats equipped across pack collections', async () => {
     const item = { slot: 'topper', draw: () => ({ front: '<circle r="1"/>' }) } as const
     registerPack({ id: 'extras', name: 'Extras', items: [
-      { ...item, id: 'bangs', label: 'Bangs', category: 'hair' },
+      { ...item, id: 'bangs', label: 'Bangs', slot: 'hair' },
       { ...item, id: 'hood', label: 'Hood' }
     ] })
     try {
       const host = await mount(<ImpletStudio />)
       const button = (label: string) => [...host.querySelectorAll('button')].find(b => b.textContent === label)
       await click(button('Head')!)
-      await click(button('Hair (11)')!)
+      await click(button('Hair')!)
       expect(button('Hood')).toBeUndefined()
       await click(button('Bangs')!)
-      await click(button('Hats (11)')!)
-      expect(host.querySelector('.bs-slot-active')?.textContent).toContain('Bangs')
+      await click(button('Hats')!)
+      expect(host.querySelector('.bs-stage svg')).toBeTruthy()
       expect(button('Bangs')).toBeUndefined()
-      expect(button('Hood')).toBeDefined()
+      await click(button('Hood')!)
+      await click(button('Hair')!)
+      expect(button('Bangs')?.getAttribute('aria-pressed')).toBe('true')
     } finally {
       unregisterPack('extras')
     }
   })
 
   it('does not preview option tiles on hover until clicked', async () => {
-    const container = await mount(<ImpletStudio defaultValue="v1:pebble:clay:c=8b5cf6" />)
+    const container = await mount(<ImpletStudio defaultValue="v2:pebble:clay:c=8b5cf6" />)
 
     const stageSvg = () => container.querySelector('.bs-stage svg[data-bot]') as SVGSVGElement
     expect(stageSvg().dataset.v).toBe('pebble')
@@ -162,7 +165,7 @@ describe('@implets/react', () => {
   })
 
   it('keeps the Eyes tab focused on eye size and shape without static feeling pills or audition bar', async () => {
-    const container = await mount(<ImpletStudio defaultValue="v1:pebble:clay:c=8b5cf6" />)
+    const container = await mount(<ImpletStudio defaultValue="v2:pebble:clay:c=8b5cf6" />)
 
     expect(container.querySelector('.bs-audition')).toBeNull()
 
@@ -194,8 +197,8 @@ describe('@implets/react', () => {
     vi.stubGlobal('navigator', { clipboard: { writeText } })
 
     const onDnaChange = vi.fn()
-    const initialDna = 'v1:pebble:clay:c=8b5cf6'
-    const pastedDna = 'v1:orb:gloss:es=round,c=3b82f6'
+    const initialDna = 'v2:pebble:clay:c=8b5cf6'
+    const pastedDna = 'v2:orb:gloss:es=round,c=3b82f6'
 
     const container = await mount(
       <>
