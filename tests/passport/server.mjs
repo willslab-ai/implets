@@ -43,7 +43,7 @@ execFileSync(
   { stdio: 'ignore' }
 )
 const entry = await build({
-  stdin: { contents: "import * as api from '@implets/passport'; window.bp=api", resolveDir: process.cwd() },
+  stdin: { contents: "import * as api from '@implets/passport'; import * as core from '@implets/core'; window.bp=api; window.implets=core", resolveDir: process.cwd() },
   bundle: true,
   write: false,
   format: 'iife',

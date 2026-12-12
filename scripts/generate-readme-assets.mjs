@@ -44,13 +44,13 @@ function embedImplet(dna, { x, y, size, idPrefix, mood = 'idle', cls = '', ax = 
 }
 
 const HERO_CAST = [
-  { name: 'Sunny', dna: 'v1:cloud:clay:es=happy,t=crown,tc=gold,n=bowtie,c=8b5cf6', delay: '0s', blinkDelay: '0.4s' },
-  { name: 'Synth', dna: 'v1:hex:gloss:e=1,es=almond,t=mohawk,tc=crimson,g=visor,gc=cyan,gt=clear,n=headphones,nc=silver,c=06b6d4', delay: '-0.8s', blinkDelay: '1.9s' },
-  { name: 'Halo', dna: 'v1:star:clay:e=1.24,es=anime,t=halo,tc=gold,n=bowtie,f=sparkle,fc=gold,c=fb7185', delay: '-1.5s', blinkDelay: '3.1s' },
-  { name: 'Cobalt', dna: 'v1:squircle:gloss:es=round,c=2563eb', featured: true, delay: '-0.3s', blinkDelay: '1.2s' },
-  { name: 'Dusty', dna: 'v1:dome:clay:e=1,t=cowboy,tc=espresso,n=bandana,nc=crimson,f=mustache,fc=espresso,c=f59e0b', delay: '-1.1s', blinkDelay: '2.6s' },
-  { name: 'Slick', dna: 'v1:pill:gloss:e=1,es=round,t=quiff,tc=gold,g=shades,gc=raven,gt=sun,n=tie,nc=crimson,c=1e293b', delay: '-2.0s', blinkDelay: '0.9s' },
-  { name: 'Moss', dna: 'v1:orb:clay:e=1.24,es=round,t=beanie,tc=gold,n=scarf,nc=crimson,f=freckles,c=10b981', delay: '-0.5s', blinkDelay: '2.2s' }
+  { name: 'Sunny', dna: 'v2:cloud:clay:es=happy,t=crown,tc=gold,n=bowtie,c=8b5cf6', delay: '0s', blinkDelay: '0.4s' },
+  { name: 'Synth', dna: 'v2:hex:gloss:e=1,es=almond,h=mohawk,hc=crimson,g=visor,gc=cyan,gt=clear,a=headphones,ac=silver,c=06b6d4', delay: '-0.8s', blinkDelay: '1.9s' },
+  { name: 'Halo', dna: 'v2:star:clay:e=1.24,es=anime,r=halo,rc=gold,n=bowtie,x=sparkle,xc=gold,c=fb7185', delay: '-1.5s', blinkDelay: '3.1s' },
+  { name: 'Cobalt', dna: 'v2:squircle:gloss:es=round,c=2563eb', featured: true, delay: '-0.3s', blinkDelay: '1.2s' },
+  { name: 'Dusty', dna: 'v2:dome:clay:e=1,t=cowboy,tc=espresso,n=bandana,nc=crimson,f=mustache,fc=espresso,c=f59e0b', delay: '-1.1s', blinkDelay: '2.6s' },
+  { name: 'Slick', dna: 'v2:pill:gloss:e=1,es=round,h=quiff,hc=gold,g=shades,gc=raven,gt=sun,n=tie,nc=crimson,c=1e293b', delay: '-2.0s', blinkDelay: '0.9s' },
+  { name: 'Moss', dna: 'v2:orb:clay:e=1.24,es=round,t=beanie,tc=gold,n=scarf,nc=crimson,d=freckles,c=10b981', delay: '-0.5s', blinkDelay: '2.2s' }
 ]
 
 // Everyone glances toward Cobalt in the middle; Cobalt looks down at the README.

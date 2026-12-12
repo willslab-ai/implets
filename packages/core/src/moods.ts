@@ -66,7 +66,7 @@ export type EyeFrame = [
 /** Compute body silhouette + both eyes' complete eyelid/arc/star/glint geometry (shared by SSR & 60fps runtime). */
 export function computePoseFrame(
   v: ImpletVariant, es: number, esh: ImpletEyeShape,
-  ax: number, ay: number, roll: number, buf: number[], blink: number, expressive: boolean
+  ax: number, ay: number, roll: number, buf: number[], blink: number, expressive: boolean, framed = false
 ): [VariantMetrics, number, string, boolean, boolean, [EyeFrame, EyeFrame]] {
   const m = variantMetrics(v)
   const esc = impletEyeScale(es)
@@ -91,7 +91,7 @@ export function computePoseFrame(
     const side: 'l' | 'r' = idx ? 'r' : 'l'
     const o = idx ? 12 : 6
     const arcVal = idx ? arcR : arcL
-    const pos = projectImpletEye(sideSign, v, ax, ay, es)
+    const pos = projectImpletEye(sideSign, v, framed ? ax * .09 : ax, framed ? ay * .08 : ay, es)
     const td = buf[o] * lidMix, tt = buf[o + 1] * lidMix, br = buf[o + 2] * lidMix, bc = buf[o + 3] * lidMix
     const sc = buf[o + 4], ey = pos.cy + buf[o + 5]
     const ew = baseW * pos.sx * sc * (1 + buf[o + 3] * 0.65)

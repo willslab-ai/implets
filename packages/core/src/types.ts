@@ -17,7 +17,7 @@ export const IMPLET_EYE_SIZE_DEFAULT_IDX = 3
 export const IMPLET_EYE_SIZE_DEFAULT = IMPLET_EYE_SIZE_STEPS[IMPLET_EYE_SIZE_DEFAULT_IDX]
 export const IMPLET_EYE_SIZE_MAX = IMPLET_EYE_SIZE_STEPS[IMPLET_EYE_SIZE_STEPS.length - 1]
 
-export const IMPLET_ITEM_SCALE_STEPS = [0.6, 0.8, 1, 1.2, 1.4, 1.6, 1.8] as const
+export const IMPLET_ITEM_SCALE_STEPS = [0.6, 0.8, 1, 1.2, 1.4, 1.6, 1.8, 2] as const
 export const IMPLET_ITEM_SCALE_MIN = IMPLET_ITEM_SCALE_STEPS[0]
 export const IMPLET_ITEM_SCALE_DEFAULT_IDX = 2
 export const IMPLET_ITEM_SCALE_DEFAULT = IMPLET_ITEM_SCALE_STEPS[IMPLET_ITEM_SCALE_DEFAULT_IDX]
@@ -41,29 +41,31 @@ export const IMPLET_MOODS = [
 ] as const
 export type ImpletMood = (typeof IMPLET_MOODS)[number]
 
-export const IMPLET_HAIR_TOPPERS = ['tuft', 'quiff', 'curly', 'mohawk', 'bob', 'pigtails', 'ponytail', 'bow-hair', 'updo', 'side-part'] as const
-export const IMPLET_HAT_TOPPERS = ['beanie', 'beret', 'cowboy', 'cap', 'crown', 'tophat', 'wizard', 'cat-ears', 'sprout', 'halo'] as const
-export const IMPLET_TOPPERS = [...IMPLET_HAIR_TOPPERS, ...IMPLET_HAT_TOPPERS] as const
-export type ImpletBaseTopper = (typeof IMPLET_TOPPERS)[number]
-export const IMPLET_TOPPER_LABELS: Record<string, string> = itemLabels(IMPLET_TOPPERS, {
-  '': 'None', 'bow-hair': 'Hair Bow', 'side-part': 'Side Part', tophat: 'Top Hat', 'cat-ears': 'Cat Ears'
-})
-
-export const IMPLET_GLASSES = ['round', 'shades', 'cat', 'visor', 'monocle', 'aviator'] as const
-export type ImpletBaseGlasses = (typeof IMPLET_GLASSES)[number]
 export const IMPLET_GLASSES_TINTS = ['auto', 'clear', 'sun'] as const
 export type ImpletGlassesTint = (typeof IMPLET_GLASSES_TINTS)[number]
-export const IMPLET_GLASSES_LABELS: Record<string, string> = itemLabels(IMPLET_GLASSES, { '': 'None', shades: 'Wayfarer', cat: 'Cat-Eye' })
 
-export const IMPLET_NECKS = ['bowtie', 'scarf', 'tie', 'headphones', 'bandana', 'pearls', 'star-necklace'] as const
-export type ImpletBaseNeck = (typeof IMPLET_NECKS)[number]
-export const IMPLET_NECK_LABELS: Record<string, string> = itemLabels(IMPLET_NECKS, { '': 'None', 'star-necklace': 'Star Charm' })
-
-export const IMPLET_FLAIRS = ['freckles', 'blush', 'earrings', 'sparkle', 'mustache', 'beard', 'goatee', 'long-beard', 'sideburns'] as const
-export type ImpletBaseFlair = (typeof IMPLET_FLAIRS)[number]
-export const IMPLET_FLAIR_LABELS: Record<string, string> = itemLabels(IMPLET_FLAIRS, { '': 'None', 'long-beard': 'Long Beard' })
-
-export type ImpletSlot = 'topper' | 'glasses' | 'neck' | 'flair'
+// The key is part of the share format. The order is also the canonical DNA order.
+export const IMPLET_CATALOG = {
+  h: ['hair', ['quiff', 'curly', 'mohawk', 'bob', 'pigtails', 'ponytail', 'updo', 'side-part']],
+  t: ['topper', ['beanie', 'beret', 'cowboy', 'cap', 'crown', 'tophat', 'wizard', 'bow-hair']],
+  r: ['feature', ['cat-ears', 'sprout', 'halo']],
+  g: ['glasses', ['round', 'shades', 'cat', 'visor', 'monocle', 'aviator']],
+  f: ['flair', ['mustache', 'beard', 'goatee', 'long-beard']],
+  d: ['cheeks', ['freckles', 'blush']],
+  n: ['neck', ['bowtie', 'scarf', 'tie', 'bandana']],
+  j: ['pendant', ['pearls', 'star-necklace']],
+  i: ['earrings', ['earrings']],
+  a: ['audio', ['headphones']],
+  b: ['wings', []],
+  x: ['effect', ['sparkle']]
+} as const
+export type ImpletSlot = (typeof IMPLET_CATALOG)[keyof typeof IMPLET_CATALOG][0]
+export const IMPLET_SLOTS = Object.values(IMPLET_CATALOG).map(([slot]) => slot)
+export const IMPLET_ITEM_LABELS: Record<string, string> = itemLabels(
+  Object.values(IMPLET_CATALOG).flatMap(([, items]) => items as readonly string[]),
+  { 'bow-hair': 'Hair Bow', 'side-part': 'Side Part', tophat: 'Top Hat', 'cat-ears': 'Cat Ears',
+    shades: 'Wayfarer', cat: 'Cat-Eye', 'star-necklace': 'Star Charm', 'long-beard': 'Long Beard' }
+)
 
 /** Every slot contributes `<slot>` (item token), `<slot>Color` (preset id, hex or `auto`) and `<slot>Scale`. */
 type SlotFields = Record<ImpletSlot, string> & Record<`${ImpletSlot}Color`, string> & Record<`${ImpletSlot}Scale`, number>
@@ -74,7 +76,7 @@ export interface ImpletConfig extends SlotFields {
   color: string
   eyeSize: number
   eyeShape: ImpletEyeShape
-  topperWisdom: boolean
+  hairWisdom: boolean
   flairWisdom: boolean
   glassesTint: ImpletGlassesTint
 }
@@ -90,9 +92,13 @@ export interface ImpletPalette extends Record<BodyPaint, string> {
 }
 
 type AccessoryPaint = `${'hair' | 'hat' | 'glasses' | 'neck' | 'flair'}${'Lit' | 'Mid' | 'Shadow'}` | 'hatStripe' | 'neckStripe' | 'freckle' | 'innerEar' | 'goldLit' | 'goldShadow'
-export interface ImpletAccessoryPalette extends Record<AccessoryPaint, string>, Record<`hasCustom${Capitalize<ImpletSlot>}Color`, boolean> {}
+export interface ImpletAccessoryPalette extends Record<AccessoryPaint, string>, Record<`hasCustom${Capitalize<'topper' | 'glasses' | 'flair' | 'neck'>}Color`, boolean> {}
 
 export interface ImpletAccessoryAnchors {
+  config: Readonly<ImpletConfig>
+  earX: number[]
+  hairlineY: number
+  color?: string
   metrics: VariantMetrics
   eyeSep: number
   eyeY: number
@@ -111,8 +117,9 @@ export interface ImpletPackItem {
   id: string
   slot: ImpletSlot
   label: string
-  /** Optional subcategory when slot === 'topper'. */
-  category?: 'hair' | 'hat'
+  /** Handles scaling in its own local coordinates. */
+  fitted?: boolean
+  defaultColor?: string
   /** Optional custom viewBox for cropped studio thumbnail. */
   thumbViewBox?: string
   draw: (anchors: ImpletAccessoryAnchors, palette: ImpletPalette, acc: ImpletAccessoryPalette) => ImpletPackDrawResult
@@ -131,8 +138,8 @@ export const CUTE_IMPLET_NAMES: readonly string[] =
 
 export const DEFAULT_IMPLET_CONFIG: ImpletConfig = {
   variant: 'pebble', finish: 'clay', color: '#8b5cf6', eyeSize: IMPLET_EYE_SIZE_DEFAULT, eyeShape: 'pill',
-  topper: '', topperColor: 'auto', topperWisdom: false, topperScale: IMPLET_ITEM_SCALE_DEFAULT,
-  glasses: '', glassesColor: 'auto', glassesScale: IMPLET_ITEM_SCALE_DEFAULT, glassesTint: 'auto',
-  neck: '', neckColor: 'auto', neckScale: IMPLET_ITEM_SCALE_DEFAULT,
-  flair: '', flairColor: 'auto', flairWisdom: false, flairScale: IMPLET_ITEM_SCALE_DEFAULT
-}
+  hairWisdom: false, flairWisdom: false, glassesTint: 'auto',
+  ...Object.fromEntries(IMPLET_SLOTS.flatMap(slot => [
+    [slot, ''], [slot + 'Color', 'auto'], [slot + 'Scale', IMPLET_ITEM_SCALE_DEFAULT]
+  ]))
+} as ImpletConfig

@@ -1,3 +1,4 @@
+import { ChevronDown } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import {
   backupBlob,
@@ -347,16 +348,22 @@ export function usePassport(
   return {
     nav: enabled
       ? wrap(
-          <div className="pp-anchor">
+          <div className="pp-anchor" onKeyDown={e => {
+            if (e.key === 'Escape') {
+              setMenu(false)
+              e.currentTarget.querySelector('button')?.focus()
+            }
+          }} onBlur={e => {
+            if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setMenu(false)
+          }}>
             <button
               type="button"
+              aria-label="Passport options"
               aria-expanded={menu}
-              className={'bpchip' + (!saved ? ' empty' : '')}
+              className="bpchip"
               onClick={() => setMenu(!menu)}
             >
-              <Mini cover={cover} width={13} />
-              {saved ? saved.passport.displayName + ' · ' + tagOf(saved.passport.pid) : 'Passport'}
-              {changed && <span className="dot" aria-label="Look changed" />}
+              <ChevronDown size={16} />
             </button>
             {menu && (
               <div className="menu">
@@ -396,16 +403,11 @@ export function usePassport(
           </div>
         )
       : null,
-    footer: enabled ? (
+    action: enabled ? (
       wrap(
-        <button className={'pp-btn' + (saved ? ' ghost' : '')} onClick={e => open(e.currentTarget)}>
+        <button className={'pp-btn' + (saved ? ' ghost' : '')} aria-label={saved ? 'Edit Passport' : 'Create Passport'} onClick={e => open(e.currentTarget)}>
           <Mini cover={cover} width={18} />
-          {saved ? 'Edit Passport' : 'Create Passport'}
-          {saved && (
-            <small>
-              {saved.passport.displayName} · {tagOf(saved.passport.pid)}
-            </small>
-          )}
+          Passport
           {changed && <span className="flag">LOOK CHANGED</span>}
         </button>
       )

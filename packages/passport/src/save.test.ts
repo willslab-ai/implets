@@ -14,7 +14,7 @@ import {
   type Draft,
   type SaveReply
 } from './save.js'
-const fields = { ...defaults, dna: 'v1:orb:clay', displayName: 'Will' }
+const fields = { ...defaults, dna: 'v2:orb:clay', displayName: 'Will' }
 const p = project({
   ...fields,
   v: 1,
@@ -135,7 +135,7 @@ it('rejects mismatched echoes, immutable changes and no-op writes', () => {
     { revision: 1 },
     { pageStyle: 'ice' },
     { displayName: 'Will' },
-    { dna: 'v1:pebble:clay' }
+    { dna: 'v2:pebble:clay' }
   ])
     expect(() =>
       validateReply(

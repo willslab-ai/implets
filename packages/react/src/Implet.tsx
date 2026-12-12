@@ -1,8 +1,11 @@
+import { studioPack } from '@implets/core/studio-pack'
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, type CSSProperties, type RefObject } from 'react'
 import {
-  botPhaseOffset, encodeImpletDna, mountImpletSvg, renderImpletSvg, resolveImpletInput, type ImpletConfig,
+  registerPack, botPhaseOffset, encodeImpletDna, mountImpletSvg, renderImpletSvg, resolveImpletInput, type ImpletConfig,
   type ImpletMood, type ImpletPoseState
 } from '@implets/core'
+
+registerPack(studioPack)
 
 const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect
 
@@ -13,7 +16,7 @@ export function useSvgId(prefix: string): string {
 }
 
 export interface ImpletProps {
-  /** Implet DNA string (`v1:...`) — takes precedence over `seed`. */
+  /** Implet DNA string (`v2:...`) — takes precedence over `seed`. */
   dna?: string
   /** Deterministic seed (agent name, handle, repo) when `dna` is omitted. */
   seed?: string

@@ -142,8 +142,8 @@ export function AdoptionWall({ onAdopt }: { onAdopt: (dna: string, name: string)
 
   return (
     <section id="gallery" className="pg-section">
-      <h2 className="pg-sec-title">Adoption Wall</h2>
-      <p className="pg-sec-sub">Pick an Implet or drag one off the shelf to adopt it in the builder.</p>
+      <h2 className="pg-sec-title">Meet the crew</h2>
+      <p className="pg-sec-sub">Pick a look to try on.</p>
       <div ref={wall} className="pg-crowd-grid pg-shelf">
         {shelf.map((item, i) =>
           i === adopted ? (

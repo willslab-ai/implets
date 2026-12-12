@@ -52,7 +52,12 @@ export function mountPassport(target: HTMLElement, input: unknown, options: Book
     finish: (() => void) | undefined
   function fit() {
     const width = narrow.matches ? 400 : 800
-    const height = short.matches ? Math.max(1, win.innerHeight - stage.getBoundingClientRect().top - 40) : 568
+    const modal = root.closest('dialog')
+    const available = modal
+      ? modal.clientHeight - (stage.getBoundingClientRect().top - modal.getBoundingClientRect().top)
+      : win.innerHeight - stage.getBoundingClientRect().top
+    const height = short.matches ? Math.max(1, available - 40)
+      : modal ? Math.max(220, available - $('nav').offsetHeight - $('.pp-position').offsetHeight - (narrow.matches ? 48 : 78)) : 568
     const scale = Math.min(1, stage.clientWidth / width, height / 568)
     spread.style.width = width + 'px'
     spread.style.transform = 'translateX(-50%) scale(' + scale + ') translateX(' + shift + 'px)'
@@ -238,7 +243,8 @@ export function mountPassport(target: HTMLElement, input: unknown, options: Book
     jump.replaceChildren()
     for (const [id, label] of [
       ['cover', 'Cover'],
-      ['notice', 'Bio'],
+      ...(narrow.matches ? [['notice', 'Notice']] : []),
+      ['bio', 'Bio'],
       ['visas:1', 'Visas'],
       ['records', 'Records'],
       ...(privatePage ? [['security', 'Security']] : [])
@@ -247,7 +253,7 @@ export function mountPassport(target: HTMLElement, input: unknown, options: Book
       button.textContent = label
       if (
         selected === id ||
-        (id === 'notice' && selected === 'bio') ||
+        (!narrow.matches && id === 'bio' && selected === 'notice') ||
         (id === 'visas:1' && selected.startsWith('visas:'))
       )
         button.setAttribute('aria-current', 'page')
@@ -349,6 +355,8 @@ export function mountPassport(target: HTMLElement, input: unknown, options: Book
   )
   const observer = new ResizeObserver(fit)
   observer.observe(target)
+  const dialog = root.closest('dialog')
+  if (dialog) observer.observe(dialog)
   doc.fonts?.addEventListener('loadingdone', fitInterior, listener)
   win.addEventListener('resize', fit, listener)
   for (const media of [narrow, reduce]) media.addEventListener('change', render, listener)

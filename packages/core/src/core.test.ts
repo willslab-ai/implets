@@ -1,11 +1,9 @@
+import { studioPack } from './studio-pack.js'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
-  IMPLET_FLAIRS,
-  IMPLET_HAIR_TOPPERS,
-  IMPLET_GLASSES,
-  IMPLET_MOODS,
-  IMPLET_NECKS,
-  IMPLET_TOPPERS,
+  IMPLET_MOODS, IMPLET_CATALOG, IMPLET_SLOTS,
+  IMPLET_ITEM_SCALE_STEPS,
+  IMPLET_EYE_SIZE_STEPS,
   IMPLET_VARIANTS,
   applyImpletPose,
   autoColorForSlot,
@@ -30,7 +28,7 @@ afterEach(() => {
 })
 
 describe('@implets/core DNA codec', () => {
-  it('round-trips versioned v1 DNA with new feminine and facial hair items', () => {
+  it('round-trips v2 DNA with independent jewelry layers', () => {
     const dna = encodeImpletDna({
       variant: 'pebble',
       finish: 'clay',
@@ -41,22 +39,22 @@ describe('@implets/core DNA codec', () => {
       topperColor: 'espresso',
       glasses: 'cat',
       glassesColor: 'rose',
-      neck: 'pearls',
-      flair: 'earrings',
-      flairScale: 1.2
+      pendant: 'pearls',
+      earrings: 'earrings',
+      earringsScale: 1.2
     })
-    expect(dna.startsWith('v1:pebble:clay:')).toBe(true)
+    expect(dna.startsWith('v2:pebble:clay:')).toBe(true)
     const parsed = parseImpletDna(dna)
     expect(parsed).not.toBeNull()
     expect(parsed?.topper).toBe('bow-hair')
-    expect(parsed?.neck).toBe('pearls')
-    expect(parsed?.flair).toBe('earrings')
-    expect(parsed?.flairScale).toBe(1.2)
+    expect(parsed?.pendant).toBe('pearls')
+    expect(parsed?.earrings).toBe('earrings')
+    expect(parsed?.earringsScale).toBe(1.2)
     expect(parsed?.eyeSize).toBe(1.72)
   })
 
   it('round-trips glasses lens tint (clear vs sun) and canonical facial hair', () => {
-    const sunRound = encodeImpletDna({ glasses: 'round', glassesTint: 'sun', flair: 'stubble' })
+    const sunRound = encodeImpletDna({ glasses: 'round', glassesTint: 'sun', flair: 'beard' })
     expect(sunRound).toContain('gt=sun')
     expect(sunRound).toContain('f=beard')
     const parsedSun = parseImpletDna(sunRound)
@@ -75,43 +73,43 @@ describe('@implets/core DNA codec', () => {
     const svgClear = renderImpletSvg(clearWayfarer, { idPrefix: 'clrw' })
     expect(svgClear).toContain('fill="rgba(255,255,255,0.16)"')
 
-    const legacyBeard = parseImpletDna('v1:pebble:clay:f=long-beard,c=8b5cf6')
-    expect(legacyBeard?.flair).toBe('long-beard')
-    expect(parseImpletDna('v1:pebble:clay:f=stubble')?.flair).toBe('beard')
+    const longBeard = parseImpletDna('v2:pebble:clay:f=long-beard,c=8b5cf6')
+    expect(longBeard?.flair).toBe('long-beard')
+    expect(parseImpletDna('v2:pebble:clay:f=stubble')?.flair).toBe('')
   })
 
   it('preserves independent Wisdom settings through DNA, stage and thumbnails', () => {
-    for (const topperWisdom of [false, true]) for (const flairWisdom of [false, true]) {
-      const config = { topper: 'side-part', flair: 'beard', topperWisdom, flairWisdom }
+    for (const hairWisdom of [false, true]) for (const flairWisdom of [false, true]) {
+      const config = { hair: 'side-part', flair: 'beard', hairWisdom, flairWisdom }
       const dna = encodeImpletDna(config)
       expect(parseImpletDna(dna)).toMatchObject(config)
-      expect(dna.includes('hw=1')).toBe(topperWisdom)
+      expect(dna.includes('hw=1')).toBe(hairWisdom)
       expect(dna.includes('fw=1')).toBe(flairWisdom)
     }
-    for (const topper of IMPLET_HAIR_TOPPERS) {
-      const thumb = renderAccessoryThumbSvg('topper', topper, { topperWisdom: true }, 32, 'spec')
+    for (const hair of IMPLET_CATALOG.h[1]) {
+      const thumb = renderAccessoryThumbSvg('hair', hair, { hairWisdom: true }, 32, 'spec')
       expect(thumb).toContain('fill="url(#hw-spec)"')
       expect(thumb).toContain('stroke="#dee1df"')
     }
-    for (const flair of ['beard', 'long-beard', 'goatee', 'mustache', 'sideburns']) {
+    for (const flair of ['beard', 'long-beard', 'goatee', 'mustache']) {
       expect(renderImpletSvg({ flair, flairWisdom: true }, { idPrefix: 'spec' })).toContain('fill="url(#fw-spec)"')
     }
-    expect(renderImpletSvg({ topper: 'cap', flair: 'blush', topperWisdom: true, flairWisdom: true })).not.toContain('<pattern')
-    expect(parseImpletDna('orb:clay:hw=true,fw=0')).toMatchObject({ topperWisdom: false, flairWisdom: false })
+    expect(renderImpletSvg({ topper: 'cap', cheeks: 'blush', hairWisdom: true, flairWisdom: true })).not.toContain('<pattern')
+    expect(parseImpletDna('orb:clay:hw=true,fw=0')).toMatchObject({ hairWisdom: false, flairWisdom: false })
   })
 
-  it('parses bare DNA without the v1: prefix', () => {
-    const bare = parseImpletDna('orb:gloss:t=updo,n=star-necklace,f=sideburns,c=1f2430')
+  it('parses bare DNA without the v2: prefix', () => {
+    const bare = parseImpletDna('orb:gloss:h=updo,j=star-necklace,f=goatee,c=1f2430')
     expect(bare?.variant).toBe('orb')
     expect(bare?.finish).toBe('gloss')
-    expect(bare?.topper).toBe('updo')
-    expect(bare?.neck).toBe('star-necklace')
-    expect(bare?.flair).toBe('sideburns')
+    expect(bare?.hair).toBe('updo')
+    expect(bare?.pendant).toBe('star-necklace')
+    expect(bare?.flair).toBe('goatee')
     expect(bare?.color).toBe('#1f2430')
   })
 
   it('rejects untrusted / XSS tokens strictly', () => {
-    const parsed = parseImpletDna('v1:pebble:clay:t=<script>alert(1)</script>,c=zzzzzz,f=beard')
+    const parsed = parseImpletDna('v2:pebble:clay:t=<script>alert(1)</script>,c=zzzzzz,f=beard')
     expect(parsed?.topper).toBe('')
     expect(parsed?.color).toBe('#8b5cf6')
     expect(parsed?.flair).toBe('beard')
@@ -148,8 +146,8 @@ describe('@implets/core WCAG contrast & smart auto colors', () => {
 
   it('matches facial hair auto color to hair topper, not to hats', () => {
     const withHair = autoColorForSlot('flair', '#8b5cf6', {
-      topper: 'quiff',
-      topperColor: 'auburn',
+      hair: 'quiff',
+      hairColor: 'auburn',
       glasses: '',
       neck: '',
       flair: 'beard'
@@ -173,10 +171,10 @@ describe('@implets/core SVG renderer & pack registry', () => {
       const svg = renderImpletSvg(
         {
           variant,
-          topper: 'updo',
+          hair: 'updo',
           glasses: 'cat',
-          neck: 'pearls',
-          flair: 'earrings'
+          pendant: 'pearls',
+          earrings: 'earrings'
         },
         { idPrefix: `test-${variant}` }
       )
@@ -185,14 +183,11 @@ describe('@implets/core SVG renderer & pack registry', () => {
       expect(svg).toContain('data-layer="eyes"')
       expect(svg).not.toContain('NaN')
     }
-    expect(IMPLET_TOPPERS.length).toBe(20)
-    expect(IMPLET_GLASSES.length).toBe(6)
-    expect(IMPLET_NECKS.length).toBe(7)
-    expect(IMPLET_FLAIRS.length).toBe(9)
+    expect(Object.values(IMPLET_CATALOG).flatMap(([, items]) => [...items])).toHaveLength(40)
   })
 
   it('renders zero-JS CSS-keyframe README mode safely', () => {
-    const svg = renderImpletSvg('v1:orb:gloss:f=sideburns,c=3b82f6', { mode: 'readme', idPrefix: 'rm' })
+    const svg = renderImpletSvg('v2:orb:gloss:f=goatee,c=3b82f6', { mode: 'readme', idPrefix: 'rm' })
     expect(svg).toContain('<style>')
     expect(svg).toContain('@keyframes')
     expect(svg).not.toContain('data-bot="1"')
@@ -207,7 +202,6 @@ describe('@implets/core SVG renderer & pack registry', () => {
           id: 'santa',
           slot: 'topper',
           label: 'Santa Hat',
-          category: 'hat',
           draw: ({ metrics }) => ({
             front: `<circle data-pack-santa="1" cx="22" cy="${metrics.crownY - 6}" r="3" fill="#fff"/>`
           })
@@ -234,7 +228,7 @@ describe('@implets/core SVG renderer & pack registry', () => {
   it('does not treat colon-containing seeds with invalid finish as DNA', () => {
     expect(isImpletDna('star:wars-bot')).toBe(false)
     expect(parseImpletDna('star:wars-bot')).toBeNull()
-    expect(isImpletDna('v1:star:clay:c=8b5cf6')).toBe(true)
+    expect(isImpletDna('v2:star:clay:c=8b5cf6')).toBe(true)
   })
 
   it('sanitizes hostile config objects, moods, and render options strictly', () => {
@@ -271,8 +265,8 @@ describe('@implets/core SVG renderer & pack registry', () => {
   })
 
   it('emits deterministic IDs across repeated renders without idPrefix', () => {
-    const a = renderImpletSvg('v1:pebble:clay:c=8b5cf6')
-    const b = renderImpletSvg('v1:pebble:clay:c=8b5cf6')
+    const a = renderImpletSvg('v2:pebble:clay:c=8b5cf6')
+    const b = renderImpletSvg('v2:pebble:clay:c=8b5cf6')
     expect(a).toBe(b)
   })
 
@@ -298,7 +292,7 @@ describe('@implets/core SVG renderer & pack registry', () => {
   })
 
   it('preserves custom lightX/lightY specular base position during pose updates', () => {
-    const markup = renderImpletSvg('v1:orb:gloss:c=3b82f6', { lightX: 0.8, lightY: 0.5, idPrefix: 'lt' })
+    const markup = renderImpletSvg('v2:orb:gloss:c=3b82f6', { lightX: 0.8, lightY: 0.5, idPrefix: 'lt' })
     const host = document.createElement('div')
     host.innerHTML = markup
     const svg = host.querySelector('svg') as SVGSVGElement
@@ -308,9 +302,9 @@ describe('@implets/core SVG renderer & pack registry', () => {
     expect(afterCx).toBeCloseTo(beforeCx, 1)
   })
 
-  it('renders cropped thumbnails and eye glyphs cleanly', () => {
-    expect(renderAccessoryThumbSvg('flair', 'sideburns')).toContain('<svg ')
-    expect(renderAccessoryThumbSvg('neck', 'pearls')).toContain('<svg ')
+  it('renders accessory thumbnails and eye glyphs cleanly', () => {
+    expect(renderAccessoryThumbSvg('flair', 'goatee')).toContain('<svg ')
+    expect(renderAccessoryThumbSvg('pendant', 'pearls')).toContain('<svg ')
     expect(renderEyeGlyphSvg('star')).toContain('<svg ')
   })
 
@@ -370,9 +364,9 @@ describe('@implets/core SVG renderer & pack registry', () => {
 
 describe('aviator glasses', () => {
   it('round-trips through DNA and defaults to sun lenses on a silver frame', () => {
-    const cfg = parseImpletDna('v1:dome:clay:g=aviator,c=c2a878')
+    const cfg = parseImpletDna('v2:dome:clay:g=aviator,c=c2a878')
     expect(cfg?.glasses).toBe('aviator')
-    expect(encodeImpletDna(cfg!)).toBe('v1:dome:clay:g=aviator,c=c2a878')
+    expect(encodeImpletDna(cfg!)).toBe('v2:dome:clay:g=aviator,c=c2a878')
     const svg = renderImpletSvg(cfg!, { animated: false, idPrefix: 'av' })
     expect(svg).toContain('fill="url(#ln-av)"')
     expect(svg).toContain('stroke="#94a3b8"')
@@ -380,38 +374,125 @@ describe('aviator glasses', () => {
   })
 
   it('honours clear lenses and a custom frame color', () => {
-    const clear = renderImpletSvg('v1:dome:clay:g=aviator,gt=clear,c=c2a878', { animated: false, idPrefix: 'avc' })
+    const clear = renderImpletSvg('v2:dome:clay:g=aviator,gt=clear,c=c2a878', { animated: false, idPrefix: 'avc' })
     expect(clear).not.toContain('fill="url(#ln-avc)"')
-    const navy = renderImpletSvg('v1:dome:clay:g=aviator,gc=crimson,c=c2a878', { animated: false, idPrefix: 'avn' })
+    const navy = renderImpletSvg('v2:dome:clay:g=aviator,gc=crimson,c=c2a878', { animated: false, idPrefix: 'avn' })
     expect(navy).not.toContain('stroke="#94a3b8"')
   })
 })
 
-describe('seed identities stay stable while Randomize grows', () => {
-  // Captured from the published @implets/core 0.4.0, before `aviator` existed.
-  const SEEDS: Record<string, string> = {
-    octocat: 'v1:star:clay:es=almond,n=bandana,c=fb7185',
-    hermes: 'v1:pill:gloss:es=happy,t=tophat,g=visor,c=10b981',
-    claude: 'v1:pill:gloss:t=quiff,g=visor,n=tie,c=06b6d4',
-    dusty: 'v1:cloud:clay:es=happy,g=round,f=long-beard,c=3b82f6',
-    slick: 'v1:wedge:gloss:es=almond,t=crown,g=visor,n=pearls,c=14b8a6',
-    'agent-007': 'v1:squircle:clay:es=star,t=wizard,n=star-necklace,f=goatee,c=1f2430'
-  }
-
-  it('keeps impletFromSeed output identical', () => {
-    for (const [seed, dna] of Object.entries(SEEDS)) expect(encodeImpletDna(impletFromSeed(seed))).toBe(dna)
+describe('v2 wardrobe', () => {
+  it('keeps 500 seeded identities independent of loaded packs', () => {
+    const sample = () => Array.from({ length: 500 }, (_, i) => encodeImpletDna(impletFromSeed(`seed-${i}`)))
+    const base = sample()
+    registerPack(studioPack)
+    expect(sample()).toEqual(base)
+    expect(new Set(base).size).toBeGreaterThan(490)
   })
 
-  it('keeps 500 seed identities identical to 0.4.0', () => {
-    const all = Array.from({ length: 500 }, (_, i) => encodeImpletDna(impletFromSeed(`seed-${i}`))).join('|')
-    expect([hashSeed(all), all.length]).toEqual([2317999413, 22290])
+  it('draws all 60 items with a bias toward two or three pieces', () => {
+    registerPack(studioPack)
+    let state = hashSeed('wardrobe'), simple = 0, facial = 0
+    const seen = new Set<string>()
+    for (let i = 0; i < 2000; i++) {
+      const c = randomImpletConfig(() => ((state = Math.imul(state, 1664525) + 1013904223) >>> 0) / 2 ** 32)
+      const chosen = IMPLET_SLOTS.map(slot => c[slot]).filter(Boolean)
+      chosen.forEach(token => seen.add(token))
+      if ([2, 3].includes(chosen.length)) simple++
+      if (c.flair) facial++
+    }
+    expect(seen.size).toBe(60)
+    expect(simple).toBeGreaterThan(1700)
+    expect(facial).toBeLessThan(350)
   })
 
-  it('lets randomImpletConfig draw every glasses style, including new ones', () => {
-    // No topper, then glasses on, then the last glasses style; every later draw is mid-range.
-    const draws = [0.9, 0.1, 0.999]
-    const cfg = randomImpletConfig(() => draws.shift() ?? 0.5)
-    expect(cfg.glasses).toBe(IMPLET_GLASSES[IMPLET_GLASSES.length - 1])
-    expect(cfg.glasses).toBe('aviator')
+  it('round trips every layer, including colors and scales, through shared links', () => {
+    registerPack(studioPack)
+    const c = sanitizeImpletConfig()
+    for (const [slot, ids] of Object.values(IMPLET_CATALOG)) {
+      c[slot] = ids[0] ?? '@studio/fairy'
+      c[`${slot}Color`] = 'rose'
+      c[`${slot}Scale`] = 1.4
+    }
+    const dna = encodeImpletDna(c)
+    expect(parseImpletDna(dna)).toEqual(c)
+    expect(renderImpletSvg(dna, { idPrefix: 'all' })).toEqual(renderImpletSvg(c, { idPrefix: 'all' }))
+    expect(parseImpletDna('v1:orb:clay')).toBeNull()
+    expect(parseImpletDna('v2:orb:clay:h=cap,t=quiff,d=beard')).toMatchObject({ hair: '', topper: '', cheeks: '' })
+  })
+})
+
+describe('fitted accessories', () => {
+  it('keeps all eight accessory sizes through 200% in DNA and clamps oversized input', () => {
+    expect(IMPLET_ITEM_SCALE_STEPS).toEqual([.6, .8, 1, 1.2, 1.4, 1.6, 1.8, 2])
+    for (const [key, [slot, ids]] of Object.entries(IMPLET_CATALOG)) {
+      const item = ids[0] ?? '@studio/fairy'
+      for (const size of IMPLET_ITEM_SCALE_STEPS) {
+        const dna = encodeImpletDna({ [slot]: item, [slot + 'Scale']: size })
+        expect(parseImpletDna(dna)?.[`${slot}Scale`]).toBe(size)
+      }
+      expect(parseImpletDna(`v2:orb:gloss:${key}=${item},${key}s=999`)?.[`${slot}Scale`]).toBe(2)
+    }
+  })
+
+  it('grows the Afro behind the head without moving the hairline over glasses', () => {
+    registerPack(studioPack)
+    for (const variant of IMPLET_VARIANTS) for (const topper of ['', 'beanie']) {
+      const looks = IMPLET_ITEM_SCALE_STEPS.map(hairScale => {
+        const svg = renderImpletSvg({
+          variant, topper, hair: '@studio/afro', hairScale, glasses: 'round', eyeSize: 2.22
+        }, { idPrefix: 'fit' })
+        const back = svg.split('data-layer="back">')[1].split('data-face=')[0]
+        const front = svg.split('data-layer="topper">')[1].split('data-layer="neck"')[0]
+        return { back, front }
+      })
+      expect(new Set(looks.map(item => item.back)).size).toBe(IMPLET_ITEM_SCALE_STEPS.length)
+      expect(new Set(looks.map(item => item.front)).size).toBe(1)
+      expect(looks[0].front).toContain('url(#afro-fit)')
+    }
+  })
+
+  it('keeps both ends of each necklace attached while sizing the jewelry', () => {
+    for (const variant of IMPLET_VARIANTS) for (const neck of ['pearls', 'star-necklace']) {
+      const strands = IMPLET_ITEM_SCALE_STEPS.map(neckScale => {
+        const svg = renderImpletSvg({ variant, pendant: neck, pendantScale: neckScale }, { idPrefix: 'strand' })
+        const layer = svg.split('data-layer="neck">')[1]
+        const [start, curve] = layer.split('d="M')[1].split('Q')
+        const end = curve.split('"')[0].match(/-?\d+(?:\.\d+)?/g)!.slice(-2).join(' ')
+        return { start, end, layer }
+      })
+      expect(new Set(strands.map(s => s.start + s.end)).size).toBe(1)
+      expect(new Set(strands.map(s => s.layer)).size).toBe(IMPLET_ITEM_SCALE_STEPS.length)
+    }
+  })
+
+  it('pins the headband, moves earrings below the cushions and drapes pearls over beards', () => {
+    const draw = (audioScale: number) =>
+      renderImpletSvg({ variant: 'star', audio: 'headphones', earrings: 'earrings', audioScale }, { idPrefix: 'fit' })
+    const part = (s: string, name: string) => s.split('data-layer="' + name + '">')[1].split('data-layer=')[0]
+    expect(part(draw(.6), 'back').match(/ d="[^"]+"/)?.[0]).toBe(part(draw(2), 'back').match(/ d="[^"]+"/)?.[0])
+    const earrings = (size: number) => part(draw(size), 'neck').match(/translate\([\d.-]+ ([\d.-]+)\)"><circle cy="-.8"/)?.[1]
+    expect(Number(earrings(2))).toBeGreaterThan(Number(earrings(.6)))
+    for (const pendantScale of IMPLET_ITEM_SCALE_STEPS) {
+      const strand = (flair: string) => part(renderImpletSvg({ variant: 'star', pendant: 'pearls', flair, pendantScale },
+        { idPrefix: 'fit' }), 'neck')
+      expect(strand('long-beard')).toContain('url(#pr-fit)')
+      expect(strand('long-beard')).not.toBe(strand(''))
+    }
+  })
+
+  it('keeps the centers of round frames aligned across eye sizes, prop sizes and gaze', () => {
+    const host = document.createElement('div')
+    for (const eyeSize of IMPLET_EYE_SIZE_STEPS) for (const glassesScale of IMPLET_ITEM_SCALE_STEPS) {
+      host.innerHTML = renderImpletSvg({ variant: 'orb', glasses: 'round', eyeSize, glassesScale })
+      const svg = host.querySelector('svg')!
+      const lens = svg.querySelector('[data-layer=glasses] circle')!
+      const eye = svg.querySelector('[data-el]')!
+      for (const ax of [-1, 0, 1]) {
+        applyImpletPose(svg, { ax, ay: ax, blink: 1 }, 0)
+        const center = Number(eye.getAttribute('x')) + Number(eye.getAttribute('width')) / 2
+        expect(Math.abs(center - Number(lens.getAttribute('cx')))).toBeLessThan(.8)
+      }
+    }
   })
 })

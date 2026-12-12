@@ -1,6 +1,6 @@
 {
   "name": "@implets/passport",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Portable Implet passports, booklets and share cards.",
   "license": "MIT",
   "author": "Will Cunningham (WillsLab)",
@@ -57,9 +57,9 @@
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
-    "@implets/core": ">=0.4.0 <1"
+    "@implets/core": ">=0.5.0 <1"
   },
   "devDependencies": {
-    "@implets/core": ">=0.4.0 <1"
+    "@implets/core": ">=0.5.0 <1"
   }
 }

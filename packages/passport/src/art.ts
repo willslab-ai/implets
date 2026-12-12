@@ -1,3 +1,4 @@
+import { studioPack } from '@implets/core/studio-pack'
 import * as B from '@implets/core'
 import {
   covers,
@@ -19,6 +20,8 @@ import {
   type SignatureStyle,
   type Styles
 } from './model.js'
+
+B.registerPack(studioPack)
 
 export const escapeText = (s: string) =>
   s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
@@ -75,12 +78,10 @@ export function signaturePaths(name: string) {
 export const buildLabel = (c: B.ImpletConfig) =>
   `${B.IMPLET_VARIANT_LABELS[c.variant].toUpperCase()} · ${c.finish === 'gloss' ? 'GLOSS' : 'MATTE'}`
 export function gearLabel(c: B.ImpletConfig) {
-  const g = [
-    c.topper && B.IMPLET_TOPPER_LABELS[c.topper as keyof typeof B.IMPLET_TOPPER_LABELS],
-    c.glasses && B.IMPLET_GLASSES_LABELS[c.glasses as keyof typeof B.IMPLET_GLASSES_LABELS],
-    c.neck && B.IMPLET_NECK_LABELS[c.neck as keyof typeof B.IMPLET_NECK_LABELS],
-    c.flair && B.IMPLET_FLAIR_LABELS[c.flair as keyof typeof B.IMPLET_FLAIR_LABELS]
-  ].filter(Boolean)
+  const g = B.IMPLET_SLOTS.map(slot => {
+    const id = c[slot]
+    return B.IMPLET_ITEM_LABELS[id] || B.resolvePackItem(slot, id)?.label
+  }).filter(Boolean)
   return g.slice(0, 2).join(' · ').toUpperCase() || 'NONE'
 }
 export type BioData = Pick<
@@ -207,7 +208,7 @@ export function createArt() {
     <div class="pp-fields">
       <div class="span"><div class="pp-lbl">Callsign / Bearer</div><div class="pp-val-lg"><span>${esc((p.displayName || '').toUpperCase() || '—')}</span><span class="pp-tag">· ${tagOf(p.pid)}</span></div></div>
       <div><div class="pp-lbl">Build / Shell</div><div class="pp-val">${buildLabel(cfg)}</div></div>
-      <div><div class="pp-lbl">Equipped Gear</div><div class="pp-val">${gearLabel(cfg)}</div></div>
+      <div><div class="pp-lbl">Equipped Gear</div><div class="pp-val">${esc(gearLabel(cfg))}</div></div>
       <div><div class="pp-lbl">Registered At <span class="pp-lock">🔒</span></div><div class="pp-val pp-reg"><i></i>${esc(p.registeredAt)}</div></div>
       <div><div class="pp-lbl">Issued · Rev</div><div class="pp-val">${pend ? 'ON ISSUE · R01' : `${utcDate(p.createdAt)} · ${revisionLabel(p.revision)}`}</div></div>
       <div class="span"><div class="pp-lbl">Bearer Signature</div><div class="pp-sigrow">${sigHtml(p.signatureStyle, p.displayName, 0.92)}<span class="pp-pill">${p.stampCount} STAMPS</span></div></div>

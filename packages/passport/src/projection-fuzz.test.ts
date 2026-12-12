@@ -18,7 +18,7 @@ it('projects seeded mixtures of boundary lengths, Unicode, shapes and envelopes'
     revision: 1,
     createdAt: 0,
     displayName: 'Will',
-    dna: 'v1:orb:clay'
+    dna: 'v2:orb:clay'
   }
   const fields = ['displayName', 'pid', 'dna', 'registeredAt', 'createdAt', 'revision', 'records', 'stamps']
   let valid = 0,

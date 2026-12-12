@@ -1,6 +1,6 @@
 {
   "name": "@implets/react",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "React <Implet /> avatar component and drop-in <ImpletStudio /> customizer.",
   "license": "MIT",
   "author": "Will Cunningham (WillsLab)",
@@ -48,7 +48,7 @@
     "react": ">=18.0.0"
   },
   "dependencies": {
-    "@implets/core": "^0.4.1",
+    "@implets/core": "^0.5.0",
     "lucide-react": "^0.475.0"
   },
   "scripts": {
