@@ -180,3 +180,88 @@ test('copied HTML renders v2 Studio pack artwork without the playground', async 
   await expect(page.locator('implet-face [id^=paint-fairy]')).toHaveCount(1)
   await expect(page.locator('implet-face [id^=paint-planet]')).toHaveCount(1)
 })
+
+test('Passport preview sizes cover and card like bio with prominent cover typography', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' })
+  await page.addInitScript(p => localStorage.setItem('implets:passport:v1', JSON.stringify({ v: 1, writeVersion: 1, passport: p })), identity)
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/?edit=passport')
+  await page.evaluate(() => document.fonts.ready)
+  const dialog = page.getByRole('dialog')
+  const bioRect = await dialog.locator('.pp-bio').boundingBox()
+  expect(bioRect!.width).toBeGreaterThan(320)
+  if (process.env.IMPLETS_CAPTURE) await dialog.screenshot({ path: test.info().outputPath('preview-bio.png') })
+
+  await dialog.locator('.seg').getByRole('button', { name: 'cover', exact: true }).click()
+  const cover = dialog.locator('.pp-cover')
+  await expect(cover).toBeVisible()
+  const coverRect = await cover.boundingBox()
+  expect(coverRect!.width).toBeGreaterThan(bioRect!.width * 0.85)
+  const coverMetrics = await cover.evaluate(el => {
+    const cs = (sel: string) => {
+      const node = el.querySelector<HTMLElement>(sel)!
+      return {
+        size: parseFloat(getComputedStyle(node).fontSize),
+        lines: node.getClientRects().length,
+        overflow: node.scrollWidth - node.clientWidth
+      }
+    }
+    return {
+      overflowX: el.scrollWidth - el.clientWidth,
+      overflowY: el.scrollHeight - el.clientHeight,
+      org: cs('.org'),
+      reg: cs('.reg'),
+      title: cs('.title'),
+      sub: cs('.sub'),
+      ser: cs('.ser')
+    }
+  })
+  expect(coverMetrics.overflowX).toBeLessThanOrEqual(1)
+  expect(coverMetrics.overflowY).toBeLessThanOrEqual(1)
+  expect(coverMetrics.org.size).toBeGreaterThanOrEqual(28)
+  expect(coverMetrics.reg.size).toBeGreaterThanOrEqual(13)
+  expect(coverMetrics.title.size).toBeGreaterThanOrEqual(36)
+  expect(coverMetrics.sub.size).toBeGreaterThanOrEqual(12)
+  expect(coverMetrics.ser.size).toBeGreaterThanOrEqual(11)
+  for (const part of [coverMetrics.org, coverMetrics.reg, coverMetrics.title, coverMetrics.sub, coverMetrics.ser]) {
+    expect(part.lines).toBe(1)
+  }
+  if (process.env.IMPLETS_CAPTURE) await dialog.screenshot({ path: test.info().outputPath('preview-cover.png') })
+
+  await dialog.locator('.seg').getByRole('button', { name: 'card', exact: true }).click()
+  const canvas = dialog.locator('.prev-stage canvas')
+  await expect(canvas).toBeVisible()
+  const cardRect = await canvas.boundingBox()
+  expect(cardRect!.width).toBeGreaterThan(bioRect!.width * 0.85)
+  if (process.env.IMPLETS_CAPTURE) {
+    await page.waitForTimeout(250)
+    await dialog.screenshot({ path: test.info().outputPath('preview-card.png') })
+  }
+
+  await page.keyboard.press('Escape')
+  await page.locator('.bpchip').click()
+  await page.getByText('Open my booklet', { exact: true }).click()
+  const bookCover = dialog.locator('.pp-reader .pp-cover')
+  await expect(bookCover).toBeVisible()
+  const bookOrgSize = await bookCover.locator('.org').evaluate(el => parseFloat(getComputedStyle(el).fontSize))
+  expect(bookOrgSize).toBeGreaterThanOrEqual(32)
+  if (process.env.IMPLETS_CAPTURE) await dialog.screenshot({ path: test.info().outputPath('booklet-cover.png') })
+
+  // Phone preview: cover and card also fill the preview tray like bio.
+  await page.keyboard.press('Escape')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.getByRole('button', { name: /Edit Passport/ }).click()
+  await dialog.locator('summary').click()
+  const phoneBio = await dialog.locator('.pp-bio').boundingBox()
+  await dialog.locator('.seg').getByRole('button', { name: 'cover', exact: true }).click()
+  const phoneCover = await dialog.locator('.pp-cover').boundingBox()
+  expect(phoneCover!.width).toBeGreaterThan(phoneBio!.width * 0.9)
+  if (process.env.IMPLETS_CAPTURE) await dialog.screenshot({ path: test.info().outputPath('preview-cover-phone.png') })
+  await dialog.locator('.seg').getByRole('button', { name: 'card', exact: true }).click()
+  const phoneCard = await dialog.locator('.prev-stage canvas').boundingBox()
+  expect(phoneCard!.width).toBeGreaterThan(phoneBio!.width * 0.9)
+  if (process.env.IMPLETS_CAPTURE) {
+    await page.waitForTimeout(250)
+    await dialog.screenshot({ path: test.info().outputPath('preview-card-phone.png') })
+  }
+})

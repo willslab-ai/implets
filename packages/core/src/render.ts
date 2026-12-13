@@ -98,7 +98,7 @@ export function renderImpletSvg(input: string | Partial<ImpletConfig>, opts: Ren
 
   const p = buildImpletPalette(cfg.color, cfg.finish)
   const acc = buildAccessoryPalette(cfg.color, cfg)
-  const [m, baseW, path, poseHide, poseStars, eyes] = computePoseFrame(cfg.variant, cfg.eyeSize, cfg.eyeShape, ax, ay, mRoll, mv, 1, true, !!cfg.glasses)
+  const [m, baseW, path, poseHide, poseStars, eyes] = computePoseFrame(cfg.variant, cfg.eyeSize, cfg.eyeShape, ax, ay, mRoll, mv, 1, true)
   const parts = renderAccessoryParts(cfg, uid, p, acc)
 
   const hasHairW = cfg.hairWisdom && cfg.hair
@@ -112,7 +112,7 @@ export function renderImpletSvg(input: string | Partial<ImpletConfig>, opts: Ren
   const label = typeof opts.ariaLabel === 'string' && opts.ariaLabel.trim() ? opts.ariaLabel.trim() : 'Implet avatar'
   const a11yAttrs = mutedBody ? 'aria-hidden="true"' : `role="img" aria-label="${escapeAttr(label)}"`
   const dataAttrs = animated
-    ? `${cfg.glasses ? ' data-framed="1"' : ''} data-bot="1" data-v="${cfg.variant}" data-es="${cfg.eyeSize}" data-esh="${cfg.eyeShape}" data-mood="${moodAttr}" data-phase="${f2(finite(opts.phase, 0.4))}" data-spx="${specCx}" data-spy="${specCy}"`
+    ? ` data-bot="1" data-v="${cfg.variant}" data-es="${cfg.eyeSize}" data-esh="${cfg.eyeShape}" data-mood="${moodAttr}" data-phase="${f2(finite(opts.phase, 0.4))}" data-spx="${specCx}" data-spy="${specCy}"`
     : ''
 
   const readmeStyle = isReadme

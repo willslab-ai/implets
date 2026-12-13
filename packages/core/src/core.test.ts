@@ -481,17 +481,28 @@ describe('fitted accessories', () => {
     }
   })
 
-  it('keeps the centers of round frames aligned across eye sizes, prop sizes and gaze', () => {
+  it('centers round frames at rest and lets eyes move under glasses during gaze', () => {
     const host = document.createElement('div')
+    const bareHost = document.createElement('div')
     for (const eyeSize of IMPLET_EYE_SIZE_STEPS) for (const glassesScale of IMPLET_ITEM_SCALE_STEPS) {
       host.innerHTML = renderImpletSvg({ variant: 'orb', glasses: 'round', eyeSize, glassesScale })
+      bareHost.innerHTML = renderImpletSvg({ variant: 'orb', eyeSize })
       const svg = host.querySelector('svg')!
+      const bareSvg = bareHost.querySelector('svg')!
       const lens = svg.querySelector('[data-layer=glasses] circle')!
       const eye = svg.querySelector('[data-el]')!
-      for (const ax of [-1, 0, 1]) {
+      const bareEye = bareSvg.querySelector('[data-el]')!
+      applyImpletPose(svg, { ax: 0, ay: 0, blink: 1 }, 0)
+      const restCenter = Number(eye.getAttribute('x')) + Number(eye.getAttribute('width')) / 2
+      expect(Math.abs(restCenter - Number(lens.getAttribute('cx')))).toBeLessThan(0.1)
+      for (const ax of [-1, 1]) {
         applyImpletPose(svg, { ax, ay: ax, blink: 1 }, 0)
-        const center = Number(eye.getAttribute('x')) + Number(eye.getAttribute('width')) / 2
-        expect(Math.abs(center - Number(lens.getAttribute('cx')))).toBeLessThan(.8)
+        applyImpletPose(bareSvg, { ax, ay: ax, blink: 1 }, 0)
+        expect(eye.getAttribute('x')).toBe(bareEye.getAttribute('x'))
+        expect(eye.getAttribute('y')).toBe(bareEye.getAttribute('y'))
+        const gazedCenter = Number(eye.getAttribute('x')) + Number(eye.getAttribute('width')) / 2
+        expect(Math.abs(gazedCenter - Number(lens.getAttribute('cx')))).toBeGreaterThan(2)
+        expect(svg.querySelector('[data-face]')?.getAttribute('transform')).toContain('translate(')
       }
     }
   })
