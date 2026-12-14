@@ -41,7 +41,6 @@ test('expanded draft and direct Bio navigation on phones', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/?edit=passport')
   const dialog = page.getByRole('dialog')
-  await dialog.locator('summary').click()
   await expect(dialog.locator('.pp-bio')).toBeVisible()
   if (process.env.IMPLETS_CAPTURE) await page.screenshot({ path: test.info().outputPath('draft.png') })
   for (const width of [390, 320]) {
@@ -192,8 +191,9 @@ test('Passport preview sizes cover and card like bio with prominent cover typogr
   expect(bioRect!.width).toBeGreaterThan(320)
   if (process.env.IMPLETS_CAPTURE) await dialog.screenshot({ path: test.info().outputPath('preview-bio.png') })
 
+  await expect(dialog.locator('.covers .pp-cover')).toHaveCount(4)
   await dialog.locator('.seg').getByRole('button', { name: 'cover', exact: true }).click()
-  const cover = dialog.locator('.pp-cover')
+  const cover = dialog.locator('.prev-stage .pp-cover')
   await expect(cover).toBeVisible()
   const coverRect = await cover.boundingBox()
   expect(coverRect!.width).toBeGreaterThan(bioRect!.width * 0.85)
@@ -247,19 +247,19 @@ test('Passport preview sizes cover and card like bio with prominent cover typogr
   expect(bookOrgSize).toBeGreaterThanOrEqual(32)
   if (process.env.IMPLETS_CAPTURE) await dialog.screenshot({ path: test.info().outputPath('booklet-cover.png') })
 
-  // Phone preview: cover and card also fill the preview tray like bio.
+  // Phone preview: always visible above options with cover and card filling the preview height.
   await page.keyboard.press('Escape')
   await page.setViewportSize({ width: 390, height: 844 })
   await page.getByRole('button', { name: /Edit Passport/ }).click()
-  await dialog.locator('summary').click()
   const phoneBio = await dialog.locator('.pp-bio').boundingBox()
+  await expect(dialog.getByRole('button', { name: 'Cover Obsidian' })).toBeInViewport()
   await dialog.locator('.seg').getByRole('button', { name: 'cover', exact: true }).click()
-  const phoneCover = await dialog.locator('.pp-cover').boundingBox()
-  expect(phoneCover!.width).toBeGreaterThan(phoneBio!.width * 0.9)
+  const phoneCover = await dialog.locator('.prev-stage .pp-cover').boundingBox()
+  expect(phoneCover!.height).toBeGreaterThanOrEqual(phoneBio!.height * 0.9)
   if (process.env.IMPLETS_CAPTURE) await dialog.screenshot({ path: test.info().outputPath('preview-cover-phone.png') })
   await dialog.locator('.seg').getByRole('button', { name: 'card', exact: true }).click()
   const phoneCard = await dialog.locator('.prev-stage canvas').boundingBox()
-  expect(phoneCard!.width).toBeGreaterThan(phoneBio!.width * 0.9)
+  expect(phoneCard!.height).toBeGreaterThanOrEqual(phoneBio!.height * 0.9)
   if (process.env.IMPLETS_CAPTURE) {
     await page.waitForTimeout(250)
     await dialog.screenshot({ path: test.info().outputPath('preview-card-phone.png') })

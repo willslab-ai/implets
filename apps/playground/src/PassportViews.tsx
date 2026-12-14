@@ -4,7 +4,6 @@ import {
   editable,
   mrz,
   renderSignature,
-  renderCrest,
   cardFilename,
   covers,
   downloadFile,
@@ -74,8 +73,7 @@ export function Modal({
       if (!vp) return
       el.style.setProperty('--visual-top', vp.offsetTop + 'px')
       el.style.setProperty('--visual-height', vp.height + 'px')
-      if (document.activeElement === callsign && vp.height < innerHeight * 0.85) {
-        el.querySelector('details')?.removeAttribute('open')
+      if (document.activeElement === callsign && (vp.height < innerHeight * 0.85 || vp.height <= 500)) {
         callsign?.scrollIntoView({ block: 'nearest' })
       }
     }
@@ -223,19 +221,28 @@ function CardPreview({ bio }: { bio: BioData }) {
   }, [bio])
   return <canvas ref={ref} width={1080} height={1350} aria-label="Share card preview" />
 }
-export function Preview({ bio, mark }: { bio: BioData; mark?: string }) {
-  const [tab, setTab] = useState('bio'),
-    [mobile, setMobile] = useState(() => matchMedia('(max-width:640px)').matches)
-  useEffect(() => {
-    const m = matchMedia('(max-width:640px)'),
-      change = () => setMobile(m.matches)
-    m.addEventListener('change', change)
-    return () => m.removeEventListener('change', change)
-  }, [])
-  const content = (
-    <>
+export type PreviewTab = 'cover' | 'bio' | 'card'
+export function Preview({
+  bio,
+  mark,
+  tab: controlledTab,
+  onTabChange
+}: {
+  bio: BioData
+  mark?: string
+  tab?: PreviewTab
+  onTabChange?: (tab: PreviewTab) => void
+}) {
+  const [innerTab, setInnerTab] = useState<PreviewTab>('bio')
+  const tab = controlledTab ?? innerTab
+  const setTab = (next: PreviewTab) => {
+    setInnerTab(next)
+    onTabChange?.(next)
+  }
+  return (
+    <div className="sh-prev tray">
       <div className="seg">
-        {['cover', 'bio', 'card'].map(t => (
+        {(['cover', 'bio', 'card'] as const).map(t => (
           <button key={t} type="button" className={t === tab ? 'on' : ''} onClick={() => setTab(t)}>
             {t}
           </button>
@@ -254,18 +261,6 @@ export function Preview({ bio, mark }: { bio: BioData; mark?: string }) {
         )}
         {mark && tab === 'bio' && <strong className="issued-stamp">{mark}</strong>}
       </div>
-    </>
-  )
-  return (
-    <div className="sh-prev tray">
-      {mobile ? (
-        <details>
-          <summary>Preview · {bio.displayName || 'Passport'}</summary>
-          {content}
-        </details>
-      ) : (
-        content
-      )}
     </div>
   )
 }
@@ -292,10 +287,11 @@ export function Pickers({ fields, onChange }: { fields: Fields; onChange: (value
                   onClick={() => onChange({ ...fields, [k]: v })}
                 >
                   {k === 'coverStyle' ? (
-                    <span className={`mini cv-${v}`}>
-                      <span dangerouslySetInnerHTML={{ __html: renderCrest(v as CoverStyle) }} />
-                      <b className="foil">PASSPORT</b>
-                    </span>
+                    <span
+                      className="cv-art"
+                      aria-hidden="true"
+                      dangerouslySetInnerHTML={{ __html: renderPassportCover(v as CoverStyle) }}
+                    />
                   ) : k === 'pageStyle' ? (
                     <div className={'sw paper ip-' + v} />
                   ) : (

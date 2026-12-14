@@ -95,9 +95,7 @@ for (const [width, height] of [
     const name = dialog.getByRole('textbox')
     await expect(name).toBeFocused()
     if (width === 390) {
-      await expect(dialog.locator('details')).not.toHaveAttribute('open', '')
-      await dialog.locator('summary').click()
-      await dialog.locator('summary').click()
+      await expect(dialog.locator('.pp-bio')).toBeVisible()
       await page.setViewportSize({ width, height: 420 })
       await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeInViewport()
       await expect(name).toBeInViewport()

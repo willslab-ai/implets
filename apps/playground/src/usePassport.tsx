@@ -25,7 +25,7 @@ import {
   type SaveReply,
   type Snapshot
 } from '@implets/passport'
-import { Book, Card, Diff, labels, Mini, Modal, Pickers, Preview } from './PassportViews'
+import { Book, Card, Diff, labels, Mini, Modal, Pickers, Preview, type PreviewTab } from './PassportViews'
 import { consumeEdit, type Bootstrap } from './passport-session'
 import '@implets/passport/passport.css'
 import './passport.css'
@@ -54,6 +54,7 @@ export function usePassport(
   const [panel, setPanel] = useState<Panel>(null),
     [base, setBase] = useState<Snapshot | null>(saved)
   const [draft, setDraft] = useState<Fields>({ ...defaults, dna, displayName: name }),
+    [previewTab, setPreviewTab] = useState<PreviewTab>('bio'),
     [facsimile, setFacsimile] = useState<PassportPublic | null>(null)
   const [msg, setMsg] = useState(''),
     [phase, setPhase] = useState(''),
@@ -120,6 +121,7 @@ export function usePassport(
     }
     setBase(saved)
     setDraft(fieldsOf({ ...defaults, ...saved?.passport, dna, displayName: name.slice(0, 14) }))
+    setPreviewTab('bio')
     setPanel('sheet')
   }
   useEffect(() => {
@@ -572,7 +574,7 @@ export function usePassport(
                   </div>
                 ) : (
                   <div className="sh-body">
-                    <Preview bio={bio} />
+                    <Preview bio={bio} tab={previewTab} onTabChange={setPreviewTab} />
                     <form
                       className="sh-form"
                       onSubmit={e => {
@@ -601,7 +603,18 @@ export function usePassport(
                       )}
                       {normal.displayName.length < 2 && <span>Enter at least 2 characters.</span>}
                       <fieldset disabled={locked || !!incoming}>
-                        <Pickers fields={draft} onChange={setDraft} />
+                        <Pickers
+                          fields={draft}
+                          onChange={next => {
+                            if (next.coverStyle !== draft.coverStyle && previewTab === 'bio') setPreviewTab('cover')
+                            else if (
+                              (next.pageStyle !== draft.pageStyle || next.signatureStyle !== draft.signatureStyle) &&
+                              previewTab === 'cover'
+                            )
+                              setPreviewTab('bio')
+                            setDraft(next)
+                          }}
+                        />
                       </fieldset>
                       <div>
                         <div className="fl">Registered at · locked</div>
