@@ -11,4 +11,4 @@ import '@implets/react/studio.css' // Required when rendering <ImpletStudio />
 
 ## License
 
-MIT © Will Cunningham (WillsLab)
+MIT © WillsLab

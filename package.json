@@ -4,7 +4,7 @@
   "version": "0.2.0",
   "description": "Universal, framework-agnostic 3D SVG bot avatar library, Look Builder, Web Component, and interactive playground.",
   "license": "MIT",
-  "author": "Will Cunningham (WillsLab)",
+  "author": "WillsLab",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/willslab-ai/implets.git"

@@ -25,4 +25,4 @@ const svg = renderImpletSvg('v2:orb:gloss:h=bob,t=beanie,b=@studio/fairy,c=14b8a
 
 ## License
 
-MIT © Will Cunningham (WillsLab)
+MIT © WillsLab

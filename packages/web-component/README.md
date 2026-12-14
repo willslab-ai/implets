@@ -9,4 +9,4 @@ See the main repository at [github.com/willslab-ai/implets](https://github.com/w
 
 ## License
 
-MIT © Will Cunningham (WillsLab)
+MIT © WillsLab
